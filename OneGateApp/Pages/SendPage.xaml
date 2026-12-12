@@ -12,7 +12,7 @@
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
         <toolkit:MultiMathExpressionConverter x:Key="MultiMathExpressionConverter" />
     </ContentPage.Resources>
-    <Grid Margin="20" RowDefinitions="*,auto">
+    <Grid Margin="20" RowDefinitions="*,auto" IsEnabled="{Binding SelectedAsset, Converter={StaticResource IsNotNullConverter}}">
         <ScrollView>
             <VerticalStackLayout Spacing="20" Padding="0,0,0,16">
                 <Label StyleClass="Secondary" Text="{x:Static og:Strings.Asset}" />

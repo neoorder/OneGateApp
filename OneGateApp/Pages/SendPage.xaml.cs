@@ -100,7 +100,6 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (Assets is null && query.TryGetValue("assets", out var obj_assets))
         {
             Assets = (AssetInfo[])obj_assets;
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
         }
         else if (SelectedAsset is null && query.TryGetValue("asset", out var obj_asset))
         {
@@ -144,8 +143,16 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 await Toast.Show(ex.Message);
                 return;
             }
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
         }
+        if (SelectedAsset is not null || Assets is null) return;
+        if (Assets.Count == 0)
+        {
+            await Toast.Show(Strings.NoAssetText);
+            if (ReferenceEquals(Shell.Current.CurrentPage, this))
+                await Shell.Current.GoToAsync("..");
+            return;
+        }
+        SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
     }
 
     protected override async void OnAppearing()
@@ -205,7 +212,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSelectAsset(object sender, TappedEventArgs e)
     {
-        if (Assets is null) return;
+        if (Assets is not { Count: > 0 } || SelectedAsset is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
         popup.Assets = Assets;
         popup.SelectedHash = SelectedAsset.Token.Hash;
@@ -227,17 +234,19 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     void OnSelectAllBalance(object sender, EventArgs e)
     {
+        if (SelectedAsset is null) return;
         Amount = decimal.Parse(SelectedAsset.DecimalBalance.ToString());
     }
 
     void OnValidateAmount(object sender, CustomValidationEventArgs e)
     {
         string text = (string)e.Value!;
-        e.IsValid = BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
+        e.IsValid = SelectedAsset is not null && BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
     }
 
     async void OnSubmitted(object sender, EventArgs e)
     {
+        if (SelectedAsset is null) return;
         Submit submit = (Submit)sender;
         using (submit.EnterBusyState())
         {
