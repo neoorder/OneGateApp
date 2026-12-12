@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Neo;
 using Neo.Wallets;
 using NeoOrder.OneGate.Data;
@@ -55,6 +56,7 @@ sealed class WalletFixture : IWalletProvider, IDisposable
 {
     public const string Password = "disposable-authorization-password";
     readonly string directory = Directory.CreateTempSubdirectory("onegate-authorization-test-").FullName;
+    readonly ApplicationDbContext database = new();
     public Wallet Wallet { get; }
     public WalletAuthorizationService Service { get; }
     public event EventHandler<Wallet?>? WalletChanged { add { } remove { } }
@@ -67,8 +69,16 @@ sealed class WalletFixture : IWalletProvider, IDisposable
         if (locked) Wallet = Neo.Wallets.Wallet.Open(path, null, ProtocolSettings.Default)!;
         DataProtectionService.Authenticate = () => throw new InvalidOperationException("Unexpected authentication branch");
         DataProtectionService.Unprotect = () => throw new InvalidOperationException("Unexpected unprotect branch");
-        Service = new(new EmptyServices(), new ApplicationDbContext(), this);
+        database.Database.OpenConnection();
+        database.Database.EnsureCreated();
+        database.BiometricCredentials.Add(new() { Id = 1, ProtectedData = [1] });
+        database.SaveChanges();
+        Service = new(new EmptyServices(), database, this);
     }
     public Wallet? GetWallet() => Wallet;
-    public void Dispose() => Directory.Delete(directory, true);
+    public void Dispose()
+    {
+        database.Dispose();
+        Directory.Delete(directory, true);
+    }
 }

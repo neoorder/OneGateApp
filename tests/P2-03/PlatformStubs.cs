@@ -1,5 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 // Exercise the linked production authorization service with real Neo wallet
-// states, replacing only platform prompts, MAUI views and the settings store.
+// states, replacing only platform prompts, MAUI views and the on-disk database.
 public sealed class Page { public object GetParentWindow() => new(); }
 public sealed class EmptyServices : IServiceProvider { public object? GetService(Type type) => null; }
 namespace NeoOrder.OneGate.Services
@@ -40,10 +41,10 @@ namespace CommunityToolkit.Maui.Extensions
 }
 namespace NeoOrder.OneGate.Data
 {
-    public sealed class ApplicationDbContext { public SettingsStore Settings { get; } = new(); }
-    public sealed class SettingsStore
+    public sealed class ApplicationDbContext : DbContext
     {
-        public Task<T?> GetAsync<T>(string key) => Task.FromResult((T?)(object)new byte[] { 1 });
+        public DbSet<BiometricCredential> BiometricCredentials => Set<BiometricCredential>();
+        protected override void OnConfiguring(DbContextOptionsBuilder options) => options.UseSqlite("Data Source=:memory:");
     }
 }
 namespace NeoOrder.OneGate.Properties
