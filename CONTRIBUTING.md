@@ -5,8 +5,8 @@ For an overview of the app, see the [README](README.md).
 
 ## Development setup
 
-Install the .NET 10 SDK and the .NET MAUI workloads needed for your target. Follow the
-[MAUI installation guide](https://learn.microsoft.com/en-us/dotnet/maui/get-started/installation?view=net-maui-10.0)
+Install the .NET 11 SDK and the .NET MAUI workloads needed for your target. Follow the
+[MAUI installation guide](https://learn.microsoft.com/en-us/dotnet/maui/get-started/installation)
 for the matching Android, Windows, or Apple toolchain.
 
 - **Android:** install the Android SDK and JDK required by the MAUI workload, then use a device or emulator.
@@ -24,7 +24,7 @@ Choose a target framework and a device or emulator in your MAUI development envi
 an Android build can also be run with:
 
 ```sh
-dotnet build OneGateApp/OneGateApp.csproj -f net10.0-android
+dotnet build OneGateApp/OneGateApp.csproj -f net11.0-android
 ```
 
 Platform notification setup is described below. Android builds require the Firebase client configuration file;
