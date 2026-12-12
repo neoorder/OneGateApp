@@ -270,6 +270,21 @@
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Недавно открывалось на этом устройстве</value>
   </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>Требуется обновление WebView</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>В WebView вашего устройства нет функции, необходимой для подключения этого dApp к OneGate. Обновите WebView или Chrome, затем перезапустите OneGate.</value>
+  </data>
+  <data name="UpdateWebView" xml:space="preserve">
+    <value>Обновить WebView</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Закрыть dApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Откройте Google Play или магазин приложений устройства, обновите провайдер WebView (Android System WebView или Chrome), затем перезапустите OneGate.</value>
+  </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Это DApp недоступно на текущей платформе.</value>
   </data>
@@ -1566,19 +1581,4 @@
   <data name="ChatDiscardBio" xml:space="preserve"><value>Отменить изменения</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Языковые модели</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Не указано</value></data>
-  <data name="WebViewUpdateRequired" xml:space="preserve">
-    <value>Требуется обновление WebView</value>
-  </data>
-  <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>В WebView вашего устройства нет функции, необходимой для подключения этого dApp к OneGate. Обновите WebView или Chrome, затем перезапустите OneGate.</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>Обновить WebView</value>
-  </data>
-  <data name="CloseDApp" xml:space="preserve">
-    <value>Закрыть dApp</value>
-  </data>
-  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
-    <value>Откройте Google Play или магазин приложений устройства, обновите провайдер WebView (Android System WebView или Chrome), затем перезапустите OneGate.</value>
-  </data>
 </root>
