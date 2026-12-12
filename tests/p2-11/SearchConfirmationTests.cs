@@ -26,7 +26,9 @@ public class SearchConfirmationTests
 
         Assert.Equal(expected, Commands.LaunchDApp.Last?.Name);
         Assert.Equal(resultCount, page.Results.Length);
+        var confirmed = page.Results;
         page.Dispatcher.Flush();
+        Assert.Same(confirmed, page.Results);
         Assert.Equal(expected, Commands.LaunchDApp.Last?.Name);
     }
 }
