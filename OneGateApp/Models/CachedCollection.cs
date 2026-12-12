@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Services;
 using System.Collections.ObjectModel;
 using System.Net.Http.Json;
 
@@ -9,7 +10,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
 {
     public event EventHandler? CollectionLoaded;
 
-    static readonly string settings_key = $"caching/last_update/{typeof(T).Name.ToLowerInvariant()}";
+    static readonly string cache_name = typeof(T).Name.ToLowerInvariant();
     static readonly SemaphoreSlim sync_lock = new(1, 1);
     bool loaded = false;
 
@@ -62,55 +63,91 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
             var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
             using (dbContext)
             {
-                bool wasLoaded = loaded;
+                T[]? cachedItems = null;
                 if (!loaded)
                 {
-                    AddRange(await dbContext.Set<T>().ToArrayAsync());
+                    cachedItems = await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
+                    if (Count == 0)
+                    {
+                        foreach (T item in cachedItems.Order())
+                            base.InsertItem(Count, item);
+                    }
+                    else
+                        AddRange(cachedItems);
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                bool cacheNeedsSeeding = wasLoaded
-                    && Count > 0
-                    && !await dbContext.Set<T>().AnyAsync();
-                var last_update = await dbContext.Settings.GetAsync<DateTimeOffset>(settings_key);
-                if (last_update > DateTimeOffset.UtcNow - duration) return;
+                var state = await dbContext.CacheStates.FindAsync(cache_name);
+                if (state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
                 var items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
                 var incomingById = items_new.ToDictionary(p => p.Id);
-                var currentById = this.ToDictionary(p => p.Id);
-                for (int i = Count - 1; i >= 0; i--)
+                cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
+                var cachedById = cachedItems.ToDictionary(p => p.Id);
+                foreach (T item in cachedItems)
                 {
-                    T item = base[i];
-                    if (incomingById.ContainsKey(item.Id)) continue;
-                    base.RemoveItem(i);
-                    if (!cacheNeedsSeeding)
+                    if (!incomingById.ContainsKey(item.Id))
                         dbContext.Entry(item).State = EntityState.Deleted;
                 }
                 foreach (T item in items_new)
                 {
-                    if (currentById.TryGetValue(item.Id, out T? current))
+                    if (!cachedById.TryGetValue(item.Id, out T? cached))
+                        dbContext.Entry(item).State = EntityState.Added;
+                    else if (ShouldReplace(cached, item))
+                        dbContext.Entry(item).State = EntityState.Modified;
+                }
+                if (state is null)
+                {
+                    state = new CacheState { Name = cache_name };
+                    dbContext.CacheStates.Add(state);
+                }
+                state.LastUpdatedAt = DateTime.UtcNow;
+                // SaveChanges commits the cache rows and their freshness marker in one transaction.
+                await dbContext.SaveChangesAsync();
+
+                // Keep the displayed collection intact if downloading or saving fails.
+                bool cacheNeedsSeeding = cachedItems.Length == 0 && Count > 0;
+                for (int i = Count - 1; i >= 0; i--)
+                {
+                    T item = base[i];
+                    if (!incomingById.Remove(item.Id, out T? incoming))
                     {
-                        if (cacheNeedsSeeding || ShouldReplace(current, item))
-                        {
-                            Add(item);
-                            dbContext.Entry(item).State = cacheNeedsSeeding ? EntityState.Added : EntityState.Modified;
-                        }
+                        base.RemoveItem(i);
+                        continue;
                     }
+                    if (!cacheNeedsSeeding && !ShouldReplace(item, incoming)) continue;
+                    if (item.CompareTo(incoming) == 0)
+                        base.SetItem(i, incoming);
                     else
                     {
-                        Add(item);
-                        dbContext.Entry(item).State = EntityState.Added;
+                        // Defer insertion until the reverse pass has finished.
+                        base.RemoveItem(i);
+                        incomingById.Add(incoming.Id, incoming);
                     }
                 }
+                foreach (T item in incomingById.Values)
+                {
+                    int index = BinarySearch(item);
+                    base.InsertItem(index < 0 ? ~index : index, item);
+                }
                 CollectionLoaded?.Invoke(this, EventArgs.Empty);
-                await dbContext.SaveChangesAsync();
-                dbContext.ChangeTracker.Clear();
-                await dbContext.Settings.PutAsync(settings_key, DateTimeOffset.UtcNow);
             }
         }
         finally
         {
             sync_lock.Release();
         }
+    }
+
+    public static async Task InvalidateAsync(IDbContextFactory<CacheDbContext> dbContextFactory)
+    {
+        await sync_lock.WaitAsync();
+        try
+        {
+            if (!File.Exists(SharedOptions.CacheDbPath)) return;
+            using var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
+            await dbContext.CacheStates.Where(p => p.Name == cache_name).ExecuteDeleteAsync();
+        }
+        finally { sync_lock.Release(); }
     }
 
     static bool ShouldReplace(T current, T incoming)
