@@ -99,7 +99,7 @@ static class Commands
     {
         Dictionary<string, object> parameters = new();
         if (dapp != null) parameters["dapp"] = dapp;
-        parameters["uri"] = System.Net.WebUtility.UrlEncode(uri.ToString());
+        parameters["uri"] = uri;
 #if IOS
         bool supportMultiWindow = DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet;
 #else
