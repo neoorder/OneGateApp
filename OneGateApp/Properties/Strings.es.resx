@@ -833,6 +833,9 @@ Al continuar, usted reconoce que comprende plenamente y acepta todos los riesgos
   <data name="Gaming" xml:space="preserve">
     <value>Juegos</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>Jugar a un juego aleatorio</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>Desliza hacia abajo para actualizar el catálogo de juegos.</value>
   </data>
@@ -1566,4 +1569,9 @@ Dirección: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Modelos de idiomas</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Sin definir</value></data>
+  <data name="GamingQuickPicks" xml:space="preserve"><value>Selección rápida</value></data>
+  <data name="GamingAllGames" xml:space="preserve"><value>Todos los juegos</value></data>
+  <data name="GamingSpotlight" xml:space="preserve"><value>Juego destacado</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Cambiar al diseño de galería</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Cambiar al diseño de lista</value></data>
 </root>

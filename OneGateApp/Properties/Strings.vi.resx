@@ -833,6 +833,9 @@ Khi tiếp tục, bạn xác nhận rằng bạn đã hiểu đầy đủ và ch
   <data name="Gaming" xml:space="preserve">
     <value>Trò chơi</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>Chơi một trò chơi ngẫu nhiên</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>Kéo xuống để làm mới danh mục trò chơi.</value>
   </data>
@@ -1566,4 +1569,9 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatDiscardBio" xml:space="preserve"><value>Bỏ thay đổi</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Mô hình ngôn ngữ</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Không có</value></data>
+  <data name="GamingQuickPicks" xml:space="preserve"><value>Chọn nhanh</value></data>
+  <data name="GamingAllGames" xml:space="preserve"><value>Tất cả trò chơi</value></data>
+  <data name="GamingSpotlight" xml:space="preserve"><value>Trò chơi nổi bật</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Chuyển sang bố cục thư viện</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Chuyển sang bố cục danh sách</value></data>
 </root>
