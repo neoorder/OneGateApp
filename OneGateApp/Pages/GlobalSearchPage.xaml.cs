@@ -17,6 +17,7 @@ public partial class GlobalSearchPage : ContentPage
     readonly TokenManager tokenManager;
     readonly DAppUsageService dappUsage;
 
+    readonly object searchErrorLock = new();
     bool hasLoaded;
     bool refreshAll = true;
     bool reloadPending;
@@ -43,7 +44,19 @@ public partial class GlobalSearchPage : ContentPage
     } = [];
     public bool HasResults => Results.Length > 0;
     public bool ShowLoading => LoadingService.IsLoading && !hasLoaded;
-    public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && Results.Length == 0;
+    public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && !HasSearchErrors && Results.Length == 0;
+    public bool HasSearchErrors => !string.IsNullOrEmpty(SearchErrorText);
+    public string SearchErrorText
+    {
+        get;
+        private set
+        {
+            field = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasSearchErrors));
+            OnPropertyChanged(nameof(IsEmpty));
+        }
+    } = "";
 
     public GlobalSearchPage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, TokenManager tokenManager,
         MessagingService messagingService, IWalletProvider walletProvider, DAppUsageService dappUsage)
@@ -93,41 +106,94 @@ public partial class GlobalSearchPage : ContentPage
 
     async Task ReadSearchDataAsync()
     {
-        bool loadAll = refreshAll || !hasLoaded;
+        bool loadAll = refreshAll || !hasLoaded || HasSearchErrors;
         refreshAll = false;
-        try
+        SearchErrorText = "";
+        if (loadAll)
         {
-            if (loadAll)
-            {
-                IReadOnlyList<AssetInfo> assets = await tokenManager.LoadAssetsAsync();
-                assetIndex = assets
-                    .Select(p => new GlobalSearchIndex<AssetInfo>(p, p.Token.Symbol, p.Token.Name, p.Token.Hash.ToString()))
-                    .ToArray();
-            }
-            // Returning from contact details refreshes local names without blocking existing results.
+            dappIndex = [];
+            UpdateResults();
+        }
+
+        await LoadSearchGroupAsync(async () =>
+        {
             savedSearchContacts = await dbContext.Contacts.AsNoTracking().ToArrayAsync();
             RebuildContactSearchIndex();
-            if (!loadAll) return;
-            UpdateResults();
+        }, Strings.HomeContacts);
+        if (!loadAll) return;
 
-            List<int> recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false);
-            bool developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
+        // Read settings before starting network work: TokenManager also uses the
+        // application DbContext, which must not run concurrent database queries.
+        List<int> recentDAppIds = [];
+        bool developerModeEnabled = false;
+        bool catalogSettingsLoaded = false;
+        await LoadSearchGroupAsync(async () =>
+        {
+            recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false);
+            developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
+            catalogSettingsLoaded = true;
+        }, Strings.Apps);
+
+        await Task.WhenAll(
+            LoadSearchGroupAsync(LoadSearchAssetsAsync, Strings.Asset),
+            catalogSettingsLoaded
+                ? LoadSearchGroupAsync(() => LoadSearchDAppsAsync(recentDAppIds, developerModeEnabled), Strings.Apps)
+                : Task.CompletedTask);
+    }
+
+    async Task LoadSearchGroupAsync(Func<Task> load, string group)
+    {
+        try
+        {
+            await load();
+        }
+        catch (Exception)
+        {
+            lock (searchErrorLock)
+            {
+                string message = $"{group}: {Strings.Unavailable}";
+                SearchErrorText = string.IsNullOrEmpty(SearchErrorText)
+                    ? message
+                    : $"{SearchErrorText}{Environment.NewLine}{message}";
+            }
+        }
+        finally
+        {
+            UpdateResults();
+        }
+    }
+
+    async Task LoadSearchAssetsAsync()
+    {
+        IReadOnlyList<AssetInfo> assets = await tokenManager.LoadAssetsAsync();
+        assetIndex = assets
+            .Select(p => new GlobalSearchIndex<AssetInfo>(p, p.Token.Symbol, p.Token.Name, p.Token.Hash.ToString()))
+            .ToArray();
+    }
+
+    async Task LoadSearchDAppsAsync(List<int> recentDAppIds, bool developerModeEnabled)
+    {
+        Dictionary<int, int> recentDAppRanks = [];
+        for (int i = 0; i < recentDAppIds.Count; i++)
+            recentDAppRanks.TryAdd(recentDAppIds[i], i);
+        try
+        {
             await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
+        }
+        finally
+        {
+            // CachedCollection has already loaded disk data even when refreshing
+            // the network fails. Keep those usable results alongside the error.
             dappIndex = DApps
                 .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
                 .Select(p => new GlobalSearchIndex<DApp>(
                     p,
-                    recentDAppIds.IndexOf(p.Id),
+                    recentDAppRanks.GetValueOrDefault(p.Id, -1),
                     p.NameLocalizer.Localize(),
                     p.DescriptionLocalizer?.Localize(),
                     p.Url,
                     p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
                 .ToArray();
-        }
-        catch
-        {
-            refreshAll |= loadAll;
-            throw;
         }
     }
 
