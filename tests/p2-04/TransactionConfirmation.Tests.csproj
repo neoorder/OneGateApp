@@ -14,6 +14,8 @@
     <Compile Include="../../OneGateApp/Services/RPC/RpcException.cs" Link="RpcException.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj" ReferenceOutputAssembly="false" BuildReference="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj"
+                      Condition="'$(BuildingSolutionFile)' == 'true' Or '$(BuildingInsideVisualStudio)' == 'true'"
+                      ReferenceOutputAssembly="false" BuildReference="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 </Project>
