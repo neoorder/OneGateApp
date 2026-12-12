@@ -111,6 +111,12 @@ namespace NeoOrder.OneGate.Models.AppLinks
 }
 namespace NeoOrder.OneGate.Services
 {
+    public class DAppUsageService(ApplicationDbContext? database = null)
+    {
+        public async Task<List<int>> GetRecentIdsAsync(bool isGame) =>
+            database is null ? [] : await database.Settings.GetAsync<List<int>>("dapps/recent") ?? [];
+        public Task<List<int>> GetFavoriteIdsAsync() => Task.FromResult(new List<int>());
+    }
     public static class Extensions
     {
         public static T GetServiceOrCreateInstance<T>(this IServiceProvider services) => (T)services.GetService(typeof(T))!;

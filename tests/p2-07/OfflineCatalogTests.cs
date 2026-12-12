@@ -21,8 +21,8 @@ public class OfflineCatalogTests
         var services = new TestServices(catalog);
         GamingPage gaming;
         DAppsPage apps;
-        if (gamesFirst) { gaming = new(services, new()); apps = new(services, new()); }
-        else { apps = new(services, new()); gaming = new(services, new()); }
+        if (gamesFirst) { gaming = new(services, new(), new()); apps = new(services, new(), new()); }
+        else { apps = new(services, new(), new()); gaming = new(services, new(), new()); }
 
         Assert.Equal(1, notifications);
         Assert.Equal(1, Assert.Single(gaming.GamesFiltered).Id);
@@ -36,7 +36,7 @@ public class OfflineCatalogTests
     public async Task TighteningPreferencesImmediatelyFiltersAnOfflineLoadedPage(bool games)
     {
         var (catalog, database) = await PermissiveCatalog(games);
-        object page = games ? new GamingPage(new TestServices(catalog), database) : new DAppsPage(new TestServices(catalog), database);
+        object page = games ? new GamingPage(new TestServices(catalog), database, new(database)) : new DAppsPage(new TestServices(catalog), database, new(database));
         Assert.Equal(3, Items(page).Length);
         await database.Settings.PutAsync(DAppCatalogPolicy.AllowRestrictedContentKey, false);
         await database.Settings.PutAsync(DAppCatalogPolicy.DeveloperModeKey, false);
@@ -61,7 +61,7 @@ public class OfflineCatalogTests
     public async Task SettingsFailureDoesNotReusePreviouslyPermissiveFlags(bool games, string failureKey)
     {
         var (catalog, database) = await PermissiveCatalog(games);
-        object page = games ? new GamingPage(new TestServices(catalog), database) : new DAppsPage(new TestServices(catalog), database);
+        object page = games ? new GamingPage(new TestServices(catalog), database, new(database)) : new DAppsPage(new TestServices(catalog), database, new(database));
         Assert.Equal(3, Items(page).Length);
         var settings = new TaskCompletionSource();
         database.Settings.ReadGate = settings.Task;
@@ -92,7 +92,7 @@ public class OfflineCatalogTests
         };
         var database = new ApplicationDbContext();
         database.Settings.FailureKey = DAppCatalogPolicy.AllowRestrictedContentKey;
-        object page = games ? new GamingPage(new TestServices(catalog), database) : new DAppsPage(new TestServices(catalog), database);
+        object page = games ? new GamingPage(new TestServices(catalog), database, new(database)) : new DAppsPage(new TestServices(catalog), database, new(database));
 
         await Idle(Loading(page));
 
@@ -129,7 +129,7 @@ public class OfflineCatalogTests
         var catalog = new CachedCollection<DApp> { new() { Id = 1, IsGamingApp = true } };
         catalog.Load = () => throw new HttpRequestException("Offline");
 
-        var page = new GamingPage(new TestServices(catalog), new());
+        var page = new GamingPage(new TestServices(catalog), new(), new());
 
         Assert.Equal(1, Assert.Single(page.GamesFiltered).Id);
         Assert.False(page.LoadingService.IsLoading);
@@ -142,7 +142,7 @@ public class OfflineCatalogTests
         var catalog = new CachedCollection<DApp> { new() { Id = 2, IsGamingApp = false } };
         catalog.Load = () => throw new HttpRequestException("Offline");
 
-        var page = new DAppsPage(new TestServices(catalog), new());
+        var page = new DAppsPage(new TestServices(catalog), new(), new());
 
         Assert.Equal(2, Assert.Single(page.DAppsFiltered).Id);
         Assert.False(page.LoadingService.IsLoading);
@@ -155,7 +155,7 @@ public class OfflineCatalogTests
         var request = new TaskCompletionSource();
         var catalog = new CachedCollection<DApp> { new() { Id = 3, IsGamingApp = true } };
         catalog.Load = () => request.Task;
-        var page = new GamingPage(new TestServices(catalog), new());
+        var page = new GamingPage(new TestServices(catalog), new(), new());
         try { Assert.Single(page.GamesFiltered); }
         finally { request.SetResult(); await Task.Delay(20); }
     }
@@ -164,7 +164,7 @@ public class OfflineCatalogTests
     public void FailedEmptyCatalogAndSuccessfulEmptyCatalogHaveDifferentState()
     {
         var catalog = new CachedCollection<DApp> { Load = () => throw new HttpRequestException() };
-        var page = new GamingPage(new TestServices(catalog), new());
+        var page = new GamingPage(new TestServices(catalog), new(), new());
         Assert.Empty(page.GamesFiltered);
         Assert.True(page.LoadingService.HasError);
 

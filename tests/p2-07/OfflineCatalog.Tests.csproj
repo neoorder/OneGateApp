@@ -18,6 +18,7 @@
   <ItemGroup>
     <!-- App relationship only; linked-source tests run without MAUI workloads. -->
     <ProjectReference Include="../../OneGateApp/OneGateApp.csproj"
+                      Condition="'$(BuildingSolutionFile)' == 'true' Or '$(BuildingInsideVisualStudio)' == 'true'"
                       ReferenceOutputAssembly="false" BuildReference="false"
                       SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
