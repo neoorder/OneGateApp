@@ -20,6 +20,7 @@ public class TappedEventArgs : EventArgs { public object? Parameter { get; set; 
 public class TestSearchBar { public bool Focus() => true; public void Unfocus() { } }
 public class Shell
 {
+    public ContentPage? CurrentPage { get; set; }
     public static Shell Current { get; } = new();
     public Task GoToAsync(string route, Dictionary<string, object> args) => Task.CompletedTask;
 }
@@ -105,6 +106,8 @@ namespace NeoOrder.OneGate.Properties
 {
     public static class Strings
     {
+        public static string HomeContacts => "Contacts";
+        public static string ChatStatusUnavailable => "Unavailable";
         public static string Asset => "Asset";
         public static string AddressBook => "Address book";
         public static string Apps => "Apps";
@@ -121,10 +124,48 @@ namespace NeoOrder.OneGate.Pages
     public partial class GlobalSearchPage
     {
         readonly TestSearchBar searchBar = new();
-        void InitializeComponent() { }
-        public async Task LoadForTestAsync() { await LoadSearchDataAsync(); OnLoaded(this, EventArgs.Empty); }
+        readonly Services.Messaging.MessagingService messagingService;
+        readonly Neo.Wallets.IWalletProvider walletProvider;
+        Contact[] savedSearchContacts = [];
+        readonly Dictionary<string, (string Status, bool CanChat)> chatSearchContacts = [];
+        void StartChatContactSearch() { }
+        bool CanOpenChatSearchResult(GlobalSearchResult result) => false;
+        void RebuildContactSearchIndex() => contactIndex = savedSearchContacts
+            .Select(p => new GlobalSearchIndex<GlobalSearchResult>(GlobalSearchResult.FromContact(p), p.Label, p.Address)).ToArray();
+        void InitializeComponent() => Shell.Current.CurrentPage = this;
+        public GlobalSearchPage(IServiceProvider services, ApplicationDbContext database, Services.TokenManager tokens)
+            : this(services, database, tokens, new(), new Neo.Wallets.TestWalletProvider(), new()) { }
+        public async Task LoadForTestAsync() { refreshAll = true; await LoadSearchDataAsync(); }
         public void ChangeQueryForTest(string text) => OnSearchTextChanged(this, new(text));
         public void ConfirmForTest() => OnSearchButtonPressed(this, EventArgs.Empty);
         public Task OpenForTestAsync(GlobalSearchResult result) => OpenResultAsync(result);
+    }
+}
+public class ShellNavigationQueryParameters : Dictionary<string, object> { }
+namespace Neo.Wallets
+{
+    public interface IWalletProvider { }
+    public class TestWalletProvider : IWalletProvider { }
+}
+namespace NeoOrder.OneGate.Services.Messaging
+{
+    public class MessagingService
+    {
+        public static string? ResolveChatDisplayName(string? label, string? fallback) => label ?? fallback;
+    }
+}
+namespace NeoOrder.OneGate.Services
+{
+    public class DAppUsageService
+    {
+        public Task<List<int>> GetRecentIdsAsync(bool isGame) => Task.FromResult(new List<int>());
+    }
+}
+namespace NeoOrder.OneGate.Models
+{
+    public class ContactViewModel
+    {
+        public ContactViewModel(Contact contact, string status, string? displayName) { }
+        public static ContactViewModel FromChatRequest(string address, string status, string? title) => new(new(), status, title);
     }
 }
