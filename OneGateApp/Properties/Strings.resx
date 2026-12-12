@@ -641,6 +641,12 @@ After disabling, you will need to manually enter your wallet password to authori
   <data name="Loading" xml:space="preserve">
     <value>Loading</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Load more NFTs</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Some NFTs could not be loaded. Pull down to retry.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>No NFTs in your wallet</value>
   </data>
@@ -1568,10 +1574,4 @@ Address: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Discard changes</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Language models</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>None</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>Load more NFTs</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>Some NFTs could not be loaded. Pull down to retry.</value>
-  </data>
 </root>

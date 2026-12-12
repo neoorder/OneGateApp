@@ -639,6 +639,12 @@
   <data name="Loading" xml:space="preserve">
     <value>Загрузка</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Загрузить ещё NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить некоторые NFT. Потяните вниз, чтобы повторить попытку.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>В вашем кошельке нет NFT</value>
   </data>
@@ -1566,10 +1572,4 @@
   <data name="ChatDiscardBio" xml:space="preserve"><value>Отменить изменения</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Языковые модели</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Не указано</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>Загрузить ещё NFT</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>Не удалось загрузить некоторые NFT. Потяните вниз, чтобы повторить попытку.</value>
-  </data>
 </root>

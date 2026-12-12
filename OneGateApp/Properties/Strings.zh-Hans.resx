@@ -641,6 +641,12 @@
   <data name="Loading" xml:space="preserve">
     <value>加载中</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>加载更多 NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>部分 NFT 未能加载，请下拉重试。</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>您的钱包中暂无 NFT</value>
   </data>
@@ -1568,10 +1574,4 @@
   <data name="ChatDiscardBio" xml:space="preserve"><value>放弃修改</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>语言模型</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>无</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>加载更多 NFT</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>部分 NFT 未能加载，请下拉重试。</value>
-  </data>
 </root>

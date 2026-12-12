@@ -639,6 +639,12 @@ Après désactivation, vous devrez saisir manuellement le mot de passe du portef
   <data name="Loading" xml:space="preserve">
     <value>Chargement</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Charger plus de NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Certains NFT n’ont pas pu être chargés. Tirez vers le bas pour réessayer.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Aucun NFT dans votre portefeuille</value>
   </data>
@@ -1566,10 +1572,4 @@ Adresse : {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Abandonner les modifications</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Modèles de langue</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Non renseigné</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>Charger plus de NFT</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>Certains NFT n’ont pas pu être chargés. Tirez vers le bas pour réessayer.</value>
-  </data>
 </root>

@@ -639,6 +639,12 @@
   <data name="Loading" xml:space="preserve">
     <value>読み込み中</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>NFTをさらに読み込む</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>一部のNFTを読み込めませんでした。下に引いて再試行してください。</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>ウォレットにNFTがありません</value>
   </data>
@@ -1566,10 +1572,4 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatDiscardBio" xml:space="preserve"><value>変更を破棄</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>言語モデル</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>なし</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>NFTをさらに読み込む</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>一部のNFTを読み込めませんでした。下に引いて再試行してください。</value>
-  </data>
 </root>

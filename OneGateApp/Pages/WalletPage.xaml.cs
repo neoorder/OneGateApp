@@ -12,9 +12,9 @@ namespace NeoOrder.OneGate.Pages;
 
 public partial class WalletPage : ContentPage
 {
+    NftPageSession? nftSession;
     readonly ApplicationDbContext dbContext;
     readonly TokenManager tokenManager;
-    NftPageSession? nftSession;
 
     public LoadingService LoadingService { get; set { field = value; OnPropertyChanged(); } }
     public Wallet Wallet { get; set { field = value; OnPropertyChanged(); } }

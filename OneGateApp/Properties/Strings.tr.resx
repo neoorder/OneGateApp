@@ -639,6 +639,12 @@ Devre dışı bıraktıktan sonra erişimi yetkilendirmek için cüzdan şifreni
   <data name="Loading" xml:space="preserve">
     <value>Yükleniyor</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Daha fazla NFT yükle</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Bazı NFT'ler yüklenemedi. Tekrar denemek için aşağı çekin.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Cüzdanınızda NFT yok</value>
   </data>
@@ -1566,10 +1572,4 @@ Adres: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Değişiklikleri sil</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Dil modelleri</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Yok</value></data>
-  <data name="LoadMoreNFTs" xml:space="preserve">
-    <value>Daha fazla NFT yükle</value>
-  </data>
-  <data name="NFTLoadFailed" xml:space="preserve">
-    <value>Bazı NFT'ler yüklenemedi. Tekrar denemek için aşağı çekin.</value>
-  </data>
 </root>
