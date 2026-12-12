@@ -3,29 +3,17 @@
 using System.Collections.ObjectModel;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Services;
 
 public class ContentPage
 {
-    public TestDispatcher Dispatcher { get; } = new();
     protected virtual void OnAppearing() { }
     protected virtual void OnDisappearing() { }
     protected virtual void OnSizeAllocated(double width, double height) { }
     protected void OnPropertyChanged(string? property = null) { }
 }
-public interface IDispatcherTimer { TimeSpan Interval { get; set; } event EventHandler? Tick; void Start(); void Stop(); }
-public class TestTimer : IDispatcherTimer
-{
-    public TimeSpan Interval { get; set; }
-    public event EventHandler? Tick;
-    public void Start() { }
-    public void Stop() { }
-    public void Fire() => Tick?.Invoke(this, EventArgs.Empty);
-}
-public class TestDispatcher { public IDispatcherTimer CreateTimer() => new TestTimer(); }
-public class TestCarousel { public int Position { get; set; } }
 public class TestItemsLayout { public int Span { get; set; } = 1; }
 public class Button { public object CommandParameter { get; set; } = new(); }
-public class TappedEventArgs : EventArgs { public object? Parameter { get; set; } }
 public class Shell
 {
     public static Shell Current { get; } = new();
@@ -46,12 +34,11 @@ namespace NeoOrder.OneGate.Controls.Views
 }
 namespace NeoOrder.OneGate.Data
 {
-    public class ApplicationDbContext { public TestSettings Settings { get; } = new(); }
-    public class TestSettings
+    public class ApplicationDbContext
     {
-        public Task<T?> GetAsync<T>(string key) where T : notnull => Task.FromResult(default(T));
-        public Task PutAsync<T>(string key, T value) => Task.CompletedTask;
+        public List<ExcludedCategory> ExcludedNewsCategories { get; } = [];
     }
+    public record ExcludedCategory(string Category);
     public class DApp
     {
         public int Id { get; set; }
@@ -81,16 +68,12 @@ namespace NeoOrder.OneGate.Models
         }
     }
 }
-namespace NeoOrder.OneGate.Models.AppLinks
-{
-    public class LaunchDAppAction
-    {
-        public Uri Uri { get; } = new("https://example.com");
-        public static LaunchDAppAction? TryCreate(string url) => null;
-    }
-}
 namespace NeoOrder.OneGate.Services
 {
+    public class DAppUsageService
+    {
+        public Task<List<int>> GetRecentIdsAsync(bool isGame) => Task.FromResult(new List<int>());
+    }
     public static class DAppCatalogPolicy
     {
         public static Task<bool> GetAllowRestrictedContentAsync(ApplicationDbContext db) => Task.FromResult(false);
@@ -106,13 +89,6 @@ namespace NeoOrder.OneGate.Services
 namespace NeoOrder.OneGate.Properties { public static class Strings { public static string All => "All"; } }
 namespace NeoOrder.OneGate.Pages
 {
-    public static class Commands
-    {
-        public static TestCommand CheckForUpdates { get; } = new();
-        public static TestCommand LaunchDApp { get; } = new();
-        public static TestCommand OpenUrl { get; } = new();
-    }
-    public class TestCommand { public Task ExecuteAsync(object value) => Task.CompletedTask; }
     public partial class GamingPage
     {
         readonly TestItemsLayout GamesItemsLayout = new();
@@ -121,7 +97,23 @@ namespace NeoOrder.OneGate.Pages
     }
     public partial class HomePage
     {
-        readonly TestCarousel carouselView = new();
-        void InitializeComponent() { }
+        readonly ApplicationDbContext dbContext;
+        public LoadingService LoadingService { get; }
+        public CachedCollection<Banner> Banners { get; }
+        public CachedCollection<News> News { get; }
+        public HomePage(IServiceProvider services, ApplicationDbContext database)
+        {
+            dbContext = database;
+            Banners = services.GetServiceOrCreateInstance<CachedCollection<Banner>>();
+            News = services.GetServiceOrCreateInstance<CachedCollection<News>>();
+            LoadingService = new(LoadBannersAsync, LoadNewsAsync);
+        }
+    }
+}
+namespace Microsoft.EntityFrameworkCore
+{
+    public static class QueryExtensions
+    {
+        public static Task<T[]> ToArrayAsync<T>(this IEnumerable<T> values) => Task.FromResult(values.ToArray());
     }
 }

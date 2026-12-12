@@ -4,7 +4,7 @@ using NeoOrder.OneGate.Data;
 using System.Net;
 using System.Text.Json;
 
-// Actual cache, entities, SQL settings helpers and SQLite are used. Only the
+// Actual cache, entities, cache state and SQLite are used. Only the
 // production on-disk database location and remote HTTP responses are replaced.
 public sealed class CacheFixture : IDbContextFactory<CacheDbContext>, IDisposable
 {
@@ -40,7 +40,7 @@ namespace NeoOrder.OneGate.Data
 {
     public class CacheDbContext(DbContextOptions<CacheDbContext> options) : DbContext(options)
     {
-        public DbSet<Setting> Settings => Set<Setting>();
+        public DbSet<CacheState> CacheStates => Set<CacheState>();
         public DbSet<Banner> Banners => Set<Banner>();
         public DbSet<News> News => Set<News>();
         public DbSet<VersionedItem> VersionedItems => Set<VersionedItem>();
@@ -61,6 +61,7 @@ namespace NeoOrder.OneGate.Services
 {
     public static class SharedOptions
     {
+        public const string CacheDbPath = ":memory:";
         public const string OneGateDomain = "example.com";
         public static JsonSerializerOptions JsonSerializerOptions { get; } = new(JsonSerializerDefaults.Web);
     }

@@ -10,7 +10,7 @@ public class RefreshIntentTests
     public void GamesManualRefreshBypassesCacheWhileAutomaticLoadKeepsIt()
     {
         var games = new CachedCollection<DApp>();
-        var page = new GamingPage(new TestServices(games), new());
+        var page = new GamingPage(new TestServices(games), new(), new());
         Assert.Equal([false], games.ForcedRequests);
 
         ((ICommand)page.LoadingService).Execute(null);
