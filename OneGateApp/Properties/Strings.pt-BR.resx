@@ -639,6 +639,12 @@ Depois de desativá-la, será necessário digitar manualmente a senha da carteir
   <data name="Loading" xml:space="preserve">
     <value>Carregando</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Carregar mais NFTs</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar alguns NFTs. Puxe para baixo para tentar novamente.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Nenhum NFT na sua carteira</value>
   </data>

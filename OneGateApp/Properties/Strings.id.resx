@@ -639,6 +639,12 @@ Setelah dinonaktifkan, Anda harus memasukkan kata sandi wallet secara manual unt
   <data name="Loading" xml:space="preserve">
     <value>Memuat</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Muat lebih banyak NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Beberapa NFT tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Tidak ada NFT di wallet Anda</value>
   </data>

@@ -639,6 +639,12 @@ Dopo la disattivazione, dovrai inserire manualmente la password del wallet per a
   <data name="Loading" xml:space="preserve">
     <value>Caricamento</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Carica altri NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Impossibile caricare alcuni NFT. Trascina verso il basso per riprovare.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Nessun NFT nel tuo wallet</value>
   </data>
