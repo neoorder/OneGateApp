@@ -54,10 +54,11 @@ public partial class DAppFeedbackPopup : MyPopup<bool>
                 SelectedType!.Type,
                 Message!.Trim(),
                 string.IsNullOrEmpty(email) ? null : email);
-            HttpResponseMessage response;
+            HttpStatusCode status;
             try
             {
-                response = await httpClient.PostAsJsonAsync($"/api/dapp/{DApp.Id}/feedback", request, SharedOptions.JsonSerializerOptions);
+                using var response = await httpClient.PostAsJsonAsync($"/api/dapp/{DApp.Id}/feedback", request, SharedOptions.JsonSerializerOptions);
+                status = response.StatusCode;
             }
             catch
             {
@@ -65,13 +66,13 @@ public partial class DAppFeedbackPopup : MyPopup<bool>
                 return;
             }
 
-            if (response.StatusCode == HttpStatusCode.NoContent)
+            if (status == HttpStatusCode.NoContent)
             {
                 await Toast.Show(Strings.FeedbackSubmitted);
                 await CloseAsync(true);
                 return;
             }
-            if (response.StatusCode == HttpStatusCode.Conflict)
+            if (status == HttpStatusCode.Conflict)
             {
                 await Toast.Show(Strings.FeedbackRetryLater);
                 return;
