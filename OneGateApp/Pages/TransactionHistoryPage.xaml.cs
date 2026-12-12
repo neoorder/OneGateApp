@@ -132,7 +132,10 @@ public partial class TransactionHistoryPage : ContentPage
             if (IsZeroTransactionHash(transaction.Hash))
                 continue;
 
-            transactions[transaction.Hash] = transactions.TryGetValue(transaction.Hash, out RawAccountTransaction? existing)
+            // Indexers can return the same transaction with or without the hex prefix.
+            string key = transaction.Hash.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                ? transaction.Hash[2..] : transaction.Hash;
+            transactions[key] = transactions.TryGetValue(key, out RawAccountTransaction? existing)
                 ? MergeTransactions(existing, transaction)
                 : transaction;
         }
@@ -159,7 +162,7 @@ public partial class TransactionHistoryPage : ContentPage
             yield return new RawAccountTransaction
             {
                 Hash = hash,
-                Timestamp = ReadInt64(transaction, "blocktime", "block_time_ms", "timestamp"),
+                Timestamp = ReadTimestamp(transaction, "block_time_ms", "blocktime", "timestamp"),
                 BlockIndex = ReadUInt32(transaction, "blockIndex", "block_index"),
                 Counterparty = ReadString(transaction, "sender", "sender_address") ?? "",
                 NetworkFee = ReadInt64(transaction, "netfee", "net_fee"),
@@ -188,7 +191,7 @@ public partial class TransactionHistoryPage : ContentPage
             yield return new RawAccountTransaction
             {
                 Hash = hash,
-                Timestamp = ReadInt64(transfer, "timestamp", "timestamp_ms", "blocktime", "block_time_ms"),
+                Timestamp = ReadTimestamp(transfer, "timestamp_ms", "block_time_ms", "timestamp", "blocktime"),
                 BlockIndex = ReadUInt32(transfer, "blockIndex", "block_index"),
                 Counterparty = NormalizeAddress(counterparty),
                 NetworkFee = ReadInt64(transfer, "netfee", "net_fee"),
@@ -225,9 +228,9 @@ public partial class TransactionHistoryPage : ContentPage
         string timeText = transaction.Timestamp > 0
             ? DateTimeOffset.FromUnixTimeMilliseconds(transaction.Timestamp).LocalDateTime.ToString("g", CultureInfo.CurrentCulture)
             : Strings.Time;
-        long fee = Math.Max(0, transaction.NetworkFee) + Math.Max(0, transaction.SystemFee);
+        BigInteger fee = (BigInteger)Math.Max(0, transaction.NetworkFee) + Math.Max(0, transaction.SystemFee);
         string? feeText = fee > 0
-            ? $"{new BigDecimal(new BigInteger(fee), NativeContract.GAS.Decimals)} {NativeContract.GAS.Symbol}"
+            ? $"{new BigDecimal(fee, NativeContract.GAS.Decimals)} {NativeContract.GAS.Symbol}"
             : null;
         string? stateText = transaction.VmState.ToUpperInvariant() switch
         {
@@ -286,6 +289,18 @@ public partial class TransactionHistoryPage : ContentPage
                 return ReadJsonScalar(value);
         }
         return null;
+    }
+
+    static long ReadTimestamp(JsonObject obj, params string[] keys)
+    {
+        // Ignore an unusable date before sorting and merging results from other sources.
+        foreach (string key in keys)
+        {
+            long timestamp = ReadInt64(obj, key);
+            if (timestamp > 0 && timestamp <= DateTimeOffset.MaxValue.ToUnixTimeMilliseconds())
+                return timestamp;
+        }
+        return 0;
     }
 
     static long ReadInt64(JsonObject obj, params string[] keys)
