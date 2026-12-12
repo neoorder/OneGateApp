@@ -95,6 +95,12 @@ public partial class GlobalSearchPage : ContentPage
     {
         bool loadAll = refreshAll || !hasLoaded;
         refreshAll = false;
+        if (loadAll)
+        {
+            // Keep only generally visible results until both preferences are known.
+            dappIndex = dappIndex.Where(p => DAppCatalogPolicy.IsVisible(p.Item, false, false)).ToArray();
+            UpdateResults();
+        }
         try
         {
             if (loadAll)
@@ -112,23 +118,36 @@ public partial class GlobalSearchPage : ContentPage
 
             List<int> recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false);
             bool developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
-            await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
-            dappIndex = DApps
-                .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
-                .Select(p => new GlobalSearchIndex<DApp>(
-                    p,
-                    recentDAppIds.IndexOf(p.Id),
-                    p.NameLocalizer.Localize(),
-                    p.DescriptionLocalizer?.Localize(),
-                    p.Url,
-                    p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
-                .ToArray();
+            bool allowRestrictedContent = await DAppCatalogPolicy.GetAllowRestrictedContentAsync(dbContext);
+            try
+            {
+                await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
+            }
+            finally
+            {
+                RebuildDAppIndex(recentDAppIds, allowRestrictedContent, developerModeEnabled);
+                UpdateResults();
+            }
         }
         catch
         {
             refreshAll |= loadAll;
             throw;
         }
+    }
+
+    void RebuildDAppIndex(List<int> recentDAppIds, bool allowRestrictedContent, bool developerModeEnabled)
+    {
+        dappIndex = DApps
+            .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsVisible(p, allowRestrictedContent, developerModeEnabled))
+            .Select(p => new GlobalSearchIndex<DApp>(
+                p,
+                recentDAppIds.IndexOf(p.Id),
+                p.NameLocalizer.Localize(),
+                p.DescriptionLocalizer?.Localize(),
+                p.Url,
+                p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
+            .ToArray();
     }
 
     void OnSearchTextChanged(object sender, TextChangedEventArgs e)
