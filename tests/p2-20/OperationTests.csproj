@@ -10,6 +10,8 @@
   </ItemGroup>
   <ItemGroup><Compile Include="../../OneGateApp/Services/RemoteDebug/RemoteDebugOperationStore.cs" Link="RemoteDebugOperationStore.cs"/></ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj" ReferenceOutputAssembly="false" BuildReference="false" SkipGetTargetFrameworkProperties="true" />
+    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj"
+                      Condition="'$(BuildingSolutionFile)' == 'true' Or '$(BuildingInsideVisualStudio)' == 'true'"
+                      ReferenceOutputAssembly="false" BuildReference="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 </Project>
