@@ -47,7 +47,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
         return ~low;
     }
 
-    public async Task LoadAsync(string url, TimeSpan duration)
+    public async Task LoadAsync(string url, TimeSpan duration, bool forceRefresh = false)
     {
         await sync_lock.WaitAsync();
         try
@@ -63,8 +63,8 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                var state = await dbContext.CacheStates.FindAsync(cache_name);
-                if (state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
+                if (!forceRefresh && state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
                 var items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
                 foreach (T item in cachedItems)
