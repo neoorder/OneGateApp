@@ -16,6 +16,7 @@ public sealed class PushNavigationService(MessagingService messaging)
     readonly Queue<Target> history = [];
     bool opening;
     bool foreground;
+    bool interrupted;
 
     public void Receive(IReadOnlyDictionary<string, string> values)
     {
@@ -28,14 +29,21 @@ public sealed class PushNavigationService(MessagingService messaging)
         });
     }
 
-    public void SetForeground(bool visible) { foreground = visible; if (visible) TryOpen(); }
+    public void SetForeground(bool visible)
+    {
+        foreground = visible;
+        if (!visible && opening) interrupted = true;
+        if (visible) TryOpen();
+    }
+
     public void TryOpen() => MainThread.BeginInvokeOnMainThread(OpenAsync);
 
     async void OpenAsync()
     {
         if (opening || !foreground || pending is not { } target || Shell.Current is not AppShell shell) return;
-        bool IsCurrent() => foreground && Shell.Current == shell && pending == target;
+        bool IsCurrent() => !interrupted && foreground && Shell.Current == shell && pending == target;
         bool consumed = false;
+        interrupted = false;
         opening = true;
         try
         {
@@ -62,7 +70,7 @@ public sealed class PushNavigationService(MessagingService messaging)
             if (latest != identity) return;
             await shell.GoToAsync("chat", new ShellNavigationQueryParameters { ["address"] = target.Sender.Split(':')[2], ["pushIdentity"] = identity.Value });
         }
-        catch (OperationCanceledException) when (!foreground) { consumed = false; }
+        catch (OperationCanceledException) when (interrupted) { consumed = false; }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Push] Navigation failed: {ex.GetType().Name}."); }
         finally
         {
@@ -75,7 +83,8 @@ public sealed class PushNavigationService(MessagingService messaging)
                 if (history.Count > 128) handled.Remove(history.Dequeue());
             }
             opening = false;
-            if (pending is { } next && next != target) TryOpen();
+            // Resume can arrive before the previous await completes and find opening still set.
+            if (foreground && pending is { } next && (next != target || interrupted)) TryOpen();
         }
     }
 
