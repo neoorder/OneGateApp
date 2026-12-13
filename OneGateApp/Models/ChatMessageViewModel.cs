@@ -59,7 +59,12 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public ChatTranslationViewModel? Translation
     {
         get;
-        set { field = value; PropertyChanged?.Invoke(this, new(nameof(Translation))); }
+        set
+        {
+            if (ReferenceEquals(field, value)) return;
+            field = value;
+            PropertyChanged?.Invoke(this, new(nameof(Translation)));
+        }
     }
     public bool CanForwardText => CanCopyText && !HasAttachments
         && (pending is not null || message?.Body?.ContentType == "text/plain");
