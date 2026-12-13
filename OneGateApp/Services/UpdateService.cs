@@ -24,7 +24,7 @@ public partial class UpdateService(HttpClient httpClient, IServiceScopeFactory s
         {
             using var scope = scopeFactory.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            var state = await database.AppUpdateStates.SingleOrDefaultAsync(p => p.Id == StateId);
+            var state = await database.AppUpdateStates.AsTracking().SingleOrDefaultAsync(p => p.Id == StateId);
             if (state is null)
             {
                 state = new AppUpdateState { Id = StateId, AppVersion = appVersion };
