@@ -19,24 +19,26 @@ public partial class ChatPage
     public string TranslateActionText => TranslationText.Action;
     public bool ShowGoogleTranslationAttribution => TranslationText.ShowGoogleAttribution;
 
-    TranslationKey GetTranslationKey(ChatMessageViewModel message) => new(localAccountId!, Address,
+    TranslationKey GetTranslationKey(ChatMessageViewModel message, string target) => new(localAccountId!, Address,
         message.MessageId is { } id ? $"{message.SenderAccountId}/{id}" : $"pending/{message.PendingId}",
-        message.CopyText!, translationPreferences.EffectiveTarget);
+        message.CopyText!, target);
 
     void RestoreTranslations()
     {
         if (localAccountId is null) return;
-        foreach (var message in Messages.Where(message => message.CanTranslate))
+        string? target = translationRows.Count == 0 ? null : translationPreferences.EffectiveTarget;
+        foreach (var message in Messages)
         {
-            var key = GetTranslationKey(message);
-            translationRows.TryGetValue(key, out var row);
+            ChatTranslationViewModel? row = null;
+            if (target is not null && message.CanTranslate)
+                translationRows.TryGetValue(GetTranslationKey(message, target), out row);
             message.Translation = row;
         }
     }
 
     void RememberPendingTranslationIdentity(PendingChatMessage pending)
     {
-        if (pending.SendStatus?.MessageId is not { } id) return;
+        if (translationRows.Count == 0 || pending.SendStatus?.MessageId is not { } id) return;
         var oldKey = new TranslationKey(pending.LocalAccountId, Address, $"pending/{pending.Id}", pending.Text, translationPreferences.EffectiveTarget);
         if (translationRows.TryGetValue(oldKey, out var row))
             translationRows[oldKey with { Message = $"{pending.LocalAccountId}/{id}" }] = row;
@@ -61,7 +63,7 @@ public partial class ChatPage
     async Task TranslateMessageAsync(ChatMessageViewModel message)
     {
         if (!translationService.IsAvailable || !message.CanTranslate || !CanCopyMessage(message) || IsChatContentCovered || switchingConversation) return;
-        var key = GetTranslationKey(message);
+        var key = GetTranslationKey(message, translationPreferences.EffectiveTarget);
         if (translationRows.TryGetValue(key, out var existing) && (existing.IsBusy || existing.Result is not null))
         {
             if (!existing.IsBusy) ChangeTranslationLayout(existing.Toggle);
