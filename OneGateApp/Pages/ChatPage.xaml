@@ -410,7 +410,7 @@
                                                                                         SemanticProperties.Description="{x:Static og:Strings.ChatViewFullText}" ToolTipProperties.Text="{x:Static og:Strings.ChatViewFullText}"
                                                                                         CommandParameter="{Binding .}" Clicked="OnReadTranslationClicked" />
                                                                                 <Grid ColumnDefinitions="auto,*" ColumnSpacing="8" MinimumHeightRequest="20" VerticalOptions="End" InputTransparent="True">
-                                                                                    <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
+                                                                                    <Image Source="{OnPlatform Android={AppThemeBinding Light=translated_by_google.png, Dark=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
                                                                                            HorizontalOptions="Start" VerticalOptions="Center" IsVisible="{OnPlatform Android=True, Default=False}"
                                                                                            SemanticProperties.Description="Google Translate" />
                                                                                     <Label Grid.Column="1" Style="{StaticResource FullTextLabel}" StyleClass="Link" AutomationProperties.IsInAccessibleTree="False" />
@@ -421,7 +421,7 @@
                                                                 </og:DeferredContentView>
                                                             </Grid>
                                                             <Label Text="{Binding Translation.Notice}" TextType="Text" StyleClass="Secondary" IsVisible="{Binding Translation.HasNotice, FallbackValue=False}" />
-                                                            <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
+                                                            <Image Source="{OnPlatform Android={AppThemeBinding Light=translated_by_google.png, Dark=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
                                                                    HorizontalOptions="Start" IsVisible="{OnPlatform Android={Binding Translation.HasResult, FallbackValue=False}, Default=False}"
                                                                    SemanticProperties.Description="Google Translate">
                                                                 <Image.Triggers>
@@ -537,7 +537,7 @@
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
                     <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8"
                           HorizontalOptions="Fill" BackgroundColor="{toolkit:AppThemeResource PageBackground}">
-                        <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit" HorizontalOptions="Start"
+                        <Image Source="{OnPlatform Android={AppThemeBinding Light=translated_by_google.png, Dark=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit" HorizontalOptions="Start"
                                IsVisible="{Binding MessageReaderGoogleAttribution}" SemanticProperties.Description="Google Translate" />
                         <Border Grid.Row="1" StrokeShape="RoundRectangle 12" Padding="12" BackgroundColor="{toolkit:AppThemeResource Panel}">
                             <!-- Re-measure the viewport: Disabled can retain an oversized Editor measurement on Windows. -->
