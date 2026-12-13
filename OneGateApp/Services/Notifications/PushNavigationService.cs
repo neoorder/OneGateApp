@@ -16,6 +16,7 @@ public sealed class PushNavigationService(MessagingService messaging)
     readonly Queue<Target> history = [];
     bool opening;
     bool foreground;
+    bool interrupted;
 
     public void Receive(IReadOnlyDictionary<string, string> values)
     {
@@ -28,21 +29,28 @@ public sealed class PushNavigationService(MessagingService messaging)
         });
     }
 
-    public void SetForeground(bool visible) { foreground = visible; if (visible) TryOpen(); }
+    public void SetForeground(bool visible)
+    {
+        foreground = visible;
+        if (!visible && opening) interrupted = true;
+        if (visible) TryOpen();
+    }
+
     public void TryOpen() => MainThread.BeginInvokeOnMainThread(OpenAsync);
 
     async void OpenAsync()
     {
         if (opening || !foreground || pending is not { } target || Shell.Current is not AppShell shell) return;
+        bool IsCurrent() => !interrupted && foreground && Shell.Current == shell && pending == target;
+        bool consumed = false;
+        interrupted = false;
         opening = true;
         try
         {
             var identity = await messaging.GetPushNavigationIdentityAsync();
-            if (!foreground || Shell.Current != shell || pending != target) return;
+            if (!IsCurrent()) return;
             if (identity is null) return; // App startup / wallet entry will notify us again.
-            pending = null;
-            handled.Add(target); history.Enqueue(target);
-            if (history.Count > 128) handled.Remove(history.Dequeue());
+            consumed = true;
             if (identity.Value.Network != target.Network || identity.Value.Account != target.Account)
             {
                 await shell.GoToAsync("//home");
@@ -52,14 +60,32 @@ public sealed class PushNavigationService(MessagingService messaging)
             if (identity.Value.Device != target.Device) return;
             if (target.Kind == "direct" && shell.CurrentPage is ChatPage current && current.Address == target.Sender.Split(':')[2]) return;
             await shell.GoToAsync("//home");
+            // A later tap can replace this one while Shell is navigating. Keep an interrupted tap for resume.
+            if (!IsCurrent()) { consumed = false; return; }
             if (shell.CurrentPage is HomePage home) home.ShowChatSection();
             if (target.Kind != "direct") return;
             // Account/wallet changes during navigation must not open another account's conversation.
-            if (await messaging.GetPushNavigationIdentityAsync() != identity || !foreground || Shell.Current != shell) return;
+            var latest = await messaging.GetPushNavigationIdentityAsync();
+            if (!IsCurrent()) { consumed = false; return; }
+            if (latest != identity) return;
             await shell.GoToAsync("chat", new ShellNavigationQueryParameters { ["address"] = target.Sender.Split(':')[2], ["pushIdentity"] = identity.Value });
         }
+        catch (OperationCanceledException) when (interrupted) { consumed = false; }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Push] Navigation failed: {ex.GetType().Name}."); }
-        finally { opening = false; if (pending is { } next && next != target) TryOpen(); }
+        finally
+        {
+            // Remember superseded taps too, so duplicate delivery cannot reopen an older conversation.
+            if (consumed || pending != target)
+            {
+                if (pending == target) pending = null;
+                handled.Add(target);
+                history.Enqueue(target);
+                if (history.Count > 128) handled.Remove(history.Dequeue());
+            }
+            opening = false;
+            // Resume can arrive before the previous await completes and find opening still set.
+            if (foreground && pending is { } next && (next != target || interrupted)) TryOpen();
+        }
     }
 
     static Target? Parse(IReadOnlyDictionary<string, string> values)
