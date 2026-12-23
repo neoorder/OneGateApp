@@ -1581,4 +1581,8 @@ Adres: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Aanmoedigen</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Meeluisteren met de roddels</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Naar toetsenbord schakelen</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Account melden</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Intimidatie</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>De melding kon niet worden ingediend. Probeer het opnieuw.</value></data>
 </root>

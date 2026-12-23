@@ -18,6 +18,8 @@
                      Command="{Binding EditContactCommand}" />
         <ToolbarItem Text="{x:Static og:Strings.ChatRemoveContact}" Order="Secondary"
                      Command="{Binding RemoveChatContactCommand}" />
+        <ToolbarItem x:Name="reportAccountItem" x:DataType="og:ContactDetailsPage" Text="{x:Static og:Strings.ReportAccount}" Order="Secondary" Priority="2"
+                     IsEnabled="{Binding CanNavigate}" Clicked="OnReportContactClicked" />
     </ContentPage.ToolbarItems>
     <Grid RowDefinitions="auto,*">
         <VerticalStackLayout Spacing="8" Padding="20,16,20,0" MaximumWidthRequest="600" HorizontalOptions="Fill"

@@ -19,7 +19,7 @@
         <og:ValidationMessage Title="{x:Static og:Strings.ReporterEmail}" Margin="0,-15,0,0" Target="{x:Reference entryEmail}">
             <og:Required />
             <og:StringLength Max="254" />
-            <og:Custom Validate="OnValidateEmail" />
+            <og:EmailAddress />
         </og:ValidationMessage>
         <Editor x:Name="editorMessage" Text="{Binding Message}" Placeholder="{x:Static og:Strings.ReportMessage}" MinimumHeightRequest="90" MaxLength="512" />
         <og:ValidationMessage Title="{x:Static og:Strings.ReportMessage}" Margin="0,-15,0,0" Target="{x:Reference editorMessage}">

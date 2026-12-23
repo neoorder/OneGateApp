@@ -1581,4 +1581,8 @@ Adres: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Haydi</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Olan biteni izleme</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Klavyeye geç</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Hesabı bildir</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Taciz</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Bildirim gönderilemedi. Tekrar deneyin.</value></data>
 </root>

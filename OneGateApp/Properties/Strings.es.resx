@@ -1581,4 +1581,8 @@ Dirección: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Dar ánimos</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Escuchando el chisme</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Cambiar al teclado</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Denunciar cuenta</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Acoso</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>No se pudo enviar la denuncia. Inténtalo de nuevo.</value></data>
 </root>

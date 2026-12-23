@@ -65,6 +65,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
             }
         };
         InitializeComponent();
+        UpdateModerationMenu();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -232,6 +233,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
     void NotifyChatState()
     {
         OnPropertyChanged(nameof(IsChatEnabled));
+        UpdateModerationMenu();
         NotifyNavigationState();
         UpdateProfile();
     }

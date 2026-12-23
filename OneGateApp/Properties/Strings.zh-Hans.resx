@@ -1583,4 +1583,8 @@
   <data name="ChatStickerCheer" xml:space="preserve"><value>加油</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>吃瓜</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>切换到键盘</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>举报账户</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>垃圾消息</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>骚扰</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>举报提交失败，请重试。</value></data>
 </root>

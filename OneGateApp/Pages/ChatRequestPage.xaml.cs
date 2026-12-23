@@ -91,6 +91,7 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         expiryTimer.IsRepeating = false;
         expiryTimer.Tick += (_, _) => UpdateInvitationExpiry();
         InitializeComponent();
+        ToolbarItems.Remove(reportAccountItem);
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -184,6 +185,22 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
     async void OnIgnoreClicked(object? sender, EventArgs e)
     {
         if (CanRespond) await RunAsync(RequestAction.Ignore);
+    }
+
+    async void OnReportRequestClicked(object? sender, EventArgs e)
+    {
+        if (!CanRespond || details is not { } contact) return;
+        isNavigating = true;
+        NotifyState();
+        try
+        {
+            await Shell.Current.GoToAsync("account-report", new ShellNavigationQueryParameters
+            {
+                ["report"] = messagingService.GetContactAccountId(contact.Address)
+            });
+        }
+        catch (Exception) { if (isPageVisible && HasCurrentDetails) ErrorText = Strings.ReportAccountFailed; }
+        finally { isNavigating = false; NotifyState(); }
     }
 
     async void OnOpenChatClicked(object? sender, EventArgs e)
@@ -382,6 +399,11 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
 
     void NotifyState()
     {
+        if (!HasIncomingRequest)
+            ToolbarItems.Remove(reportAccountItem);
+        else if (!ToolbarItems.Contains(reportAccountItem))
+            ToolbarItems.Add(reportAccountItem);
+
         UpdateInvitationExpiry();
         OnPropertyChanged(nameof(InvitationExpiry));
         OnPropertyChanged(nameof(Address));

@@ -1583,4 +1583,8 @@ Address: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Cheer on</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Watching the drama</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Switch to keyboard</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Report account</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Harassment</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Could not submit the report. Try again.</value></data>
 </root>

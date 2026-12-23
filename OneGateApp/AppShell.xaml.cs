@@ -27,6 +27,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("home/contact-details", typeof(ContactDetailsPage));
         Routing.RegisterRoute("home/chat-request", typeof(ChatRequestPage));
         Routing.RegisterRoute("home/chat-requests", typeof(ChatRequestsPage));
+        Routing.RegisterRoute("account-report", typeof(AccountReportPage));
         Routing.RegisterRoute("home/chat", typeof(ChatPage));
         Routing.RegisterRoute("home/chat-invitation", typeof(ChatInvitationPage));
         Routing.RegisterRoute("home/search", typeof(GlobalSearchPage));

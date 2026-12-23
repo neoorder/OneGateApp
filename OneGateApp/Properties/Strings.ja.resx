@@ -1581,4 +1581,8 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatStickerCheer" xml:space="preserve"><value>がんばれ</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>噂を見守る</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>キーボードに切り替え</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>アカウントを報告</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>スパム</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>嫌がらせ</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>報告を送信できませんでした。もう一度お試しください。</value></data>
 </root>

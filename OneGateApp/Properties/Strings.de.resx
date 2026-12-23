@@ -1581,4 +1581,8 @@ Adresse: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Anfeuern</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Das Drama verfolgen</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Zur Tastatur wechseln</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Konto melden</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Belästigung</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Die Meldung konnte nicht gesendet werden. Versuche es erneut.</value></data>
 </root>

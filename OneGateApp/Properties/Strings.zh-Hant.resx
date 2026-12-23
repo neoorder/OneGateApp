@@ -1583,4 +1583,8 @@
   <data name="ChatStickerCheer" xml:space="preserve"><value>加油</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>吃瓜</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>切換到鍵盤</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>檢舉帳戶</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>垃圾訊息</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>騷擾</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>無法送出檢舉，請重試。</value></data>
 </root>

@@ -6,7 +6,6 @@ using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.RegularExpressions;
 
 namespace NeoOrder.OneGate.Controls.Popups;
 
@@ -32,19 +31,6 @@ public partial class DAppReportPopup : MyPopup<bool>
     {
         this.httpClient = httpClient;
         InitializeComponent();
-    }
-
-    [GeneratedRegex(@"^[^\s@]+@[^\s@]+\.[^\s@]+$", RegexOptions.CultureInvariant)]
-    private static partial Regex EmailAddressRegex();
-
-    void OnValidateEmail(object? sender, CustomValidationEventArgs e)
-    {
-        string email = ((string)e.Value!).Trim();
-        if (!EmailAddressRegex().IsMatch(email))
-        {
-            e.IsValid = false;
-            e.ErrorMessage = Strings.InvalidEmailAddress;
-        }
     }
 
     void OnValidateMessage(object? sender, CustomValidationEventArgs e)

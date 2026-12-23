@@ -1581,4 +1581,8 @@ Alamat: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Semangat</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Menyimak gosip</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Beralih ke keyboard</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Laporkan akun</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Pelecehan</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Laporan gagal dikirim. Coba lagi.</value></data>
 </root>

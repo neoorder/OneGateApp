@@ -1581,4 +1581,8 @@
   <data name="ChatStickerCheer" xml:space="preserve"><value>Подбодрить</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Слушаю сплетни</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Переключиться на клавиатуру</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Пожаловаться на аккаунт</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Спам</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Домогательства</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Не удалось отправить жалобу. Попробуйте снова.</value></data>
 </root>
