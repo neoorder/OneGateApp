@@ -11,6 +11,8 @@ public partial class AppShell : Shell
         this.messagingService = messagingService;
         this.walletProvider = walletProvider;
         InitializeComponent();
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
+            SetTabBarIsVisible(mainNavigation, false);
         Loaded += OnUnreadLoaded;
         Unloaded += OnUnreadUnloaded;
     }
