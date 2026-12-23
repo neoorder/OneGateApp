@@ -1,6 +1,6 @@
 # OneGate
 
-OneGate is a cross-platform wallet for the **Neo N3** ecosystem, built with **C#**, **XAML**, and **.NET MAUI 10**.
+OneGate is a cross-platform wallet for the **Neo N3** ecosystem, built with **C#**, **XAML**, and **.NET MAUI 11**.
 Create and import wallets, manage tokens and NFTs, use dApps, and chat through Meshline.
 
 **Platforms:** Android · iOS · macOS (Mac Catalyst) · Windows
@@ -21,14 +21,14 @@ Create and import wallets, manage tokens and NFTs, use dApps, and chat through M
 
 ## Build from source
 
-Install the .NET 10 SDK, .NET MAUI workloads, and the platform tools for your target.
+Install the .NET 11 SDK, .NET MAUI workloads, and the platform tools for your target.
 Open [OneGateApp.slnx](OneGateApp.slnx), select `OneGateApp` as the startup project, and choose a device or emulator.
 iOS and macOS development require a Mac with a compatible Xcode installation.
 
 For example, to build Android from the repository root:
 
 ```sh
-dotnet build OneGateApp/OneGateApp.csproj -f net10.0-android
+dotnet build OneGateApp/OneGateApp.csproj -f net11.0-android
 ```
 
 See the [development guide](CONTRIBUTING.md) for platform setup, signing, dependencies, notification configuration,

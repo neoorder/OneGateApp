@@ -5,8 +5,8 @@ For an overview of the app, see the [README](README.md).
 
 ## Development setup
 
-Install the .NET 10 SDK and the .NET MAUI workloads needed for your target. Follow the
-[MAUI installation guide](https://learn.microsoft.com/en-us/dotnet/maui/get-started/installation?view=net-maui-10.0)
+Install the .NET 11 SDK and the .NET MAUI workloads needed for your target. Follow the
+[MAUI installation guide](https://learn.microsoft.com/en-us/dotnet/maui/get-started/installation?view=net-maui-11.0)
 for the matching Android, Windows, or Apple toolchain.
 
 - **Android:** install the Android SDK and JDK required by the MAUI workload, then use a device or emulator.
@@ -24,7 +24,7 @@ Choose a target framework and a device or emulator in your MAUI development envi
 an Android build can also be run with:
 
 ```sh
-dotnet build OneGateApp/OneGateApp.csproj -f net10.0-android
+dotnet build OneGateApp/OneGateApp.csproj -f net11.0-android
 ```
 
 Platform notification setup is described below. Android builds require the Firebase client configuration file;
@@ -57,10 +57,14 @@ disconnects debuggers and closes remote sessions while preserving the trust list
 
 ## Package versions
 
-Direct package references keep their versions in `OneGateApp/OneGateApp.csproj`.
-`OneGateApp/Directory.Packages.props` contains only AndroidX alignment references for dependencies
-that would otherwise be transitive. NuGet imports these references for Android builds only.
-Central Package Management is not enabled, so the project retains its inline `Version` attributes.
+All projects use NuGet Central Package Management. To add a direct dependency, put a `PackageReference`
+without a version in the consuming `.csproj` and define its `PackageVersion` in the direct dependencies
+group in [Directory.Packages.props](Directory.Packages.props) at the repository root.
+
+Transitive pinning is enabled. The shared pins for `Microsoft.Bcl.Cryptography` and
+`SQLitePCLRaw.bundle_e_sqlite3` are grouped separately. The Android-only group aligns the AndroidX
+Fragment, Lifecycle, and Tracing packages.
+
 When updating Firebase or Google Play bindings, restore the project and check the resolved dependency
 graph, then validate Android Release builds and device behavior. When switching Android bindings,
 use a clean Android intermediate directory to avoid stale resource IDs.

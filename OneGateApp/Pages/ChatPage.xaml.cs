@@ -54,7 +54,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         }
 
         // Live updates append new rows after the retained bubbles in their visible order.
-        if (appendNewRows) value = [.. Messages, .. value.Where(additions.Contains)];
+        if (appendNewRows) value = (ChatMessageViewModel[])[.. Messages, .. value.Where(additions.Contains)];
         DateOnly? previousDate = null;
         for (int i = 0; i < value.Count; i++)
         {

@@ -264,7 +264,7 @@ public partial class ChatPage
             RememberPendingTranslationIdentity(message);
             return viewModel;
         }).ToArray();
-        if (appendNewRows) return SetMessages([.. pending, .. saved], refreshExisting: confirmedInPlace, appendNewRows: true);
+        if (appendNewRows) return SetMessages((ChatMessageViewModel[])[.. pending, .. saved], refreshExisting: confirmedInPlace, appendNewRows: true);
 
         // Choose insertion positions for new rows using SDK order and local creation times.
         ChatMessageViewModel[] updated = new ChatMessageViewModel[saved.Length + pending.Length];

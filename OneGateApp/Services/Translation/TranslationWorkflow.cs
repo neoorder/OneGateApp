@@ -37,7 +37,7 @@ public sealed class TranslationWorkflow(IChatTranslationService service, Transla
                 string? source = await scheduler.RunAsync(ct => prompts.ChooseLanguage(true, languages, ct), token);
                 token.ThrowIfCancellationRequested();
                 if (source is null) throw new OperationCanceledException(token);
-                if (!languages.Contains(source)) throw new ChatTranslationException(TranslationFailure.UnsupportedSourceLanguage, [source]);
+                if (!languages.Contains(source)) throw new ChatTranslationException(TranslationFailure.UnsupportedSourceLanguage, new[] { source });
                 request = request with { SourceLanguage = source };
             }
             catch (ChatTranslationException ex) when (ex.Failure == TranslationFailure.ModelsRequired && !downloaded)
@@ -101,6 +101,6 @@ public sealed class TranslationWorkflow(IChatTranslationService service, Transla
     {
         if (previous is not null) await previous;
         token.ThrowIfCancellationRequested();
-        await service.DownloadModelsAsync([language], policy, token);
+        await service.DownloadModelsAsync(new[] { language }, policy, token);
     }
 }
