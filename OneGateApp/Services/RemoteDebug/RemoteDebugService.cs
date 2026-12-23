@@ -14,13 +14,14 @@ using RemoteDebuggerDiscovery = NeoOrder.OneGate.Services.RemoteDebug.MdnsRemote
 
 namespace NeoOrder.OneGate.Services.RemoteDebug;
 
-public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyncDisposable
+public sealed class RemoteDebugService : IAsyncDisposable
 {
     const string SecureStorageKey = "onegate.remote-debug.state";
     static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(8);
     static readonly TimeSpan ApprovalTimeout = TimeSpan.FromMinutes(2);
     readonly SemaphoreSlim stateLock = new(1, 1);
     readonly SemaphoreSlim connectLock = new(1, 1);
+    readonly object sessionStartLock = new();
     readonly ConcurrentDictionary<string, RemoteDebugSession> sessions = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, Task<JsonNode?>> operations = new(StringComparer.Ordinal);
     DebugIdentity? debugTargetIdentity;
@@ -104,24 +105,23 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void AttachSessionHost(string sessionId, IRemoteDebugSessionHost host)
-    {
-        if (!sessions.TryGetValue(sessionId, out RemoteDebugSession? session))
-            throw new InvalidOperationException($"Remote debug session was not found: {sessionId}");
-        session.Host = host;
-    }
+    RemoteDebugSession? FindPendingSession(Uri url) => sessions.Values.FirstOrDefault(session =>
+        session.Host is null && string.Equals(session.Url.OriginalString, url.OriginalString, StringComparison.Ordinal));
 
-    public void DetachSessionHost(string sessionId, IRemoteDebugSessionHost host)
+    internal string? TryAttachPendingSessionHost(Uri url, IRemoteDebugSessionHost host)
     {
-        if (sessions.TryGetValue(sessionId, out RemoteDebugSession? session) && ReferenceEquals(session.Host, host))
-            session.Host = null;
+        if (FindPendingSession(url) is not RemoteDebugSession session
+            || !session.TryAttachHost(host)
+            || !sessions.ContainsKey(session.Id))
+            return null;
+        return session.Id;
     }
 
     public void NotifySessionHostClosed(string sessionId, IRemoteDebugSessionHost host)
     {
         if (!sessions.TryGetValue(sessionId, out RemoteDebugSession? session) || !ReferenceEquals(session.Host, host))
             return;
-        sessions.TryRemove(sessionId, out _);
+        if (!sessions.TryRemove(sessionId, out _)) return;
         session.RejectAll();
         _ = connection?.SendEventAsync("session.closed", new JsonObject { ["sessionId"] = sessionId });
     }
@@ -353,20 +353,22 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             throw new RemoteDebugCommandException("HTTPS_REQUIRED", "OneGate remote sessions require an HTTPS DApp URL.");
         string sessionId = Guid.NewGuid().ToString("N");
         RemoteDebugSession session = new(sessionId, url);
-        if (!sessions.TryAdd(sessionId, session)) throw new InvalidOperationException();
+        lock (sessionStartLock)
+        {
+            if (FindPendingSession(url) is not null)
+                throw new RemoteDebugCommandException("SESSION_NOT_READY", "A remote debug session for this URL is already opening.");
+            if (!sessions.TryAdd(sessionId, session)) throw new InvalidOperationException();
+        }
         try
         {
-            await MainThread.InvokeOnMainThreadAsync(async () =>
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
-                LaunchDAppPage page = serviceProvider.GetServiceOrCreateInstance<LaunchDAppPage>();
-                page.ConfigureRemoteDebug(sessionId, this);
-                page.ApplyQueryAttributes(new Dictionary<string, object>
-                {
-                    ["uri"] = url
-                });
-                Application.Current!.OpenWindow(new Window(new NavigationPage(page)));
-                await Task.CompletedTask;
+                if (!sessions.ContainsKey(sessionId))
+                    throw new RemoteDebugCommandException("SESSION_NOT_FOUND", "The pending remote debug session has closed.");
+                return session.Host is null ? Commands.LaunchDAppUrlAsync(url) : Task.CompletedTask;
             });
+            if (session.Host is null || !sessions.ContainsKey(sessionId))
+                throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp page did not attach to the remote debug session.");
             return new JsonObject
             {
                 ["sessionId"] = sessionId,
@@ -379,7 +381,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         }
         catch
         {
-            sessions.TryRemove(sessionId, out _);
+            await CloseSessionAsync(session);
             throw;
         }
     }
@@ -443,10 +445,15 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
     async Task<JsonNode?> StopSessionAsync(JsonObject parameters)
     {
         RemoteDebugSession session = GetSession(parameters);
-        sessions.TryRemove(session.Id, out _);
-        session.RejectAll();
-        if (session.Host is not null) await session.Host.StopRemoteAsync();
+        await CloseSessionAsync(session);
         return new JsonObject { ["sessionId"] = session.Id, ["stopped"] = true };
+    }
+
+    async Task CloseSessionAsync(RemoteDebugSession session)
+    {
+        if (!sessions.TryRemove(session.Id, out _)) return;
+        session.RejectAll();
+        if (session.Host is { } host) await host.StopRemoteAsync();
     }
 
     JsonNode Requests(JsonObject parameters)

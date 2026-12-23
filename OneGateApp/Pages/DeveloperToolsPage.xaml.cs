@@ -1,7 +1,6 @@
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.RemoteDebug;
-using System.Net;
 using System.Collections.ObjectModel;
 using NeoOrder.OneGate.Properties;
 
@@ -105,9 +104,6 @@ public partial class DeveloperToolsPage : ContentPage
     static async Task LaunchDAppAsync(string? value)
     {
         if (Uri.TryCreate(value, UriKind.Absolute, out var uri))
-            await Shell.Current.GoToAsync("launch", new Dictionary<string, object>
-            {
-                ["uri"] = WebUtility.UrlEncode(uri.ToString())
-            });
+            await Commands.LaunchDAppUrlAsync(uri);
     }
 }
