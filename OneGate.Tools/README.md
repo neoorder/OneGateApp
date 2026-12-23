@@ -1,6 +1,6 @@
 # OneGate Tools
 
-Developer utilities for testing OneGate login requests.
+Developer utilities for testing OneGate login and payment requests.
 
 Start the tool without startup arguments:
 
