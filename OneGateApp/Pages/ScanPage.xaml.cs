@@ -201,6 +201,15 @@ public partial class ScanPage : ContentPage, IQueryAttributable
             Strings.Authorize,
             Strings.Cancel);
         if (!confirmed) return false;
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
+            await Permissions.RequestAsync<Platforms.Android.LocalNetworkPermission>() != PermissionStatus.Granted)
+        {
+            if (await DisplayAlertAsync(Strings.RemoteDebugPairingTitle, Strings.PermissionDenied, Strings.Settings, Strings.Cancel))
+                AppInfo.ShowSettingsUI();
+            return true;
+        }
+#endif
         await remoteDebugService.PairAsync(invitation);
         await Shell.Current.GoToAsync("..");
         return true;

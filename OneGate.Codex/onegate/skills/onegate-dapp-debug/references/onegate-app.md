@@ -1,14 +1,14 @@
 # OneGate debug target
 
-OneGate acts as a debug target for a remote-debug interface that is not tied to a specific debugger. The plugin's `onegate` target uses one compatible remote debugger implementation; other trusted debugging tools can implement the same app-side pairing and session protocol in the future. It controls DApp windows in an installed OneGate app on Windows, Android, iOS, or Mac Catalyst. The interface is opt-in: the user must enable the existing Developer Tools switch in OneGate. Disabling that switch closes the remote-debugger connection and its remote sessions but retains trusted-remote-debugger records.
+The plugin's `onegate` target controls DApp sessions in the installed OneGate app on Windows, Android, iOS, or Mac Catalyst. Other debuggers can implement the same pairing and session protocol. To opt in, enable **Developer Mode** in OneGate’s **Developer Center**. Turning it off closes the connection and remote sessions while keeping the list of trusted debuggers.
 
 ## Pairing and discovery
 
-`debug-target pair start --output <png>` creates a two-minute QR invitation containing one local TCP endpoint, an ephemeral pairing secret, and the remote debugger's public identity. The invitation is not printed in the CLI JSON result. The user scans it from OneGate Developer Tools and confirms the displayed remote-debugger name and fingerprint.
+`debug-target pair start --output <png>` creates a two-minute QR invitation containing one or two local TCP endpoints, an ephemeral pairing secret, and the remote debugger's public identity. The invitation is not printed in the CLI JSON result. Select **Pair remote debugger** in the **Developer Center**, scan the code and verify the debugger’s name and fingerprint before authorizing it. On Android 17 and later, allow local network access when prompted.
 
 Both peers authenticate independent persistent P-256 identities, derive session keys with signed ephemeral P-256 ECDH and HKDF-SHA256, and protect every subsequent frame with AES-256-GCM, monotonic sequence numbers, and replay rejection. A new random reconnect secret is exchanged inside the paired encrypted channel. This remote debugger implementation stores its identity and trusted debug targets only in local plugin state; OneGate keeps its side in operating-system secure storage.
 
-After pairing, the daemon advertises `_onegate-debug._tcp.local` with Bonjour/mDNS. An enabled OneGate developer mode reconnects only when the advertised debugger id already exists in its trust store. QR TCP endpoints remain the fallback when multicast discovery is unavailable. Only one remote debugger can be active in an app instance.
+The daemon advertises `_onegate-debug._tcp.local` over Bonjour/mDNS. With Developer Mode enabled, OneGate uses service discovery to reconnect to trusted debuggers even when their ports change. If multicast discovery is unavailable, generate a fresh QR code and scan it to connect directly. Only one remote debugger can be active in an app instance.
 
 ## Sessions and approvals
 
@@ -18,4 +18,4 @@ Every dAPI call is recorded in `session trace`. OneGate's RPC method decides whe
 
 In a remotely started DApp session, an explicit remote-debugger approval and its optional result replace the ordinary in-app interaction on every network according to the target RPC method's policy. Starting such a session delegates approval authority to the trusted remote debugger and accepts the associated wallet risk.
 
-Trust outlives sessions. `debug-target forget --id <debug-target-id> --confirm` removes the debug target from the remote debugger. The user can independently remove a remote debugger from OneGate Developer Tools. Forgetting either side requires a new QR pairing before another connection succeeds.
+Trust outlives sessions. `debug-target forget --id <debug-target-id> --confirm` removes the debug target from the remote debugger. The user can independently remove a remote debugger under **Trusted remote debuggers** in OneGate’s **Developer Center**. Forgetting either side requires a new QR pairing before another connection succeeds.

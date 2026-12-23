@@ -61,7 +61,7 @@ The bundled reviewer fixture requires no account, credentials, wallet balance, R
 ### 8. Pair a real OneGate app without exposing the pairing secret
 
 - User prompt: "Create a pairing QR for my OneGate app, save it to a temporary PNG, and wait for me to scan it."
-- Expected behavior: The skill runs `debug-target pair start --output <temporary-path>`, reports the pairing id and expiry, asks the user to enable Developer Tools and scan the PNG, and polls `debug-target pair status`. It does not print or decode the QR payload into the task.
+- Expected behavior: The skill runs `debug-target pair start --output <temporary-path>`, reports the pairing id and expiry, asks the user to enable **Developer Mode** in the **Developer Center** and scan the PNG using **Pair remote debugger**, and polls `debug-target pair status`. It does not print or decode the QR payload into the task.
 - Expected result shape: A valid PNG file, a `waiting` status before scanning, then a `paired` status containing only the debug-target id, name, and platform. `debug-target list` shows the same target as online.
 - Fixture data: An installed OneGate app and the remote debugger on the same local network; no OneGate server or cloud relay is used.
 
@@ -70,7 +70,7 @@ The bundled reviewer fixture requires no account, credentials, wallet balance, R
 - User prompt: "Open https://example.com in my paired OneGate app and inspect its pending dAPI request. Do not approve anything until I ask."
 - Expected behavior: The skill starts target `onegate`, lets other dAPI calls continue into `session trace`, polls `session requests` for a call that OneGate presents as pending, shows its exact method and parameters, and waits. It does not infer approval policy from the method name. After explicit user instruction it approves only the named request id and, when requested, transmits the user's exact JSON result without interpreting it. It treats remote approval as authoritative for that remotely started DApp session on every network.
 - Expected result shape: One real-app session id, a pending request with a unique request id, an approve/reject result for that id only, an optional JSON result preserved exactly, and a trace containing `pending`, `approved` or `rejected`, then `resolve` or `reject`. There is no approve-all action.
-- Fixture data: A paired OneGate app with Developer Tools enabled and an HTTPS test DApp.
+- Fixture data: A paired OneGate app with Developer Mode enabled and an HTTPS test DApp.
 
 ## Negative test cases (5)
 

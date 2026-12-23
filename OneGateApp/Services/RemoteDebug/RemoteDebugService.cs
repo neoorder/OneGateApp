@@ -6,6 +6,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+#if IOS || MACCATALYST
+using RemoteDebuggerDiscovery = NeoOrder.OneGate.Services.RemoteDebug.BonjourRemoteDebuggerDiscovery;
+#else
+using RemoteDebuggerDiscovery = NeoOrder.OneGate.Services.RemoteDebug.MdnsRemoteDebuggerDiscovery;
+#endif
 
 namespace NeoOrder.OneGate.Services.RemoteDebug;
 
@@ -20,7 +25,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
     readonly ConcurrentDictionary<string, Task<JsonNode?>> operations = new(StringComparer.Ordinal);
     DebugIdentity? debugTargetIdentity;
     List<TrustedRemoteDebugger> debuggers = [];
-    MdnsRemoteDebuggerDiscovery? discovery;
+    RemoteDebuggerDiscovery? discovery;
     RemoteDebugConnection? connection;
     bool initialized;
     bool developerModeEnabled;
@@ -69,6 +74,10 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             throw new InvalidOperationException("Developer mode must be enabled before pairing a remote debugger.");
         try
         {
+#if ANDROID
+            if (OperatingSystem.IsAndroidVersionAtLeast(37))
+                await StartDiscoveryAsync();
+#endif
             await ConnectAsync(invitation, null);
         }
         finally
@@ -194,8 +203,17 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
 
     async Task StartDiscoveryAsync()
     {
-        if (discovery is not null) return;
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
+            await Permissions.CheckStatusAsync<Platforms.Android.LocalNetworkPermission>() != PermissionStatus.Granted)
+            return;
+#endif
+        if (!developerModeEnabled || discovery is not null) return;
+#if IOS || MACCATALYST
+        discovery = new(() => developerModeEnabled && connection is null && connectLock.CurrentCount > 0);
+#else
         discovery = new();
+#endif
         discovery.RemoteDebuggerDiscovered += OnRemoteDebuggerDiscovered;
         try
         {
