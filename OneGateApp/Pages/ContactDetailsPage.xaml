@@ -18,6 +18,8 @@
                      Command="{Binding EditContactCommand}" />
         <ToolbarItem Text="{x:Static og:Strings.ChatRemoveContact}" Order="Secondary"
                      Command="{Binding RemoveChatContactCommand}" />
+        <ToolbarItem x:Name="chatBlockItem" x:DataType="og:ContactDetailsPage" Text="{Binding ChatBlockActionText}" Order="Secondary" Priority="1"
+                     IsEnabled="{Binding CanNavigate}" Clicked="OnToggleChatBlockClicked" />
         <ToolbarItem x:Name="reportAccountItem" x:DataType="og:ContactDetailsPage" Text="{x:Static og:Strings.ReportAccount}" Order="Secondary" Priority="2"
                      IsEnabled="{Binding CanNavigate}" Clicked="OnReportContactClicked" />
     </ContentPage.ToolbarItems>

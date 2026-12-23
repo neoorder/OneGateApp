@@ -148,9 +148,7 @@ public partial class App : Application
     async Task UpdateMessagingVisibilityAsync()
     {
         bool visible = visibleMainWindows.Any(window => window.Page is AppShell);
-#if WINDOWS || MACCATALYST
         PushRegistrationService.IsAppForeground = visible;
-#endif
         pushGatewayService.SetForeground(visible);
         pushNavigationService.SetForeground(visible);
         if (!visible) await pushCleanup;

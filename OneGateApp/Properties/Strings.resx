@@ -1583,6 +1583,11 @@ Address: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Cheer on</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Watching the drama</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Switch to keyboard</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Block contact</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Unblock</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Blocked contacts</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>On this device, blocking a contact hides their conversation from the chat list and stops notifications for their new messages.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>No blocked contacts</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Report account</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Harassment</value></data>

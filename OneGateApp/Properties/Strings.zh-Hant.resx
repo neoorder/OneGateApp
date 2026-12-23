@@ -1583,6 +1583,11 @@
   <data name="ChatStickerCheer" xml:space="preserve"><value>加油</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>吃瓜</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>切換到鍵盤</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>屏蔽聯絡人</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>解除屏蔽</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>已屏蔽的聯絡人</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>屏蔽聯絡人後，與對方的對話會從本裝置的對話列表中隱藏，你也不會收到對方的新訊息通知。</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>沒有已屏蔽的聯絡人</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>檢舉帳戶</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>垃圾訊息</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>騷擾</value></data>

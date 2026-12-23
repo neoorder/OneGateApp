@@ -1581,6 +1581,11 @@ Adres: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Aanmoedigen</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Meeluisteren met de roddels</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Naar toetsenbord schakelen</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Contact blokkeren</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Deblokkeren</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Geblokkeerde contacten</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Op dit apparaat worden chats met geblokkeerde contacten verborgen in de chatlijst. Je krijgt ook geen meldingen meer van hun nieuwe berichten.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Geen geblokkeerde contacten</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Account melden</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Intimidatie</value></data>

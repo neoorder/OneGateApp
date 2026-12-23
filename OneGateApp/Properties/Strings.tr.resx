@@ -1581,6 +1581,11 @@ Adres: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Haydi</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Olan biteni izleme</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Klavyeye geç</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Kişiyi engelle</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Engeli kaldır</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Engellenen kişiler</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Bir kişiyi engellediğinizde bu cihazda o kişiyle sohbetiniz listeden gizlenir ve yeni mesajları için bildirim almazsınız.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Engellenen kişi yok</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Hesabı bildir</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Taciz</value></data>

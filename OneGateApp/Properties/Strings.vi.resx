@@ -1581,6 +1581,11 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatStickerCheer" xml:space="preserve"><value>Cố lên</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Hóng chuyện</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Chuyển sang bàn phím</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Chặn liên hệ</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Bỏ chặn</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Liên hệ bị chặn</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Trên thiết bị này, cuộc trò chuyện với liên hệ bị chặn sẽ được ẩn khỏi danh sách và bạn sẽ không nhận thông báo về tin nhắn mới từ họ.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Không có liên hệ nào bị chặn</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Báo cáo tài khoản</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Tin nhắn rác</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Quấy rối</value></data>

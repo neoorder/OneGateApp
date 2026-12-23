@@ -1581,6 +1581,11 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="ChatStickerCheer" xml:space="preserve"><value>힘내요</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>구경 중</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>키보드로 전환</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>연락처 차단</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>차단 해제</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>차단한 연락처</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>연락처를 차단하면 이 기기의 채팅 목록에서 해당 채팅이 숨겨지고, 상대방의 새 메시지 알림도 표시되지 않습니다.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>차단한 연락처가 없습니다</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>계정 신고</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>스팸</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>괴롭힘</value></data>

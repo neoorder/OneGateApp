@@ -315,6 +315,8 @@ public partial class ChatSettingsPage : ContentPage
 
     async void OnInvitationClicked(object? sender, EventArgs e) => await NavigateToSettingsAsync("//home/chat-invitation", requiresProfile: true);
 
+    async void OnBlockedContactsClicked(object? sender, EventArgs e) => await NavigateToSettingsAsync("blocked-contacts");
+
     async Task NavigateToSettingsAsync(string route, bool requiresProfile = false)
     {
         if (!isVisible || navigating || requiresProfile && !CanEdit) return;

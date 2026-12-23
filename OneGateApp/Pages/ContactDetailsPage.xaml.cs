@@ -39,7 +39,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
         && chatDetails.Address != messagingService.Address;
     public ContactViewModel? Contact { get; private set { field = value; OnPropertyChanged(); } }
 
-    public bool CanNavigate => isPageVisible && Contact is not null && !ShowLoading && !isNavigating && !removingChatContact;
+    public bool CanNavigate => isPageVisible && Contact is not null && !ShowLoading && !isNavigating && !removingChatContact && !changingChatBlock;
     bool CanEditContact => CanNavigate && (Contact?.IsSaved == true
         || IsChatEnabled && (Contact is { CanChat: true } or { HasOutgoingRequest: true }));
     bool CanRemoveChatContact => CanNavigate && IsChatEnabled && Contact?.CanChat == true;
@@ -233,6 +233,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
     void NotifyChatState()
     {
         OnPropertyChanged(nameof(IsChatEnabled));
+        OnPropertyChanged(nameof(ChatBlockActionText));
         UpdateModerationMenu();
         NotifyNavigationState();
         UpdateProfile();

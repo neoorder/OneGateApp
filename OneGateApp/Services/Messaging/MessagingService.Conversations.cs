@@ -98,7 +98,9 @@ public sealed partial class MessagingService
             foreach (string address in pins)
                 conversations.TryAdd(address, new ChatConversation(address,
                     null, DateTimeOffset.MinValue, 0, null, false));
-            return (AccountId!, conversations.Values.Select(p => p with { IsPinned = pins.Contains(p.Address) })
+            var blockedAccounts = ChatBlockList.Read();
+            return (AccountId!, conversations.Values.Where(p => !blockedAccounts.Contains(prefix + p.Address))
+                .Select(p => p with { IsPinned = pins.Contains(p.Address) })
                 .OrderByDescending(p => p.IsPinned).ThenByDescending(p => p.UpdatedAt)
                 .ThenBy(p => p.Address, StringComparer.Ordinal).ToArray());
         }
@@ -117,7 +119,9 @@ public sealed partial class MessagingService
             operation.Token.ThrowIfCancellationRequested();
             EnsureCurrentAccount(sessionWallet!, sessionAccount!);
             string? excludedPeer = excludingAddress is null ? null : GetContactAccountId(excludingAddress);
-            long Count() => cachedUnreadCount - (excludedPeer is null ? 0 : cachedConversationUnreadCounts.GetValueOrDefault(excludedPeer));
+            var blockedAccounts = ChatBlockList.Read();
+            long Count() => cachedUnreadCount - blockedAccounts.Sum(peer => cachedConversationUnreadCounts.GetValueOrDefault(peer))
+                - (excludedPeer is null || blockedAccounts.Contains(excludedPeer) ? 0 : cachedConversationUnreadCounts.GetValueOrDefault(excludedPeer));
             long revision = Volatile.Read(ref unreadRevision);
             if (cachedUnreadRevision == revision) return (AccountId, Count());
             string prefix = $"neo:{registry.Context.Reference.ToString(CultureInfo.InvariantCulture)}:";

@@ -1581,6 +1581,11 @@ Indirizzo: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Fare il tifo</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Ascoltare i pettegolezzi</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Passa alla tastiera</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Blocca contatto</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Sblocca</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Contatti bloccati</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Su questo dispositivo, le chat con i contatti bloccati vengono nascoste dall’elenco e i loro nuovi messaggi non generano notifiche.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Nessun contatto bloccato</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Segnala account</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Molestie</value></data>

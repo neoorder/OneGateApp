@@ -1581,6 +1581,11 @@ Alamat: {0}</value></data>
   <data name="ChatStickerCheer" xml:space="preserve"><value>Semangat</value></data>
   <data name="ChatStickerChigua" xml:space="preserve"><value>Menyimak gosip</value></data>
   <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Beralih ke keyboard</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Blokir kontak</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Buka blokir</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Kontak yang diblokir</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Di perangkat ini, chat dengan kontak yang diblokir disembunyikan dari daftar. Anda tidak akan mendapat notifikasi pesan baru dari mereka.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Tidak ada kontak yang diblokir</value></data>
   <data name="ReportAccount" xml:space="preserve"><value>Laporkan akun</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Pelecehan</value></data>
