@@ -39,9 +39,9 @@ public partial class ChangePasswordPage : ContentPage
     }
 #endif
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             bool success = await Task.Run(() => wallet.ChangePassword(CurrentPassword, Password));

@@ -21,7 +21,7 @@ public partial class ChatPage
     public bool ShowMessageReader => MessageReaderText is not null;
     public bool MessageReaderGoogleAttribution { get; private set; }
 
-    void OnReadMessageClicked(object sender, EventArgs e)
+    void OnReadMessageClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { } message && CanCopyMessage(message))
             OpenMessageReader(message.CopyText);

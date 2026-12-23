@@ -230,13 +230,13 @@ public partial class ChatSettingsPage : ContentPage
         finally { await FinishOperationAsync(cancellation); }
     }
 
-    async void OnDiscoveryToggled(object sender, ToggledEventArgs e)
+    async void OnDiscoveryToggled(object? sender, ToggledEventArgs e)
     {
         if (!updatingSwitch && CanEdit && e.Value != AllowAddressDiscovery)
             await SaveAsync(new ProfileUpdate { PublicDiscovery = e.Value });
     }
 
-    async void OnEditNicknameClicked(object sender, EventArgs e)
+    async void OnEditNicknameClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || editingNickname) return;
         editingNickname = true;
@@ -267,7 +267,7 @@ public partial class ChatSettingsPage : ContentPage
         finally { editingNickname = false; }
     }
 
-    void OnEditBioClicked(object sender, EventArgs e)
+    void OnEditBioClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || IsEditingBio) return;
         var pending = HasChange(profileDraft.Bio) ? profileDraft.Bio : profileUpdateState?.PendingUpdate?.Bio ?? default;
@@ -276,7 +276,7 @@ public partial class ChatSettingsPage : ContentPage
         IsEditingBio = true;
     }
 
-    async void OnSaveBioClicked(object sender, EventArgs e)
+    async void OnSaveBioClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || !IsEditingBio) return;
         string value = BioDraft.Trim();
@@ -286,7 +286,7 @@ public partial class ChatSettingsPage : ContentPage
         });
     }
 
-    void OnCancelBioClicked(object sender, EventArgs e)
+    void OnCancelBioClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || !IsEditingBio) return;
         CloseBioEditor();
@@ -308,12 +308,12 @@ public partial class ChatSettingsPage : ContentPage
         if (isVisible) OnPropertyChanged(nameof(TranslationSummary));
     });
 
-    async void OnTranslationClicked(object sender, EventArgs e)
+    async void OnTranslationClicked(object? sender, EventArgs e)
     {
         if (IsTranslationAvailable) await NavigateToSettingsAsync("chat-translation");
     }
 
-    async void OnInvitationClicked(object sender, EventArgs e) => await NavigateToSettingsAsync("//home/chat-invitation", requiresProfile: true);
+    async void OnInvitationClicked(object? sender, EventArgs e) => await NavigateToSettingsAsync("//home/chat-invitation", requiresProfile: true);
 
     async Task NavigateToSettingsAsync(string route, bool requiresProfile = false)
     {
@@ -337,7 +337,7 @@ public partial class ChatSettingsPage : ContentPage
         finally { navigating = false; }
     }
 
-    async void OnRetryClicked(object sender, EventArgs e) => await RetryAsync();
+    async void OnRetryClicked(object? sender, EventArgs e) => await RetryAsync();
 
     async Task RetryAsync()
     {

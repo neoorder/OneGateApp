@@ -228,7 +228,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         NotifyState();
     });
 
-    async void OnRetryInitialHistoryClicked(object sender, EventArgs e)
+    async void OnRetryInitialHistoryClicked(object? sender, EventArgs e)
     {
         if (CanRetryInitialHistory) await LoadAsync();
     }
@@ -276,7 +276,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         await LoadAsync(changes: changes);
     }
 
-    async void OnLoadEarlierClicked(object sender, EventArgs e) => await LoadEarlierAsync();
+    async void OnLoadEarlierClicked(object? sender, EventArgs e) => await LoadEarlierAsync();
 
     Task LoadEarlierAsync()
     {

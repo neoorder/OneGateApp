@@ -39,7 +39,7 @@ public partial class ChatPage
 #endif
     }
 
-    void OnChatLayoutHandlerChanged(object sender, EventArgs e)
+    void OnChatLayoutHandlerChanged(object? sender, EventArgs e)
     {
 #if WINDOWS
         DetachChatNavigationKeyboard();
@@ -61,14 +61,14 @@ public partial class ChatPage
 #endif
     }
 
-    void OnChatLayoutHandlerChanging(object sender, HandlerChangingEventArgs e)
+    void OnChatLayoutHandlerChanging(object? sender, HandlerChangingEventArgs e)
     {
 #if WINDOWS
         DetachChatNavigationKeyboard();
 #endif
     }
 
-    void OnChatEntryHandlerChanged(object sender, EventArgs e)
+    void OnChatEntryHandlerChanged(object? sender, EventArgs e)
     {
 #if WINDOWS
         if (sender is not Entry { Handler.PlatformView: TextBox entry }) return;
@@ -78,14 +78,14 @@ public partial class ChatPage
 #endif
     }
 
-    void OnChatEntryHandlerChanging(object sender, HandlerChangingEventArgs e)
+    void OnChatEntryHandlerChanging(object? sender, HandlerChangingEventArgs e)
     {
 #if WINDOWS
         if (e.OldHandler?.PlatformView is TextBox entry) DetachChatEntryKeyboard(entry);
 #endif
     }
 
-    void OnMessageEditorHandlerChanged(object sender, EventArgs e)
+    void OnMessageEditorHandlerChanged(object? sender, EventArgs e)
     {
 #if WINDOWS
         DetachMessageEditorKeyboard();
@@ -105,7 +105,7 @@ public partial class ChatPage
 #endif
     }
 
-    void OnMessageEditorHandlerChanging(object sender, HandlerChangingEventArgs e)
+    void OnMessageEditorHandlerChanging(object? sender, HandlerChangingEventArgs e)
     {
 #if WINDOWS
         DetachMessageEditorKeyboard();

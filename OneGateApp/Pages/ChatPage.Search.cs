@@ -92,7 +92,7 @@ public partial class ChatPage
     bool CanReturnToMessageSearch => !ShowMessageSearch && hasSearchedMessages && selectedSearchResult is not null
         && HasCurrentMessageSearchContext();
 
-    void OnOpenMessageSearchClicked(object sender, EventArgs e)
+    void OnOpenMessageSearchClicked(object? sender, EventArgs e)
     {
         if (!CanOpenMessageSearch) return;
         bool resume = HasCurrentMessageSearchContext() && hasSearchedMessages;
@@ -118,7 +118,7 @@ public partial class ChatPage
         });
     }
 
-    void OnMessageSearchResultsLayoutChanged(object sender, EventArgs e) => RestoreSearchResultPosition();
+    void OnMessageSearchResultsLayoutChanged(object? sender, EventArgs e) => RestoreSearchResultPosition();
 
     void RestoreSearchResultPosition()
     {
@@ -129,12 +129,12 @@ public partial class ChatPage
             messageSearchResultsList.ScrollTo(target, position: ScrollToPosition.Center, animate: false);
     }
 
-    async void OnSearchMessagesClicked(object sender, EventArgs e) => await SearchMessagesAsync();
-    async void OnSearchEarlierMessagesClicked(object sender, EventArgs e) => await SearchMessagesAsync(earlier: true);
+    async void OnSearchMessagesClicked(object? sender, EventArgs e) => await SearchMessagesAsync();
+    async void OnSearchEarlierMessagesClicked(object? sender, EventArgs e) => await SearchMessagesAsync(earlier: true);
 
-    async void OnMessageSearchButtonClicked(object sender, EventArgs e) => await SearchOrCancelMessagesAsync();
+    async void OnMessageSearchButtonClicked(object? sender, EventArgs e) => await SearchOrCancelMessagesAsync();
 
-    async void OnMessageSearchFilterClicked(object sender, EventArgs e) => await ChooseMessageSearchFilterAsync();
+    async void OnMessageSearchFilterClicked(object? sender, EventArgs e) => await ChooseMessageSearchFilterAsync();
 
     async Task ChooseMessageSearchFilterAsync()
     {
@@ -181,7 +181,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnClearMessageSearchFiltersClicked(object sender, EventArgs e)
+    async void OnClearMessageSearchFiltersClicked(object? sender, EventArgs e)
     {
         if (ShowClearMessageSearchFilters) await ClearMessageSearchFiltersAsync();
     }
@@ -425,7 +425,7 @@ public partial class ChatPage
         NotifyMessageSearch();
     }
 
-    void OnCloseMessageSearchClicked(object sender, EventArgs e) => CloseMessageSearch();
+    void OnCloseMessageSearchClicked(object? sender, EventArgs e) => CloseMessageSearch();
 
     void CloseMessageSearch()
     {

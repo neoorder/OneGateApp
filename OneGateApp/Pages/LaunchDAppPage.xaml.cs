@@ -221,17 +221,17 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await activityLogService.RecordDAppConnectionAsync(DApp);
     }
 
-    void OnFavoriteClicked(object sender, EventArgs e)
+    void OnFavoriteClicked(object? sender, EventArgs e)
     {
         IsFavorite = !IsFavorite;
     }
 
-    void OnReloadClicked(object sender, EventArgs e)
+    void OnReloadClicked(object? sender, EventArgs e)
     {
         webView.Reload();
     }
 
-    async void OnDeveloperToolsClicked(object sender, EventArgs e)
+    async void OnDeveloperToolsClicked(object? sender, EventArgs e)
     {
         if (!IsDeveloperToolsEnabled) return;
         try
@@ -243,7 +243,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         }
     }
 
-    async void OnFeedbackClicked(object sender, EventArgs e)
+    async void OnFeedbackClicked(object? sender, EventArgs e)
     {
         if (!DApp.CanFeedback) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<DAppFeedbackPopup>();
@@ -251,7 +251,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await this.ShowPopupAsync<bool>(popup);
     }
 
-    async void OnReportClicked(object sender, EventArgs e)
+    async void OnReportClicked(object? sender, EventArgs e)
     {
         if (!DApp.CanReport) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<DAppReportPopup>();
@@ -259,7 +259,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await this.ShowPopupAsync<bool>(popup);
     }
 
-    async void OnNavigating(object sender, WebNavigatingEventArgs e)
+    async void OnNavigating(object? sender, WebNavigatingEventArgs e)
     {
         if (DApp is null) return;
         Uri uriOld = new(DApp.Url);

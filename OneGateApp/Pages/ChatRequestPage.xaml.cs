@@ -149,7 +149,7 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         base.OnDisappearing();
     }
 
-    async void OnRetryClicked(object sender, EventArgs e)
+    async void OnRetryClicked(object? sender, EventArgs e)
     {
         if (CanRetry) await (loadTask = RunAsync(RequestAction.Load));
     }
@@ -170,23 +170,23 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         await (loadTask = RunAsync(RequestAction.Load, localOnly: true));
     }
 
-    async void OnSendClicked(object sender, EventArgs e)
+    async void OnSendClicked(object? sender, EventArgs e)
     {
         UpdateInvitationExpiry();
         if (CanSend) await RunAsync(RequestAction.Send);
     }
 
-    async void OnAcceptClicked(object sender, EventArgs e)
+    async void OnAcceptClicked(object? sender, EventArgs e)
     {
         if (CanRespond) await RunAsync(RequestAction.Accept);
     }
 
-    async void OnIgnoreClicked(object sender, EventArgs e)
+    async void OnIgnoreClicked(object? sender, EventArgs e)
     {
         if (CanRespond) await RunAsync(RequestAction.Ignore);
     }
 
-    async void OnOpenChatClicked(object sender, EventArgs e)
+    async void OnOpenChatClicked(object? sender, EventArgs e)
     {
         if (!CanUseDetails || !CanOpenChat || details is not { } contact) return;
         string? targetInvitation = invitationValue;

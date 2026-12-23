@@ -107,7 +107,7 @@ public partial class ChatPage
         ? string.Format(Strings.ChatNewMessages, newMessageCount > 99 ? "99+" : newMessageCount.ToString(CultureInfo.CurrentCulture))
         : Strings.ChatBackToLatest;
 
-    async void OnMessagesScrolled(object sender, ItemsViewScrolledEventArgs e)
+    async void OnMessagesScrolled(object? sender, ItemsViewScrolledEventArgs e)
     {
         if (translationLayoutPending) return;
         if (!IsMessageListPresented || !isVisible || !HasLoaded || Messages.Count == 0 || e.LastVisibleItemIndex < 0) return;
@@ -171,7 +171,7 @@ public partial class ChatPage
         firstNewMessageSequence = null;
     }
 
-    void OnLatestMessagesClicked(object sender, EventArgs e)
+    void OnLatestMessagesClicked(object? sender, EventArgs e)
     {
         if (!ShowLatestMessages || IsChatContentCovered || Messages.LastOrDefault() is not { } target) return;
         CancelQuoteNavigation();

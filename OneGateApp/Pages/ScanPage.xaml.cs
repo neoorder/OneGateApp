@@ -74,7 +74,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         await MainThread.InvokeOnMainThreadAsync(() => ProcessScanAsync(() => Task.FromResult<string?>(value)));
     }
 
-    async void OnPickPhotoClicked(object sender, EventArgs e) => await ProcessScanAsync(ReadPhotoCodeAsync);
+    async void OnPickPhotoClicked(object? sender, EventArgs e) => await ProcessScanAsync(ReadPhotoCodeAsync);
 
     async Task<string?> ReadPhotoCodeAsync()
     {
@@ -146,7 +146,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         }
     }
 
-    void OnTorchClicked(object sender, EventArgs e)
+    void OnTorchClicked(object? sender, EventArgs e)
     {
         if (cameraView is not null) cameraView.IsTorchOn = !cameraView.IsTorchOn;
     }

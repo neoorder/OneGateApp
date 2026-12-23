@@ -7,7 +7,7 @@ public partial class ChatPage
     sealed record InlineMessageLink(Label Label, ChatMessageViewModel Message, Uri Uri);
     sealed record InlineMessageAddress(Label Label, ChatMessageViewModel Message, string Address);
 
-    void OnMessageTextBindingContextChanged(object sender, EventArgs e)
+    void OnMessageTextBindingContextChanged(object? sender, EventArgs e)
     {
         if (sender is not Label label) return;
         label.FormattedText = null;

@@ -37,7 +37,7 @@ public partial class DAppReportPopup : MyPopup<bool>
     [GeneratedRegex(@"^[^\s@]+@[^\s@]+\.[^\s@]+$", RegexOptions.CultureInvariant)]
     private static partial Regex EmailAddressRegex();
 
-    void OnValidateEmail(object sender, CustomValidationEventArgs e)
+    void OnValidateEmail(object? sender, CustomValidationEventArgs e)
     {
         string email = ((string)e.Value!).Trim();
         if (!EmailAddressRegex().IsMatch(email))
@@ -47,15 +47,15 @@ public partial class DAppReportPopup : MyPopup<bool>
         }
     }
 
-    void OnValidateMessage(object sender, CustomValidationEventArgs e)
+    void OnValidateMessage(object? sender, CustomValidationEventArgs e)
     {
         if (e.Value is string message && message.Length > 512)
             e.IsValid = false;
     }
 
-    async void OnSubmit(object sender, EventArgs e)
+    async void OnSubmit(object? sender, EventArgs e)
     {
-        SpinnerButton button = (SpinnerButton)sender;
+        if (sender is not SpinnerButton button) return;
         using (button.EnterBusyState())
         {
             DAppReportRequest request = new(
@@ -90,7 +90,7 @@ public partial class DAppReportPopup : MyPopup<bool>
         }
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(false);
     }

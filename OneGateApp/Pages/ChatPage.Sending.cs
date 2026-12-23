@@ -61,7 +61,7 @@ public partial class ChatPage
         OnPropertyChanged(nameof(CanRetryDraftStorage));
     }
 
-    async void OnRetryDraftStorageClicked(object sender, EventArgs e)
+    async void OnRetryDraftStorageClicked(object? sender, EventArgs e)
     {
         var wallet = walletProvider.GetWallet();
         string? accountId = localAccountId;
@@ -121,7 +121,7 @@ public partial class ChatPage
         SetReplyDraft(null);
     }
 
-    void OnSendClicked(object sender, EventArgs e)
+    void OnSendClicked(object? sender, EventArgs e)
     {
         if (!CanSend || localAccountId is not { } accountId || switchingConversation
             || !IsCurrentMessageContext(walletProvider.GetWallet(), accountId, Address)) return;
@@ -167,7 +167,7 @@ public partial class ChatPage
         RequestBottomScroll(target);
     }
 
-    void OnRetrySendClicked(object sender, EventArgs e)
+    void OnRetrySendClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { } message) RetryMessage(message);
     }
@@ -188,7 +188,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnEditFailedMessageClicked(object sender, EventArgs e)
+    async void OnEditFailedMessageClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { } message) await EditFailedMessageAsync(message);
     }

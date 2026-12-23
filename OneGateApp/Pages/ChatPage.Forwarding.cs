@@ -15,7 +15,7 @@ public partial class ChatPage
     Func<bool>? forwardRecipientContext;
     ChatForwardRecipient[] allForwardRecipients = [];
 
-    async void OnForwardMessageClicked(object sender, EventArgs e)
+    async void OnForwardMessageClicked(object? sender, EventArgs e)
     {
         if (!showingMessageActions && GetMessageActionParameter(sender) is { } message)
             await ForwardMessageAsync(message);
@@ -143,7 +143,7 @@ public partial class ChatPage
         return selection.Task;
     }
 
-    void OnForwardRecipientSelected(object sender, SelectionChangedEventArgs e)
+    void OnForwardRecipientSelected(object? sender, SelectionChangedEventArgs e)
     {
         if (!ShowForwardRecipientPicker || ShowForwardRecipientPreview) return;
         if (forwardRecipientContext?.Invoke() != true)
@@ -168,7 +168,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnSendForwardMessageClicked(object sender, EventArgs e)
+    async void OnSendForwardMessageClicked(object? sender, EventArgs e)
     {
         if (forwardRecipientSelection is not { } selection) return;
         if (forwardRecipientContext?.Invoke() != true)
@@ -207,7 +207,7 @@ public partial class ChatPage
         else ForwardRecipientPreview = null;
     }
 
-    void OnCancelForwardRecipientClicked(object sender, EventArgs e)
+    void OnCancelForwardRecipientClicked(object? sender, EventArgs e)
     {
         CloseForwardRecipientPicker();
     }
