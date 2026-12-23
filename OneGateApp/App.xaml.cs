@@ -92,10 +92,11 @@ public partial class App : Application
         }
         else
         {
-            page = appLinkAction?.GetPage(serviceProvider)
+            AppLinkAction? action = appLinkAction;
+            appLinkAction = null;
+            page = action?.GetPage(serviceProvider)
                 ?? serviceProvider.GetServiceOrCreateInstance<AppShell>();
             isMainWindow = page is AppShell;
-            appLinkAction = null;
         }
         var window = new Window(page)
         {
