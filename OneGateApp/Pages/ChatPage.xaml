@@ -15,6 +15,16 @@
         <og:TransparentColorConverter x:Key="TransparentColor" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:VariableMultiValueConverter x:Key="AllTrue" ConditionType="All" />
+        <FileImageSource x:Key="GoogleTranslationLightImage" File="translated_by_google.png" />
+        <FileImageSource x:Key="GoogleTranslationDarkImage" File="translated_by_google_dark.png" />
+        <Style x:Key="GoogleTranslationAttribution" TargetType="Image">
+            <Setter Property="Source" Value="{OnPlatform Android={AppThemeBinding Light={StaticResource GoogleTranslationLightImage}, Dark={StaticResource GoogleTranslationDarkImage}}}" />
+            <Setter Property="HeightRequest" Value="12" />
+            <Setter Property="WidthRequest" Value="132" />
+            <Setter Property="Aspect" Value="AspectFit" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="SemanticProperties.Description" Value="Google Translate" />
+        </Style>
         <Style x:Key="FullTextOverlay" TargetType="og:DeferredContentView">
             <Setter Property="HeightRequest" Value="48" />
             <Setter Property="VerticalOptions" Value="End" />
@@ -410,9 +420,8 @@
                                                                                         SemanticProperties.Description="{x:Static og:Strings.ChatViewFullText}" ToolTipProperties.Text="{x:Static og:Strings.ChatViewFullText}"
                                                                                         CommandParameter="{Binding .}" Clicked="OnReadTranslationClicked" />
                                                                                 <Grid ColumnDefinitions="auto,*" ColumnSpacing="8" MinimumHeightRequest="20" VerticalOptions="End" InputTransparent="True">
-                                                                                    <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
-                                                                                           HorizontalOptions="Start" VerticalOptions="Center" IsVisible="{OnPlatform Android=True, Default=False}"
-                                                                                           SemanticProperties.Description="Google Translate" />
+                                                                                    <Image Style="{StaticResource GoogleTranslationAttribution}" VerticalOptions="Center"
+                                                                                           IsVisible="{OnPlatform Android=True, Default=False}" />
                                                                                     <Label Grid.Column="1" Style="{StaticResource FullTextLabel}" StyleClass="Link" AutomationProperties.IsInAccessibleTree="False" />
                                                                                 </Grid>
                                                                             </Grid>
@@ -421,9 +430,8 @@
                                                                 </og:DeferredContentView>
                                                             </Grid>
                                                             <Label Text="{Binding Translation.Notice}" TextType="Text" StyleClass="Secondary" IsVisible="{Binding Translation.HasNotice, FallbackValue=False}" />
-                                                            <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit"
-                                                                   HorizontalOptions="Start" IsVisible="{OnPlatform Android={Binding Translation.HasResult, FallbackValue=False}, Default=False}"
-                                                                   SemanticProperties.Description="Google Translate">
+                                                            <Image Style="{StaticResource GoogleTranslationAttribution}"
+                                                                   IsVisible="{OnPlatform Android={Binding Translation.HasResult, FallbackValue=False}, Default=False}">
                                                                 <Image.Triggers>
                                                                     <DataTrigger TargetType="Image" Binding="{Binding Translation.IsTruncated, FallbackValue=False}" Value="True">
                                                                         <Setter Property="IsVisible" Value="False" />
@@ -537,8 +545,7 @@
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
                     <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8"
                           HorizontalOptions="Fill" BackgroundColor="{toolkit:AppThemeResource PageBackground}">
-                        <Image Source="{AppThemeBinding Light={OnPlatform Android=translated_by_google.png}, Dark={OnPlatform Android=translated_by_google_dark.png}}" HeightRequest="12" WidthRequest="132" Aspect="AspectFit" HorizontalOptions="Start"
-                               IsVisible="{Binding MessageReaderGoogleAttribution}" SemanticProperties.Description="Google Translate" />
+                        <Image Style="{StaticResource GoogleTranslationAttribution}" IsVisible="{Binding MessageReaderGoogleAttribution}" />
                         <Border Grid.Row="1" StrokeShape="RoundRectangle 12" Padding="12" BackgroundColor="{toolkit:AppThemeResource Panel}">
                             <!-- Re-measure the viewport: Disabled can retain an oversized Editor measurement on Windows. -->
                             <Editor x:Name="messageReaderEditor" Text="{Binding MessageReaderText, Mode=OneWay}" IsReadOnly="True" AutoSize="TextChanges"
