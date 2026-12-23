@@ -3855,16 +3855,8 @@ namespace NeoOrder.OneGate.Properties {
             get { return ResourceManager.GetString("ChatMarkAsRead", resourceCulture); }
         }
 
-        internal static string ChatEditFailedMessage {
-            get { return ResourceManager.GetString("ChatEditFailedMessage", resourceCulture); }
-        }
-
-        internal static string ChatReplaceDraft {
-            get { return ResourceManager.GetString("ChatReplaceDraft", resourceCulture); }
-        }
-
-        internal static string ChatReplaceDraftPrompt {
-            get { return ResourceManager.GetString("ChatReplaceDraftPrompt", resourceCulture); }
+        internal static string ChatResendMessage {
+            get { return ResourceManager.GetString("ChatResendMessage", resourceCulture); }
         }
 
         internal static string ChatMyInvitation {

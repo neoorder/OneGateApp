@@ -1348,9 +1348,7 @@
   <data name="ChatCopyText" xml:space="preserve"><value>复制</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>连接异常，消息收发可能延迟。</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>标为已读</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>重新编辑</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>替换草稿</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>要用这条消息替换当前草稿吗？</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>重新发送</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>我的二维码</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>分享邀请，让对方向你发送好友申请。</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>有效期至 {0}</value></data>

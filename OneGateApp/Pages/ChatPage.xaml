@@ -275,14 +275,33 @@
                                         <TapGestureRecognizer Tapped="OnMessageAvatarTapped" />
                                     </og:ChatAvatarView.GestureRecognizers>
                                 </og:ChatAvatarView>
-                            <VerticalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="Start" MaximumWidthRequest="640">
-                                <VerticalStackLayout.Triggers>
-                                    <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsOutgoing}" Value="True">
+                            <Grid Grid.Column="1" RowDefinitions="auto,auto" ColumnDefinitions="auto,*" RowSpacing="4"
+                                  HorizontalOptions="Start" MaximumWidthRequest="640">
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid" Binding="{Binding IsOutgoing}" Value="True">
                                         <Setter Property="HorizontalOptions" Value="End" />
-                                        <Setter Property="Margin" Value="0" />
                                     </DataTrigger>
-                                </VerticalStackLayout.Triggers>
-                                <Border x:Name="MessageBubble" StrokeShape="RoundRectangle 14" Padding="0" BackgroundColor="{toolkit:AppThemeResource Panel}"
+                                </Grid.Triggers>
+                                <og:DeferredContentView IsVisible="{Binding HasSendError}">
+                                    <og:DeferredContentView.ContentTemplate>
+                                        <DataTemplate x:DataType="og:ChatMessageViewModel">
+                                            <Grid WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                                                <Button StyleClass="Icon" Padding="0" AutomationId="ChatMessageSendFailure"
+                                                        CommandParameter="{Binding .}" Clicked="OnSendFailureClicked"
+                                                        SemanticProperties.Description="{Binding SendStatusText}"
+                                                        ToolTipProperties.Text="{Binding SendStatusText}" />
+                                                <Border WidthRequest="20" HeightRequest="20" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                                        BackgroundColor="{toolkit:AppThemeResource Danger}" HorizontalOptions="Center" VerticalOptions="Center"
+                                                        InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
+                                                    <Label Text="!" FontSize="14" FontAttributes="Bold" FontAutoScalingEnabled="False"
+                                                           TextColor="{toolkit:AppThemeResource Accent}"
+                                                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </og:DeferredContentView.ContentTemplate>
+                                </og:DeferredContentView>
+                                <Border x:Name="MessageBubble" Grid.Column="1" StrokeShape="RoundRectangle 14" Padding="0" BackgroundColor="{toolkit:AppThemeResource Panel}"
                                         Stroke="Transparent" StrokeThickness="1" Loaded="OnMessageBubbleLoaded">
                                     <Border.Resources>
                                         <LinearGradientBrush x:Key="FullTextFade" StartPoint="0,0" EndPoint="0,1">
@@ -477,7 +496,7 @@
                                         </og:DeferredContentView>
                                     </VerticalStackLayout>
                                 </Border>
-                                <Grid ColumnDefinitions="auto,*" ColumnSpacing="6" HorizontalOptions="Start">
+                                <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="auto,*" ColumnSpacing="6" HorizontalOptions="Start">
                                     <Grid.Triggers>
                                         <DataTrigger TargetType="Grid" Binding="{Binding IsOutgoing}" Value="True">
                                             <Setter Property="HorizontalOptions" Value="End" />
@@ -487,36 +506,16 @@
                                            MaxLines="1" LineBreakMode="NoWrap" VerticalTextAlignment="Center" />
                                     <Label Grid.Column="1" Text="{Binding SendStatusText}" FontSize="11" StyleClass="Secondary"
                                            ToolTipProperties.Text="{Binding SendStatusText}"
-                                           IsVisible="{Binding IsOutgoing}" MaxLines="1" LineBreakMode="TailTruncation" VerticalTextAlignment="Center">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding HasSendError}" Value="True">
-                                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
-                                            </DataTrigger>
-                                        </Label.Triggers>
+                                           MaxLines="1" LineBreakMode="TailTruncation" VerticalTextAlignment="Center">
+                                        <Label.IsVisible>
+                                            <MultiBinding Converter="{StaticResource AllTrue}">
+                                                <Binding Path="IsOutgoing" />
+                                                <Binding Path="HasSendError" Converter="{StaticResource Not}" />
+                                            </MultiBinding>
+                                        </Label.IsVisible>
                                     </Label>
                                 </Grid>
-                                <og:DeferredContentView IsVisible="{Binding HasSendError}">
-                                    <og:DeferredContentView.ContentTemplate>
-                                        <DataTemplate x:DataType="og:ChatMessageViewModel">
-                                            <VerticalStackLayout Spacing="4">
-                                                <Label Text="{Binding ErrorText}" FontSize="11" StyleClass="Danger" LineBreakMode="CharacterWrap"
-                                                       IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
-                                                <HorizontalStackLayout Spacing="8" HorizontalOptions="End">
-                                                    <HorizontalStackLayout.Triggers>
-                                                        <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding CanCompose, Source={x:Reference Root}}" Value="False">
-                                                            <Setter Property="IsVisible" Value="False" />
-                                                        </DataTrigger>
-                                                    </HorizontalStackLayout.Triggers>
-                                                    <Button Text="{x:Static og:Strings.Retry}" StyleClass="Link" MinimumHeightRequest="44"
-                                                            IsVisible="{Binding CanRetry}" CommandParameter="{Binding}" Clicked="OnRetrySendClicked" />
-                                                    <Button Text="{x:Static og:Strings.ChatEditFailedMessage}" StyleClass="Link" MinimumHeightRequest="44"
-                                                            IsVisible="{Binding CanEditForResend}" CommandParameter="{Binding}" Clicked="OnEditFailedMessageClicked" />
-                                                </HorizontalStackLayout>
-                                            </VerticalStackLayout>
-                                        </DataTemplate>
-                                    </og:DeferredContentView.ContentTemplate>
-                                </og:DeferredContentView>
-                            </VerticalStackLayout>
+                            </Grid>
                             </Grid>
                         </Grid>
                     </DataTemplate>
@@ -737,6 +736,49 @@
                                     </VerticalStackLayout>
                                 </Grid>
                             </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ContentView.Resources>
+        </ContentView>
+        <ContentView x:Name="sendFailureDetailsView" Grid.Column="2" IsVisible="{Binding ShowSendFailureDetails}">
+            <ContentView.Resources>
+                <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
+                    <Grid BackgroundColor="#66000000" Padding="20">
+                        <Border StrokeShape="RoundRectangle 16" BackgroundColor="{toolkit:AppThemeResource Panel}"
+                                MaximumWidthRequest="400" HorizontalOptions="Fill" VerticalOptions="Center" Padding="20">
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="{Binding SendFailureMessage.SendStatusText}" FontSize="17" FontAttributes="Bold"
+                                       SemanticProperties.HeadingLevel="Level1" LineBreakMode="WordWrap" />
+                                <ScrollView MaximumHeightRequest="180"
+                                            IsVisible="{Binding SendFailureMessage.ErrorText, Converter={StaticResource HasText}}">
+                                    <Label Text="{Binding SendFailureMessage.ErrorText}" TextType="Text" StyleClass="Secondary"
+                                           LineBreakMode="CharacterWrap" />
+                                </ScrollView>
+                                <FlexLayout JustifyContent="End" AlignItems="Center" Wrap="Wrap">
+                                    <Button x:Name="closeSendFailureDetailsButton" Text="{x:Static og:Strings.Cancel}"
+                                            StyleClass="Secondary" Padding="10,2" Margin="6,4,0,0"
+                                            MinimumHeightRequest="44" LineBreakMode="WordWrap" Clicked="OnCloseSendFailureDetailsClicked" />
+                                    <Button Text="{x:Static og:Strings.ChatResendMessage}" Padding="10,2"
+                                            Margin="6,4,0,0" MinimumHeightRequest="44" LineBreakMode="WordWrap" Clicked="OnResendSendFailureClicked">
+                                        <Button.IsVisible>
+                                            <MultiBinding Converter="{StaticResource AllTrue}">
+                                                <Binding Path="SendFailureMessage.CanResend" />
+                                                <Binding Path="CanCompose" />
+                                            </MultiBinding>
+                                        </Button.IsVisible>
+                                    </Button>
+                                    <Button Text="{x:Static og:Strings.Retry}" Padding="10,2" Margin="6,4,0,0"
+                                            MinimumHeightRequest="44" LineBreakMode="WordWrap" Clicked="OnRetrySendClicked">
+                                        <Button.IsVisible>
+                                            <MultiBinding Converter="{StaticResource AllTrue}">
+                                                <Binding Path="SendFailureMessage.CanRetry" />
+                                                <Binding Path="CanCompose" />
+                                            </MultiBinding>
+                                        </Button.IsVisible>
+                                    </Button>
+                                </FlexLayout>
+                            </VerticalStackLayout>
                         </Border>
                     </Grid>
                 </DataTemplate>

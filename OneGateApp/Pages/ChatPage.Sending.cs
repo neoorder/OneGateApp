@@ -7,7 +7,6 @@ namespace NeoOrder.OneGate.Pages;
 public partial class ChatPage
 {
     (string AccountId, string Address)? draftConversation;
-    bool editingFailedMessage;
     bool draftEdited;
     CancellationTokenSource? draftRetryCancellation;
 
@@ -191,68 +190,6 @@ public partial class ChatPage
         ClearQuoteHighlight();
         ClearQuoteReturnPosition();
         RequestBottomScroll(target);
-    }
-
-    void OnRetrySendClicked(object? sender, EventArgs e)
-    {
-        if (GetMessageActionParameter(sender) is { } message) RetryMessage(message);
-    }
-
-    void RetryMessage(ChatMessageViewModel message)
-    {
-        if (!CanCompose || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)
-            || !Messages.Contains(message) || message is not { CanRetry: true, PendingId: { } id }) return;
-        try
-        {
-            messagingService.RetryPendingMessage(id);
-            SendErrorText = null;
-            RefreshPendingMessages();
-        }
-        catch (Exception ex)
-        {
-            SendErrorText = ex.Message;
-        }
-    }
-
-    async void OnEditFailedMessageClicked(object? sender, EventArgs e)
-    {
-        if (GetMessageActionParameter(sender) is { } message) await EditFailedMessageAsync(message);
-    }
-
-    async Task EditFailedMessageAsync(ChatMessageViewModel message)
-    {
-        if (editingFailedMessage || !CanCompose || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)
-            || !message.CanEditForResend || !Messages.Contains(message)) return;
-        editingFailedMessage = true;
-        var wallet = walletProvider.GetWallet();
-        string? accountId = localAccountId;
-        string address = Address;
-        string previousDraft = Draft;
-        var previousReply = replyTo;
-        string text = message.CopyText!;
-        try
-        {
-            if ((previousDraft.Length > 0 || previousReply is not null)
-                && (previousDraft != text || previousReply != message.ReplyTo)
-                && !await DisplayAlertAsync(Strings.ChatEditFailedMessage, Strings.ChatReplaceDraftPrompt,
-                    Strings.ChatReplaceDraft, Strings.Cancel)) return;
-            // A reply, navigation, or another edit while the dialog was open must not overwrite a new draft.
-            if (!CanCompose || !IsCurrentMessageContext(wallet, accountId, address)
-                || Draft != previousDraft || replyTo != previousReply || !Messages.Contains(message) || !message.CanEditForResend) return;
-            SetReplyDraft(message.ReplyTo);
-            Draft = text;
-            SendErrorText = null;
-            messageEditor.Focus();
-            MoveDraftCursorToEnd();
-        }
-        catch (Exception ex)
-        {
-            if (IsCurrentMessageContext(wallet, accountId, address))
-            {
-                SendErrorText = ex.Message;
-            }
-        }
-        finally { editingFailedMessage = false; }
     }
 
     void RefreshPendingMessages()

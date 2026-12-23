@@ -31,7 +31,7 @@ public partial class ChatPage
     public string? SearchResultActionError { get; private set { field = value; OnPropertyChanged(); } }
     public ObservableCollection<ChatSearchResult> MessageSearchResults { get; } = [];
     public bool ShowMessageSearch { get; private set; }
-    public bool IsChatContentCovered => ShowMessageReader || ShowMessageSearch || ShowForwardRecipientPicker;
+    public bool IsChatContentCovered => ShowMessageReader || ShowMessageSearch || ShowForwardRecipientPicker || ShowSendFailureDetails;
     public bool CanOpenMessageSearch => HasLoaded && !IsChatContentCovered && !switchingConversation
         && IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address);
     public bool IsSearchingMessages => messageSearchOperation is not null;

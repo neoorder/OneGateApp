@@ -178,7 +178,7 @@ public partial class ChatPage
         {
             if (ShowMessageSearch) CloseMessageSearch();
             else if (ShowMessageReader) CloseMessageReader();
-            else if (!CloseStickerPicker()) return;
+            else if (!CloseSendFailureDetails() && !CloseStickerPicker()) return;
         }
         else return;
         args.Handled = true;

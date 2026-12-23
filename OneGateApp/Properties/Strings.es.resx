@@ -1346,9 +1346,7 @@ Dirección: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Copiar</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Problema de conexión. El envío y la recepción de mensajes pueden retrasarse.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Marcar como leído</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Volver a editar</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Reemplazar borrador</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>¿Reemplazar el borrador actual por este mensaje?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Volver a enviar</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Mi código QR</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Comparte tu invitación para que otras personas puedan enviarte solicitudes de amistad.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Válida hasta {0}</value></data>

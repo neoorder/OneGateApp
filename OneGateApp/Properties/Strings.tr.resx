@@ -1346,9 +1346,7 @@ Adres: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Kopyala</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Bağlantı sorunu var. Mesaj gönderme ve alma gecikebilir.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Okundu olarak işaretle</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Yeniden düzenle</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Taslağı değiştir</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Mevcut taslak bu mesajla değiştirilsin mi?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Yeniden gönder</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>QR kodum</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Başkalarının size arkadaşlık isteği gönderebilmesi için davetinizi paylaşın.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Son geçerlilik tarihi: {0}</value></data>

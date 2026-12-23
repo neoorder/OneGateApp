@@ -101,7 +101,7 @@ public partial class ChatPage
 
     protected override bool OnBackButtonPressed()
     {
-        if (CloseStickerPicker()) return true;
+        if (CloseSendFailureDetails() || CloseStickerPicker()) return true;
         if (ShowForwardRecipientPicker)
         {
             BackFromForwardRecipientPicker();

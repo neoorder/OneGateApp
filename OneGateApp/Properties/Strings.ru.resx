@@ -1346,9 +1346,7 @@
   <data name="ChatCopyText" xml:space="preserve"><value>Копировать</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Проблема с подключением. Отправка и получение сообщений могут задерживаться.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Отметить как прочитанное</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Редактировать заново</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Заменить черновик</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Заменить текущий черновик этим сообщением?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Отправить снова</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Мой QR-код</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Поделитесь приглашением, чтобы другие пользователи могли отправить вам заявку в друзья.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Действует до {0}</value></data>

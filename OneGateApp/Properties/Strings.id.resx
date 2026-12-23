@@ -1346,9 +1346,7 @@ Alamat: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Salin</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Koneksi bermasalah. Pengiriman dan penerimaan pesan mungkin tertunda.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Tandai sudah dibaca</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Edit ulang</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Ganti draf</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Ganti draf saat ini dengan pesan ini?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Kirim ulang</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Kode QR saya</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Bagikan undangan agar orang lain dapat mengirim permintaan pertemanan kepada Anda.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Berlaku hingga {0}</value></data>

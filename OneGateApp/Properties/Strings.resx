@@ -1348,9 +1348,7 @@ Address: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Copy</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Connection issue. Messages may be delayed.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Mark as read</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Edit again</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Replace draft</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Replace the current draft with this message?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Resend</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>My QR code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Share your invitation so others can send you friend requests.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Valid until {0}</value></data>

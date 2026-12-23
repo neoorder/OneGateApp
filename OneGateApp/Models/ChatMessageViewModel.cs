@@ -101,8 +101,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     }
     public string? ErrorText => HasSendError ? pending?.ErrorMessage ?? sendError : null;
     public bool CanRetry => pending is { ErrorMessage: not null, SendStatus: null };
-    public bool CanEditForResend => HasSendError && CanCopyText && !HasAttachments
-        && (pending is not null || message?.Body?.ContentType == "text/plain");
+    public bool CanResend => HasSendError && !CanRetry && !HasAttachments
+        && (Content.IsText || HasSticker) && !string.IsNullOrWhiteSpace(Content.Text);
     public string? SendStatusText => pending?.IsSubmitting == true ? Strings.ChatMessageQueued
         : CanRetry ? Strings.ChatMessageFailed : !IsOutgoing ? null : sendState switch
     {
@@ -226,7 +226,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(nameof(HasSendError)));
         PropertyChanged?.Invoke(this, new(nameof(ErrorText)));
         if (pendingChanged) PropertyChanged?.Invoke(this, new(nameof(CanRetry)));
-        PropertyChanged?.Invoke(this, new(nameof(CanEditForResend)));
+        PropertyChanged?.Invoke(this, new(nameof(CanResend)));
         PropertyChanged?.Invoke(this, new(nameof(CanReply)));
         PropertyChanged?.Invoke(this, new(nameof(CanShowActions)));
     }

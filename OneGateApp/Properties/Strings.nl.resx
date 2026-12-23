@@ -1346,9 +1346,7 @@ Adres: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Verbindingsprobleem. Het versturen en ontvangen van berichten kan vertraging oplopen.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Als gelezen markeren</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Opnieuw bewerken</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Concept vervangen</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Het huidige concept vervangen door dit bericht?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Opnieuw verzenden</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Mijn QR-code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Deel je uitnodiging zodat anderen je een vriendschapsverzoek kunnen sturen.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Geldig tot {0}</value></data>

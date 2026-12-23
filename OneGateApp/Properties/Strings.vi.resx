@@ -1346,9 +1346,7 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatCopyText" xml:space="preserve"><value>Sao chép</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Kết nối gặp sự cố. Việc gửi và nhận tin nhắn có thể bị chậm.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Đánh dấu đã đọc</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Chỉnh sửa lại</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Thay bản nháp</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Thay bản nháp hiện tại bằng tin nhắn này?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Gửi lại</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Mã QR của tôi</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Chia sẻ lời mời để người khác có thể gửi lời mời kết bạn cho bạn.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Có hiệu lực đến {0}</value></data>

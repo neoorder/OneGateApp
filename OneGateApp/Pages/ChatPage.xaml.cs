@@ -45,6 +45,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         int previousCount = Messages.Count;
         for (int i = previousCount - 1; i >= 0; i--)
             if (!additions.Remove(Messages[i])) Messages.RemoveAt(i);
+        if (SendFailureMessage is { } failure && !Messages.Contains(failure)) CloseSendFailureDetails(resumeChat: false);
 
         bool changed = previousCount != Messages.Count || additions.Count > 0;
         if (!changed && !refreshExisting)
@@ -93,7 +94,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     bool HasChatContact { get; set; }
     public bool ShowContactRequired => IsChatEnabled && HasLoaded && !HasChatContact;
     bool HasSavedContact => ChatContact?.IsSaved == true;
-    public bool CanOpenContactDetails => ChatContact is not null && IsChatEnabled && (HasChatContact || HasSavedContact || ChatContact.HasOutgoingRequest) && !ShowForwardRecipientPicker;
+    public bool CanOpenContactDetails => ChatContact is not null && IsChatEnabled && !ShowForwardRecipientPicker && !ShowSendFailureDetails
+        && (HasChatContact || HasSavedContact || ChatContact.HasOutgoingRequest);
     string? ErrorText
     {
         get;
@@ -494,6 +496,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     void ClearHistory(bool keepConversationList = false)
     {
+        CloseSendFailureDetails(resumeChat: false);
         CloseStickerPicker();
         StopChatAnimation();
         newAnimations.Clear();
