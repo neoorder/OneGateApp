@@ -1566,4 +1566,21 @@ Adres: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Wijzigingen verwerpen</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Taalmodellen</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Geen</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Stickers en emoji's</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Stickers</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Sticker afspelen</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Sticker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Lachen</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Zwaaien</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Vieren</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Verrast</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Oké</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Respectvolle groet</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Lachen tot de tranen komen</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Gekwetst</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Knuffel</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Aanmoedigen</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Meeluisteren met de roddels</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Naar toetsenbord schakelen</value></data>
 </root>

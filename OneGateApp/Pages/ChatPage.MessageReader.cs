@@ -12,6 +12,7 @@ public partial class ChatPage
         private set
         {
             field = value;
+            UpdateStickerContext();
             OnPropertyChanged();
             OnPropertyChanged(nameof(ShowMessageReader));
             OnPropertyChanged(nameof(IsChatContentCovered));
@@ -100,6 +101,7 @@ public partial class ChatPage
 
     protected override bool OnBackButtonPressed()
     {
+        if (CloseStickerPicker()) return true;
         if (ShowForwardRecipientPicker)
         {
             BackFromForwardRecipientPicker();

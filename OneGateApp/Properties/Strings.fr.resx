@@ -1566,4 +1566,21 @@ Adresse : {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Abandonner les modifications</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Modèles de langue</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Non renseigné</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Autocollants et émojis</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Autocollants</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Lire l’autocollant</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Autocollant : {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Rire</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Salut</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Fête</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Surprise</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>D’accord</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Salut respectueux</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Rire aux larmes</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Peiné</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Câlin</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applaudissements</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Encourager</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Suivre les potins</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Passer au clavier</value></data>
 </root>

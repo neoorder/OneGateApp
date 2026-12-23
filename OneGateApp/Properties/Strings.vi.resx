@@ -1566,4 +1566,21 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatDiscardBio" xml:space="preserve"><value>Bỏ thay đổi</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Mô hình ngôn ngữ</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Không có</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Nhãn dán và emoji</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Nhãn dán</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Phát nhãn dán</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Nhãn dán: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Cười</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Vẫy tay</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Ăn mừng</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Ngạc nhiên</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Được</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Chắp tay chào</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Cười ra nước mắt</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Tủi thân</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Ôm</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Vỗ tay</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Cố lên</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Hóng chuyện</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Chuyển sang bàn phím</value></data>
 </root>

@@ -4,7 +4,9 @@ using AndroidSoftInput = Android.Views.SoftInput;
 #if WINDOWS
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using NeoOrder.OneGate.Models;
 using Windows.System;
+using NativeDataPackage = Windows.ApplicationModel.DataTransfer.DataPackage;
 using NativeKeyboardAccelerator = Microsoft.UI.Xaml.Input.KeyboardAccelerator;
 #endif
 
@@ -37,6 +39,17 @@ public partial class ChatPage
         window.SetSoftInputMode(previousSoftInputMode);
         keyboardWindow = null;
 #endif
+    }
+
+    void HideMessageKeyboard()
+    {
+#if ANDROID
+        // Moving focus to a MAUI button can leave the Android keyboard visible.
+        if (messageEditor.Handler?.PlatformView is Android.Widget.EditText { WindowToken: { } window } editor
+            && editor.Context?.GetSystemService(Android.Content.Context.InputMethodService) is Android.Views.InputMethods.InputMethodManager keyboard)
+            keyboard.HideSoftInputFromWindow(window, Android.Views.InputMethods.HideSoftInputFlags.None);
+#endif
+        messageEditor.Unfocus();
     }
 
     void OnChatLayoutHandlerChanged(object? sender, EventArgs e)
@@ -102,6 +115,8 @@ public partial class ChatPage
         editor.KeyboardAccelerators.Add(sendShortcut);
         editor.TextCompositionStarted += OnMessageCompositionStarted;
         editor.TextCompositionEnded += OnMessageCompositionEnded;
+        editor.CopyingToClipboard += OnCopyingMessageDraft;
+        editor.CuttingToClipboard += OnCuttingMessageDraft;
 #endif
     }
 
@@ -163,7 +178,7 @@ public partial class ChatPage
         {
             if (ShowMessageSearch) CloseMessageSearch();
             else if (ShowMessageReader) CloseMessageReader();
-            else return;
+            else if (!CloseStickerPicker()) return;
         }
         else return;
         args.Handled = true;
@@ -185,6 +200,25 @@ public partial class ChatPage
     void OnMessageCompositionStarted(TextBox sender, TextCompositionStartedEventArgs args) => isComposingMessage = true;
     void OnMessageCompositionEnded(TextBox sender, TextCompositionEndedEventArgs args) => isComposingMessage = false;
 
+    static bool CopyEmojiSelection(TextBox editor)
+    {
+        if (!ChatStickerPack.ContainsGlyph(editor.SelectedText)) return false;
+        NativeDataPackage data = new();
+        data.SetText(ChatMessageContent.FromEditor(editor.SelectedText).Text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+        return true;
+    }
+
+    void OnCopyingMessageDraft(TextBox editor, TextControlCopyingToClipboardEventArgs args) =>
+        args.Handled = CopyEmojiSelection(editor);
+
+    void OnCuttingMessageDraft(TextBox editor, TextControlCuttingToClipboardEventArgs args)
+    {
+        if (editor.IsReadOnly || !CopyEmojiSelection(editor)) return;
+        args.Handled = true;
+        editor.SelectedText = "";
+    }
+
     void OnSendShortcutInvoked(NativeKeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         // Leave the keystroke to the IME while the user is still choosing composed text.
@@ -204,6 +238,8 @@ public partial class ChatPage
             }
             editor.TextCompositionStarted -= OnMessageCompositionStarted;
             editor.TextCompositionEnded -= OnMessageCompositionEnded;
+            editor.CopyingToClipboard -= OnCopyingMessageDraft;
+            editor.CuttingToClipboard -= OnCuttingMessageDraft;
         }
         nativeMessageEditor = null;
         sendShortcut = null;

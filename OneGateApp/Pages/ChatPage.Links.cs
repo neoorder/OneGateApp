@@ -12,13 +12,26 @@ public partial class ChatPage
         if (sender is not Label label) return;
         label.FormattedText = null;
         label.Text = null;
-        if (label.BindingContext is not ChatMessageViewModel message) return;
+        label.ClearValue(Label.FontFamilyProperty);
+        label.ClearValue(SemanticProperties.DescriptionProperty);
+        if (label.BindingContext is not ChatMessageViewModel { ShowText: true } message) return;
         string text = message.BubbleText;
         int visibleLength = message.HasTruncatedText ? text.Length - 1 : text.Length;
+        var positions = message.EmojiPositions;
+        string? linkText = message.CopyText;
+        if (positions.Length > 0)
+        {
+            label.FontFamily = ChatStickerPack.FontFamily;
+            SemanticProperties.SetDescription(label, text);
+            linkText = ChatMessageContent.MaskEmojiForLinks(linkText!, positions);
+            if (message.HasTruncatedText)
+                positions = positions.Where(position => position.End <= visibleLength).ToArray();
+        }
+        string Render(int start, int end) => ChatMessageContent.RenderRange(text, start, end, positions);
         FormattedString? formatted = null;
         int offset = 0;
-        var links = ChatMessageLinks.FindOccurrences(message.CopyText).ToArray();
-        var addresses = addressBookService.FindAddressOccurrences(message.CopyText)
+        var links = ChatMessageLinks.FindOccurrences(linkText).ToArray();
+        var addresses = addressBookService.FindAddressOccurrences(linkText)
             // An address in a web URL remains part of that URL, not a second tap target.
             .Where(address => !links.Any(link => address.Start < link.Start + link.Length
                 && address.Start + address.Length > link.Start));
@@ -32,7 +45,7 @@ public partial class ChatPage
             // Only complete destinations from the original text can be tapped in a shortened bubble.
             if (target.Start + target.Length > visibleLength) break;
             formatted ??= new FormattedString();
-            if (target.Start > offset) formatted.Spans.Add(new Span { Text = text[offset..target.Start] });
+            if (target.Start > offset) formatted.Spans.Add(new Span { Text = Render(offset, target.Start), FontFamily = label.FontFamily });
             var span = new Span { Text = text.Substring(target.Start, target.Length), TextDecorations = TextDecorations.Underline };
             var tap = new TapGestureRecognizer { CommandParameter = target.Target };
             if (target.Target is InlineMessageAddress) tap.Tapped += OnInlineMessageAddressTapped;
@@ -44,10 +57,10 @@ public partial class ChatPage
         // Plain text needs no span hit regions, which Android rebuilds on each layout.
         if (formatted is null)
         {
-            label.Text = text;
+            label.Text = Render(0, text.Length);
             return;
         }
-        if (offset < text.Length) formatted.Spans.Add(new Span { Text = text[offset..] });
+        if (offset < text.Length) formatted.Spans.Add(new Span { Text = Render(offset, text.Length), FontFamily = label.FontFamily });
         label.FormattedText = formatted;
     }
 

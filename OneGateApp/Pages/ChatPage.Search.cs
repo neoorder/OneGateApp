@@ -344,10 +344,10 @@ public partial class ChatPage
         foreach (var pending in messagingService.GetPendingChatMessages(accountId, address).Reverse())
         {
             // Only pre-SDK failures have no searchable saved original.
-            if (pending.SendStatus is not null || pending.ErrorMessage is null
+            if (pending.SendStatus is not null || pending.ErrorMessage is null || !pending.Content.IsText
                 || messageSearchSince is { } since && pending.CreatedAt < since
                 || string.IsNullOrWhiteSpace(pending.Text) || !pending.Text.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || messageSearchLinks && !ChatMessageLinks.FindOccurrences(pending.Text).Any()
+                || messageSearchLinks && !ChatMessageLinks.ContainsLink(pending.Content)
                 || MessageSearchResults.Any(result => result.PendingId == pending.Id)) continue;
             MessageSearchResults.Add(new(pending, Strings.ChatYou,
                 pending.CreatedAt.ToLocalTime().ToString("g"), SearchPreview(pending.Text, term)));
@@ -470,6 +470,7 @@ public partial class ChatPage
 
     void NotifyMessageSearch()
     {
+        UpdateStickerContext();
         OnPropertyChanged(nameof(ShowMessageSearch));
         OnPropertyChanged(nameof(IsChatContentCovered));
         OnPropertyChanged(nameof(CanOpenMessageSearch));

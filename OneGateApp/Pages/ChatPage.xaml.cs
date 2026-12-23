@@ -421,6 +421,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             bool scrollToEnd = followLatest || explicitBottomScrollRevision == scrollRevision;
             RecordNewMessages(additions);
             SetMessagesWithPending([.. Messages.Where(message => !message.IsPending), .. additions], appendNewRows: true);
+            MarkNewAnimations(additions.Where(message => !message.IsOutgoing));
             // Appending preserves the viewport; do not realign a partially visible reading anchor.
             if (scrollToEnd && explicitScrollRevision != scrollRevision) DispatchMessageScroll(Messages[^1], scrollToEnd: true);
         }
@@ -493,6 +494,9 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     void ClearHistory(bool keepConversationList = false)
     {
+        CloseStickerPicker();
+        StopChatAnimation();
+        newAnimations.Clear();
         ClearTranslations();
         contactDetailsHistory = null;
         CloseForwardRecipientPicker(resumeChat: false);
@@ -525,6 +529,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     void NotifyState()
     {
+        UpdateStickerContext();
         if (ShowForwardRecipientPicker && forwardRecipientContext?.Invoke() != true)
             CloseForwardRecipientPicker(resumeChat: false);
         OnPropertyChanged(nameof(ChatConnectionNotice));

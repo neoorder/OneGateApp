@@ -59,6 +59,7 @@ public partial class ChatPage
                 actions.Add(Strings.Share);
                 actions.Add(Strings.ChatViewFullText);
             }
+            if (actions.Count == 0) return;
             string action = await DisplayActionSheetAsync(null, Strings.Cancel, null, [.. actions]);
             if (!IsCurrentMessageContext(wallet, accountId, address) || !actions.Contains(action)) return;
             if (action == Strings.ChatReply) BeginReply(message);

@@ -1566,4 +1566,21 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatDiscardBio" xml:space="preserve"><value>変更を破棄</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>言語モデル</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>なし</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>スタンプと絵文字</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>スタンプ</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>スタンプを再生</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>スタンプ：{0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>大笑い</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>手を振る</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>お祝い</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>びっくり</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>了解</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>拱手の礼</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>笑い泣き</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>しょんぼり</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>ハグ</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>拍手</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>がんばれ</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>噂を見守る</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>キーボードに切り替え</value></data>
 </root>

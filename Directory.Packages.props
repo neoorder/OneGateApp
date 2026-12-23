@@ -14,6 +14,7 @@
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Neo" Version="3.11.3" />
     <PackageVersion Include="Plugin.Maui.ScreenSecurity" Version="1.4.0" />
+    <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="4.159.0" />
     <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.3" />
     <PackageVersion Include="Xamarin.AndroidX.WebKit" Version="1.18.0" />
     <PackageVersion Include="Xamarin.Firebase.Messaging" Version="126.0.2" />

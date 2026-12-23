@@ -1,3 +1,4 @@
+using Meshline.Models.Client;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 
@@ -17,6 +18,9 @@ public partial class ChatPage
         {
             if (field == value) return;
             field = value ?? "";
+            if (messageEditor is { } editor)
+                SemanticProperties.SetHint(editor, ChatStickerPack.ContainsGlyph(field)
+                    ? ChatMessageContent.FromEditor(field).Text : null);
             SaveDraft();
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanSend));
@@ -127,7 +131,10 @@ public partial class ChatPage
             || !IsCurrentMessageContext(walletProvider.GetWallet(), accountId, Address)) return;
         try
         {
-            bool scrollToEnd = QueueMessageForCurrentChat(() => messagingService.QueueTextMessage(accountId, Address, Draft, replyTo));
+            var content = ChatMessageContent.FromEditor(Draft);
+            bool scrollToEnd = QueueMessageForCurrentChat(() =>
+                messagingService.QueueChatMessage(accountId, Address, content, replyTo));
+            CloseStickerPicker();
             SetReplyDraft(null);
             Draft = "";
             SendErrorText = null;
@@ -135,6 +142,25 @@ public partial class ChatPage
 #if WINDOWS
             messageEditor.Focus();
 #endif
+        }
+        catch (Exception ex) { SendErrorText = ex.Message; }
+    }
+
+    void QueueChatContent(ChatMessageContent content, MessageRef? reference, bool fromStickerPicker = false)
+    {
+        try
+        {
+            Guid id = default;
+            bool scrollToEnd = QueueMessageForCurrentChat(() =>
+                id = messagingService.QueueChatMessage(localAccountId!, Address, content, reference));
+            if (fromStickerPicker)
+            {
+                CloseStickerPicker();
+                SetReplyDraft(null);
+            }
+            SendErrorText = null;
+            UpdateAfterSend(scrollToEnd);
+            if (!content.IsText) MarkPendingAnimation(id);
         }
         catch (Exception ex) { SendErrorText = ex.Message; }
     }
@@ -243,6 +269,7 @@ public partial class ChatPage
         var savedIds = saved.Where(message => message.IsOutgoing).Select(message => message.MessageId!).ToHashSet(StringComparer.Ordinal);
         if (submittedMessageIds is not null) savedIds.UnionWith(submittedMessageIds);
         var (confirmed, remaining) = messagingService.ReconcilePendingMessages(localAccountId!, Address, savedIds);
+
         bool confirmedInPlace = false;
         foreach (var message in confirmed)
         {

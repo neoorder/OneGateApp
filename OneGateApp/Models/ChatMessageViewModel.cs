@@ -16,12 +16,14 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public ChatMessageViewModel(MessageInfo message, string localAccountId)
     {
         this.message = message;
+        SetContent(FromSavedBody(message));
         IsOutgoing = message.Key.Sender == localAccountId;
     }
 
     public ChatMessageViewModel(PendingChatMessage pending)
     {
         this.pending = pending;
+        SetContent(pending.Content);
         PendingId = pending.Id;
         sendState = pending.SendStatus?.State;
         sendError = pending.SendStatus?.ErrorMessage;
@@ -53,7 +55,15 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public string ReplyPreview { get; private set; } = Strings.ChatQuotedMessageUnavailable;
     public bool IsOutgoing { get; }
     public string? SenderAccountId => message?.Key.Sender ?? pending?.LocalAccountId;
-    public string? CopyText => pending?.Text ?? message?.Body?.Text;
+    internal ChatMessageContent Content { get; private set; }
+    internal ChatEmojiPosition[] EmojiPositions { get; private set; } = [];
+    internal ChatGifSticker? Sticker { get; private set; }
+    public bool HasSticker => Sticker is not null;
+    public string? StickerPoster => Sticker?.Poster;
+    public string? StickerDescription => Sticker is { } sticker
+        ? string.Format(Strings.ChatStickerDescription, Strings.ResourceManager.GetString(sticker.NameResource) ?? sticker.Fallback) : null;
+    public bool ShowText => !HasSticker;
+    public string? CopyText => HasSticker ? null : Content.Text;
     public bool CanCopyText => !string.IsNullOrEmpty(CopyText);
     public bool CanTranslate => !string.IsNullOrWhiteSpace(CopyText);
     public ChatTranslationViewModel? Translation
@@ -61,8 +71,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         get;
         set { field = value; PropertyChanged?.Invoke(this, new(nameof(Translation))); }
     }
-    public bool CanForwardText => CanCopyText && !HasAttachments
-        && (pending is not null || message?.Body?.ContentType == "text/plain");
+    public bool CanForwardText => CanCopyText && !HasAttachments && Content.IsText;
     public string Text => CanCopyText ? CopyText! : Strings.ChatNonTextMessage;
     public string BubbleText
     {
@@ -108,6 +117,16 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public MessageSendState? SendErrorState => CanRetry ? MessageSendState.Failed
         : IsOutgoing && sendState is (MessageSendState.Failed or MessageSendState.Canceled) ? sendState : null;
     public bool HasSendError => SendErrorState is not null;
+
+    static ChatMessageContent FromSavedBody(MessageInfo saved) =>
+        saved.Body is { } body ? new(body.Text, body.ContentType) : new("");
+
+    void SetContent(ChatMessageContent value)
+    {
+        Content = value;
+        EmojiPositions = value.GetEmojiPositions();
+        Sticker = value.Sticker;
+    }
 
     public void UpdateReplyPreview(MessageInfo? original, string localAccountId, string contactName)
     {
@@ -182,6 +201,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     {
         message = saved;
         pending = null;
+        SetContent(FromSavedBody(saved));
         sendState = status.State;
         sendError = status.ErrorMessage;
         PropertyChanged?.Invoke(this, new(null));

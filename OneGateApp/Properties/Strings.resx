@@ -1568,4 +1568,21 @@ Address: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Discard changes</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Language models</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>None</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Stickers and emoji</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Stickers</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Play sticker</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Sticker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Laugh</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Wave</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Celebrate</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Surprised</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>OK</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Fist-and-palm salute</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Laughing to tears</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Hurt feelings</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Hug</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applause</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Cheer on</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Watching the drama</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Switch to keyboard</value></data>
 </root>

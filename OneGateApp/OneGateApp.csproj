@@ -66,9 +66,16 @@
 
 		<!-- Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
+		<MauiFont Include="Resources\Fonts\Chat\OneGateChatApple.ttf"
+				  Condition="'$(TargetFramework)' == 'net11.0-ios' Or '$(TargetFramework)' == 'net11.0-maccatalyst'" />
+		<MauiFont Include="Resources\Fonts\Chat\OneGateChatEmoji.ttf"
+				  Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+		<MauiFont Include="Resources\Fonts\Chat\OneGateChatWindows.ttf"
+				  Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
 
 		<!-- Raw Assets -->
 		<EmbeddedResource Include="Resources\Raw\**" />
+		<MauiAsset Include="Resources\Stickers\*.webp" LogicalName="%(Filename)%(Extension)" />
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
@@ -92,6 +99,7 @@
 		<PackageReference Include="Microsoft.Maui.Controls" />
 		<PackageReference Include="Neo" />
 		<PackageReference Include="Plugin.Maui.ScreenSecurity" />
+		<PackageReference Include="SkiaSharp.Views.Maui.Controls" />
 		<PackageReference Include="ZXing.Net.Bindings.SkiaSharp" />
 		<PackageReference Include="ZXing.Net.Maui.Controls" />
 	</ItemGroup>

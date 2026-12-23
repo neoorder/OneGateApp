@@ -212,7 +212,7 @@ public sealed partial class MessagingService
             {
                 // Summaries have no message ID. Match the latest local record before attributing a failure.
                 await using var reader = await client!.MessageManager.GetMessageHistoryAsync(peer,
-                    new HistoryRange { Before = 9_007_199_254_740_991 }, cancellationToken);
+                    new HistoryRange { Before = ChatHistoryUpperBound }, cancellationToken);
                 var message = (await reader.ReadNextAsync(1, cancellationToken)).LastOrDefault();
                 state = message is not null && message.Key.Sender == AccountId
                     && message.CreatedAt == summary.Timestamp && message.Body?.Text == summary.Text

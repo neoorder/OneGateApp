@@ -4224,5 +4224,25 @@ namespace NeoOrder.OneGate.Properties {
             get { return ResourceManager.GetString("ChatProfileInvalid", resourceCulture); }
         }
 
+        internal static string ChatStickers {
+            get { return ResourceManager.GetString("ChatStickers", resourceCulture); }
+        }
+
+        internal static string ChatStickerTab {
+            get { return ResourceManager.GetString("ChatStickerTab", resourceCulture); }
+        }
+
+        internal static string ChatSwitchToKeyboard {
+            get { return ResourceManager.GetString("ChatSwitchToKeyboard", resourceCulture); }
+        }
+
+        internal static string ChatReplaySticker {
+            get { return ResourceManager.GetString("ChatReplaySticker", resourceCulture); }
+        }
+
+        internal static string ChatStickerDescription {
+            get { return ResourceManager.GetString("ChatStickerDescription", resourceCulture); }
+        }
+
     }
 }

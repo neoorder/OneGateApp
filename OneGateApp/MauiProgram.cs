@@ -14,6 +14,7 @@ using NeoOrder.OneGate.Services.Notifications;
 using NeoOrder.OneGate.Services.RemoteDebug;
 using NeoOrder.OneGate.Services.RPC;
 using Plugin.Maui.ScreenSecurity;
+using SkiaSharp.Views.Maui.Controls.Hosting;
 using ZXing.Net.Maui.Controls;
 
 [assembly: XmlnsDefinition("http://schemas.neoorder.org/onegate/controls", "NeoOrder.OneGate.Controls.Behaviors")]
@@ -41,6 +42,7 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder()
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit(ConfigureMauiCommunityToolkit)
+            .UseSkiaSharp()
             .UseScreenSecurity()
             .UseBarcodeReader()
             .RegisterServices()
@@ -50,6 +52,7 @@ public static class MauiProgram
                 handlers.AddHandler<BridgeWebView, BridgeWebViewHandler>();
 #if ANDROID || IOS || MACCATALYST
                 handlers.AddHandler<AppShell, OneGateShellRenderer>();
+                handlers.AddHandler<ChatEditor, ChatEditorHandler>();
 #endif
 #if ANDROID
                 handlers.AddHandler<DatePicker, OneGateDatePickerHandler>();
@@ -60,7 +63,16 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("iconfont.ttf", "Icons");
+#if IOS || MACCATALYST
+                fonts.AddFont("OneGateChatApple.ttf", "OneGateChat");
+#elif WINDOWS
+                fonts.AddFont("OneGateChatWindows.ttf", "OneGateChat");
+#endif
             });
+
+#if ANDROID
+        builder.Services.AddSingleton<IFontManager, Platforms.Android.ChatFontManager>();
+#endif
 
 #if DEBUG
         builder.Logging.AddDebug();
