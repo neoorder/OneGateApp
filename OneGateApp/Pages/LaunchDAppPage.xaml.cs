@@ -66,6 +66,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         if (service.TryAttachPendingSessionHost(url, this) is not string sessionId) return;
         remoteDebugSessionId = sessionId;
         remoteDebugService = service;
+        webView.EnableRemoteEvaluation();
         webView.DocumentStartScript += CreateRemoteConsoleInjectionScript();
         webView.RemoteConsoleMessageReceived += OnRemoteConsoleMessageReceived;
 
@@ -99,6 +100,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         remoteDebugClosed = true;
         PropertyChanged -= OnRemoteDebugPagePropertyChanged;
         SetRemoteDebugWindow(null);
+        webView.CancelRemoteEvaluations();
         webView.RemoteConsoleMessageReceived -= OnRemoteConsoleMessageReceived;
         if (remoteDebugSessionId is not null && remoteDebugService is not null)
             remoteDebugService.NotifySessionHostClosed(remoteDebugSessionId, this);
@@ -138,7 +140,10 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     public async Task<JsonObject> GetRemoteStatusAsync()
     {
-        string? statusJson = await webView.EvaluateJavaScriptAsync("JSON.stringify({href:location.href,origin:location.origin,title:document.title,readyState:document.readyState})");
+        if (Url is null)
+            throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp URL is not ready.");
+        string? statusJson = await MainThread.InvokeOnMainThreadAsync(() => webView.EvaluateJavaScriptAsync(
+            "({href:location.href,origin:location.origin,title:document.title,readyState:document.readyState})"));
         JsonObject status;
         try
         {
@@ -156,27 +161,11 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         return status;
     }
 
-    public async Task<JsonNode?> EvaluateRemoteAsync(string expression)
-    {
-        string script = $"(async function(){{const value=await ({expression});return JSON.stringify({{value:value}});}})()";
-        string? result = await webView.EvaluateJavaScriptAsync(script);
-        try
-        {
-            return (JsonNode.Parse(result ?? "{}") as JsonObject)?["value"]?.DeepClone();
-        }
-        catch
-        {
-            return JsonValue.Create(result);
-        }
-    }
+    public Task<JsonNode?> EvaluateRemoteAsync(string expression) => webView.EvaluateRemoteExpressionAsync(expression);
 
     public Task<byte[]> CaptureRemoteScreenshotAsync() => webView.CaptureViewportAsync();
 
-    public Task ReloadRemoteAsync(bool ignoreCache)
-    {
-        webView.Reload();
-        return Task.CompletedTask;
-    }
+    public Task ReloadRemoteAsync(bool ignoreCache) => MainThread.InvokeOnMainThreadAsync(webView.Reload);
 
     public Task StopRemoteAsync() => MainThread.InvokeOnMainThreadAsync(() =>
     {
