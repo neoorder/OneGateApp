@@ -34,10 +34,9 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         // Photo recognition must remain available on platforms without a camera scanning handler.
         if (BarcodeScanning.IsSupported)
         {
-            cameraView = new CameraBarcodeReaderView();
+            cameraView = new CameraBarcodeReaderView { IsDetecting = false };
             cameraView.Options = cameraView.Options with { Formats = BarcodeFormat.QrCode };
             cameraView.BarcodesDetected += OnBarcodesDetected;
-            cameraHost.Content = cameraView;
             cameraControls.BindingContext = cameraView;
             cameraControls.IsVisible = true;
         }
@@ -50,19 +49,15 @@ public partial class ScanPage : ContentPage, IQueryAttributable
             this.action = (string)action;
     }
 
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-        isPageVisible = true;
-    }
-
-    // MAUI 11 on iOS and Mac Catalyst raises Appearing before the page is
-    // pushed. Starting the camera from NavigatedTo keeps the scanner off
-    // until the page is actually on screen.
+    // Attaching the preview can request camera permission even when detection
+    // is off. MAUI 11 can raise Appearing before the page is on screen.
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        if (cameraView is not null) cameraView.IsDetecting = !isProcessingScan;
+        isPageVisible = true;
+        if (cameraView is null) return;
+        cameraHost.Content ??= cameraView;
+        cameraView.IsDetecting = !isProcessingScan;
     }
 
     protected override void OnDisappearing()
