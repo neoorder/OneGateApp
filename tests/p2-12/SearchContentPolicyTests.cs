@@ -41,6 +41,37 @@ public class SearchContentPolicyTests
     }
 
     [Fact]
+    public async Task ReturningWhileAnOlderCatalogRequestIsPendingNeverPublishesItsOldPolicy()
+    {
+        var database = new ApplicationDbContext();
+        database.Settings.Values[DAppCatalogPolicy.AllowRestrictedContentKey] = true;
+        var catalog = new CachedCollection<DApp> { new() { Name = "App restricted", Warnings = ContentWarnings.Violence } };
+        var page = new GlobalSearchPage(new TestServices(catalog), database, new());
+        page.ChangeQueryForTest("App");
+        var first = new TaskCompletionSource();
+        var second = new TaskCompletionSource();
+        bool firstRequest = true;
+        catalog.Load = () =>
+        {
+            if (!firstRequest) return second.Task;
+            firstRequest = false;
+            return first.Task;
+        };
+        page.AppearForTest();
+        Assert.True(page.LoadingService.IsLoading);
+
+        database.Settings.Values[DAppCatalogPolicy.AllowRestrictedContentKey] = false;
+        page.AppearForTest();
+        bool staleResultObserved = false;
+        page.ResultsChangedForTest = () => staleResultObserved |= page.Results.Any(item => item.Title == "App restricted");
+        first.SetResult();
+        second.SetResult();
+        await page.LoadingService.Pending;
+        Assert.False(staleResultObserved);
+        Assert.Empty(page.Results);
+    }
+
+    [Fact]
     public async Task PreviousPrivilegedResultsAreHiddenBeforeSettingsReadCompletes()
     {
         var catalog = new CachedCollection<DApp> { new() { Name = "App developing", IsInDevelopment = true } };

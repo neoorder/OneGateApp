@@ -69,8 +69,10 @@ public partial class GlobalSearchPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        StartChatContactSearch();
         refreshAll |= this.ShouldRefresh();
+        // Chat callbacks can rebuild results while a previous load is still running.
+        if (refreshAll) RestrictPendingResults();
+        StartChatContactSearch();
         reloadPending = true;
         LoadingService.BeginLoad();
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
@@ -95,12 +97,7 @@ public partial class GlobalSearchPage : ContentPage
     {
         bool loadAll = refreshAll || !hasLoaded;
         refreshAll = false;
-        if (loadAll)
-        {
-            // Keep only generally visible results until both preferences are known.
-            dappIndex = dappIndex.Where(p => DAppCatalogPolicy.IsVisible(p.Item, false, false)).ToArray();
-            UpdateResults();
-        }
+        if (loadAll) RestrictPendingResults();
         try
         {
             if (loadAll)
@@ -125,8 +122,12 @@ public partial class GlobalSearchPage : ContentPage
             }
             finally
             {
-                RebuildDAppIndex(recentDAppIds, allowRestrictedContent, developerModeEnabled);
-                UpdateResults();
+                // A queued refresh invalidates the preferences captured before the await.
+                if (!refreshAll)
+                {
+                    RebuildDAppIndex(recentDAppIds, allowRestrictedContent, developerModeEnabled);
+                    UpdateResults();
+                }
             }
         }
         catch
@@ -134,6 +135,14 @@ public partial class GlobalSearchPage : ContentPage
             refreshAll |= loadAll;
             throw;
         }
+    }
+
+    void RestrictPendingResults()
+    {
+        var visible = dappIndex.Where(p => DAppCatalogPolicy.IsVisible(p.Item, false, false)).ToArray();
+        if (visible.Length == dappIndex.Count) return;
+        dappIndex = visible;
+        UpdateResults();
     }
 
     void RebuildDAppIndex(List<int> recentDAppIds, bool allowRestrictedContent, bool developerModeEnabled)
