@@ -54,21 +54,21 @@ function readQuestionName(packet, offset) {
   let end;
   const visited = new Set();
   while (cursor < packet.length && visited.size < 128) {
-    if (visited.has(cursor)) throw new Error('DNS compression loop');
+    if (visited.has(cursor)) throw new Error("DNS compression loop");
     visited.add(cursor);
     const length = packet[cursor++];
-    if (length === 0) return { name: labels.join('.').toLowerCase(), end: end ?? cursor };
+    if (length === 0) return { name: labels.join(".").toLowerCase(), end: end ?? cursor };
     if ((length & 0xc0) === 0xc0) {
-      if (cursor >= packet.length) throw new Error('Truncated DNS pointer');
+      if (cursor >= packet.length) throw new Error("Truncated DNS pointer");
       end ??= cursor + 1;
       cursor = ((length & 0x3f) << 8) | packet[cursor];
     } else {
-      if (length > 63 || cursor + length > packet.length) throw new Error('Invalid DNS label');
-      labels.push(packet.toString('utf8', cursor, cursor + length));
+      if (length > 63 || cursor + length > packet.length) throw new Error("Invalid DNS label");
+      labels.push(packet.toString("utf8", cursor, cursor + length));
       cursor += length;
     }
   }
-  throw new Error('Invalid DNS question');
+  throw new Error("Invalid DNS question");
 }
 
 function isDiscoveryQuery(packet, instanceName, hostName) {
@@ -86,8 +86,8 @@ function isDiscoveryQuery(packet, instanceName, hostName) {
       offset += 4;
       if (dnsClass !== 1) continue;
       relevant ||= question.name === SERVICE_NAME && (type === 12 || type === 255)
-        || question.name === instanceName.toLowerCase() && [33, 16, 255].includes(type)
-        || question.name === hostName.toLowerCase() && (type === 1 || type === 255);
+        || question.name === instanceName && (type === 33 || type === 16 || type === 255)
+        || question.name === hostName && (type === 1 || type === 255);
     }
     return relevant;
   } catch {
@@ -110,8 +110,10 @@ export class RemoteDebuggerAdvertiser {
     const socket = dgram.createSocket({ type: "udp4", reuseAddr: true });
     this.socket = socket;
     socket.on("error", () => undefined);
+    const instanceName = this.instanceName.toLowerCase();
+    const hostName = this.hostName.toLowerCase();
     socket.on("message", (message) => {
-      if (isDiscoveryQuery(message, this.instanceName, this.hostName)) this.announce();
+      if (isDiscoveryQuery(message, instanceName, hostName)) this.announce();
     });
     await new Promise((resolve, reject) => {
       socket.once("error", reject);
