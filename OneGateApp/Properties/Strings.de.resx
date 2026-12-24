@@ -1352,9 +1352,7 @@ Adresse: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Kopieren</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Verbindungsproblem. Nachrichten können verzögert gesendet oder empfangen werden.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Als gelesen markieren</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Erneut bearbeiten</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Entwurf ersetzen</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Den aktuellen Entwurf durch diese Nachricht ersetzen?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Erneut senden</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Mein QR-Code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Teile deine Einladung, damit andere dir eine Freundschaftsanfrage senden können.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Gültig bis {0}</value></data>
@@ -1572,4 +1570,30 @@ Adresse: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Änderungen verwerfen</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Sprachmodelle</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Keine Angabe</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Sticker und Emojis</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Sticker</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Sticker abspielen</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Sticker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Lachen</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Winken</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Feiern</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Überrascht</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Okay</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Respektvolle Begrüßung</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Tränen lachen</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Betrübt</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Umarmung</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Anfeuern</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Das Drama verfolgen</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Zur Tastatur wechseln</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Kontakt blockieren</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Blockierung aufheben</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Blockierte Kontakte</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Chats mit blockierten Kontakten werden auf diesem Gerät in der Chatliste ausgeblendet. Neue Nachrichten von ihnen lösen keine Benachrichtigungen aus.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Keine blockierten Kontakte</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Konto melden</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Belästigung</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Die Meldung konnte nicht gesendet werden. Versuche es erneut.</value></data>
 </root>

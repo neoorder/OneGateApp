@@ -1352,9 +1352,7 @@ Alamat: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Salin</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Koneksi bermasalah. Pengiriman dan penerimaan pesan mungkin tertunda.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Tandai sudah dibaca</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Edit ulang</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Ganti draf</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Ganti draf saat ini dengan pesan ini?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Kirim ulang</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Kode QR saya</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Bagikan undangan agar orang lain dapat mengirim permintaan pertemanan kepada Anda.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Berlaku hingga {0}</value></data>
@@ -1572,4 +1570,30 @@ Alamat: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Buang perubahan</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Model bahasa</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Tidak ada</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Stiker dan emoji</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Stiker</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Putar stiker</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Stiker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Tertawa</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Melambaikan tangan</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Merayakan</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Terkejut</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Oke</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Salam hormat</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Tertawa sampai menangis</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Sedih</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Pelukan</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Tepuk tangan</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Semangat</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Menyimak gosip</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Beralih ke keyboard</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Blokir kontak</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Buka blokir</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Kontak yang diblokir</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Di perangkat ini, chat dengan kontak yang diblokir disembunyikan dari daftar. Anda tidak akan mendapat notifikasi pesan baru dari mereka.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Tidak ada kontak yang diblokir</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Laporkan akun</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Pelecehan</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Laporan gagal dikirim. Coba lagi.</value></data>
 </root>

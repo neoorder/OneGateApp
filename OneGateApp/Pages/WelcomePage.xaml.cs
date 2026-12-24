@@ -12,13 +12,13 @@ public partial class WelcomePage : ContentPage
         InitializeComponent();
     }
 
-    async void OnCreateWallet(object sender, EventArgs e)
+    async void OnCreateWallet(object? sender, EventArgs e)
     {
         Page page = serviceProvider.GetServiceOrCreateInstance<CreateWalletPage>();
         await Navigation.PushAsync(page);
     }
 
-    async void OnImportWallet(object sender, EventArgs e)
+    async void OnImportWallet(object? sender, EventArgs e)
     {
         Page page = serviceProvider.GetServiceOrCreateInstance<ImportWalletPage>();
         await Navigation.PushAsync(page);

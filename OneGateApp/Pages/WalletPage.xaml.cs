@@ -59,7 +59,7 @@ public partial class WalletPage : ContentPage
         if (session is not null) _ = CloseNftSessionAsync(session);
     }
 
-    async void OnToggleShowBalance(object sender, EventArgs e)
+    async void OnToggleShowBalance(object? sender, EventArgs e)
     {
         ShowBalance = !ShowBalance;
         await dbContext.Settings.PutAsync("wallet/showBalance", ShowBalance);
@@ -120,7 +120,7 @@ public partial class WalletPage : ContentPage
         }
     }
 
-    async void OnLoadMoreNFTs(object sender, EventArgs e)
+    async void OnLoadMoreNFTs(object? sender, EventArgs e)
     {
         if (!HasMoreNFTs || IsLoadingNFTs || nftSession is not { } session) return;
         IsLoadingNFTs = true;
@@ -133,7 +133,7 @@ public partial class WalletPage : ContentPage
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"NFT pagination cleanup failed: {ex.Message}"); }
     }
 
-    async void OnSendClicked(object sender, EventArgs e)
+    async void OnSendClicked(object? sender, EventArgs e)
     {
         if (Assets is null)
         {
@@ -147,13 +147,13 @@ public partial class WalletPage : ContentPage
         });
     }
 
-    async void OnAssetTapped(object sender, TappedEventArgs e)
+    async void OnAssetTapped(object? sender, TappedEventArgs e)
     {
         AssetInfo asset = (AssetInfo)e.Parameter!;
         await Shell.Current.GoToAsync("//wallet/asset/details", new Dictionary<string, object> { ["asset"] = asset });
     }
 
-    async void OnNFTTapped(object sender, TappedEventArgs e)
+    async void OnNFTTapped(object? sender, TappedEventArgs e)
     {
         NFT nft = (NFT)e.Parameter!;
         await Shell.Current.GoToAsync("//wallet/nft/details", new Dictionary<string, object> { ["nft"] = nft });

@@ -5,9 +5,7 @@ namespace NeoOrder.OneGate.Services.Notifications;
 /// <summary>Obtains OS push registration only. Does not register with a gateway or a relay.</summary>
 public sealed partial class PushRegistrationService
 {
-#if WINDOWS || MACCATALYST
     internal static volatile bool IsAppForeground;
-#endif
     Task? refreshTask;
     long tokenRevision;
 

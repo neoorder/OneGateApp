@@ -9,7 +9,6 @@ using Neo.Wallets;
 using NeoOrder.OneGate.Properties;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Text.Json;
 
 namespace NeoOrder.OneGate.Services.Messaging;
@@ -216,12 +215,7 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
         var options = new ClientOptions { Context = registry.Context, AccountId = identity.AccountId };
         options.Validate();
         // Each installation keeps one local device per network, registry, and account.
-        var database = new DatabaseOptions
-        {
-            Path = Path.Combine(FileSystem.AppDataDirectory, "meshline",
-                registry.Context.Reference.ToString(CultureInfo.InvariantCulture),
-                registry.Context.Registry, account.Address, "messages.db3")
-        };
+        var database = new DatabaseOptions { Path = Path.Combine(ChatDatabaseDirectory, account.Address, "messages.db3") };
         Directory.CreateDirectory(Path.GetDirectoryName(database.Path)!);
         await MeshlineDatabase.MigrateAsync(database, cancellationToken);
         string path = Path.Combine(Path.GetDirectoryName(database.Path)!, "activation.json");
@@ -243,6 +237,7 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
             newClient.ProfileManager.BackgroundError += OnMessagingBackgroundError;
 #endif
             await newClient.InitializeAsync(cancellationToken);
+            await MarkStoredBlockedChatsReadAsync(newClient, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             EnsureCurrentAccount(wallet, account);
 
@@ -264,6 +259,7 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
             newClient.ConversationChanged += OnConversationUnreadChanged;
             newClient.MessageManager.ContactChanged += OnContactStateChanged;
             newClient.MessageManager.ContactRequestChanged += OnContactStateChanged;
+            newClient.MessageManager.MessageReceived += OnIncomingBlockedChats;
             newClient.MessageManager.TimelineChanged += OnMessagingChanged;
             newClient.MessageManager.SendStatusChanged += OnMessageSendStatusChanged;
             newClient.MessageManager.SyncStatusChanged += OnSynchronizationChanged;
@@ -363,6 +359,7 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
         if (oldClient is not null)
         {
             oldClient.ConversationChanged -= OnConversationUnreadChanged;
+            oldClient.MessageManager.MessageReceived -= OnIncomingBlockedChats;
             oldClient.MessageManager.ContactChanged -= OnContactStateChanged;
             oldClient.MessageManager.ContactRequestChanged -= OnContactStateChanged;
             oldClient.MessageManager.TimelineChanged -= OnMessagingChanged;

@@ -1352,9 +1352,7 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatCopyText" xml:space="preserve"><value>コピー</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>接続に問題があります。メッセージの送受信が遅れる可能性があります。</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>既読にする</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>再編集</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>下書きを置き換える</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>現在の下書きをこのメッセージに置き換えますか？</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>再送信</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>自分のQRコード</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>招待を共有すると、相手があなたに友だち申請を送れます。</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>有効期限：{0}</value></data>
@@ -1572,4 +1570,30 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatDiscardBio" xml:space="preserve"><value>変更を破棄</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>言語モデル</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>なし</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>スタンプと絵文字</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>スタンプ</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>スタンプを再生</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>スタンプ：{0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>大笑い</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>手を振る</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>お祝い</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>びっくり</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>了解</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>拱手の礼</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>笑い泣き</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>しょんぼり</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>ハグ</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>拍手</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>がんばれ</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>噂を見守る</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>キーボードに切り替え</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>連絡先をブロック</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>ブロックを解除</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>ブロックした連絡先</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>連絡先をブロックすると、この端末のチャット一覧に相手とのチャットが表示されなくなり、新着メッセージの通知も届かなくなります。</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>ブロックした連絡先はありません</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>アカウントを報告</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>スパム</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>嫌がらせ</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>報告を送信できませんでした。もう一度お試しください。</value></data>
 </root>
