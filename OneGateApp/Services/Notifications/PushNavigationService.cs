@@ -24,9 +24,18 @@ public sealed class PushNavigationService(MessagingService messaging)
         MainThread.BeginInvokeOnMainThread(() =>
         {
             if (handled.Contains(target)) return;
+            // A duplicate can arrive before the in-flight navigation reaches its finally block.
+            if (pending is { } previous && previous != target) Remember(previous);
             pending = target;
             TryOpen();
         });
+    }
+
+    void Remember(Target target)
+    {
+        if (!handled.Add(target)) return;
+        history.Enqueue(target);
+        if (history.Count > 128) handled.Remove(history.Dequeue());
     }
 
     public void SetForeground(bool visible)
@@ -54,6 +63,7 @@ public sealed class PushNavigationService(MessagingService messaging)
             if (identity.Value.Network != target.Network || identity.Value.Account != target.Account)
             {
                 await shell.GoToAsync("//home");
+                if (!IsCurrent()) { consumed = false; return; }
                 await shell.DisplayAlertAsync(Strings.ChatEnableNotifications, Strings.ChatPushOtherAccount, Strings.OK);
                 return;
             }
@@ -74,13 +84,10 @@ public sealed class PushNavigationService(MessagingService messaging)
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Push] Navigation failed: {ex.GetType().Name}."); }
         finally
         {
-            // Remember superseded taps too, so duplicate delivery cannot reopen an older conversation.
-            if (consumed || pending != target)
+            if (consumed && pending == target)
             {
-                if (pending == target) pending = null;
-                handled.Add(target);
-                history.Enqueue(target);
-                if (history.Count > 128) handled.Remove(history.Dequeue());
+                pending = null;
+                Remember(target);
             }
             opening = false;
             // Resume can arrive before the previous await completes and find opening still set.
