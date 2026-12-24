@@ -11,9 +11,9 @@ implementation passed 2/12 and failed the others with null dereferences or the
 wrong error. The fixed implementation passes all 13 cases, including an additional
 multiple-local-signer order/scope regression case. The harness uses the actual
 RpcClient, model and serializer sources, and the same Neo 3.10.0 package as the app.
-Only unused UI diagnostics and MAUI filesystem directories are stubbed. The private
-HTTP transport is replaced in tests with an in-memory handler: no real RPC calls,
-wallet saves, private keys, signatures or broadcasts are performed.
+Only unused UI diagnostics and MAUI filesystem directories are stubbed. An internal
+constructor accepts an HttpClient with an in-memory handler. The tests run without
+network access, wallet saves, private keys, signatures or broadcasts.
 
 External signers and watch-only accounts without a verification contract receive
 NEP-21 UNSUPPORTED (10001) before script simulation. Missing wallets and absent

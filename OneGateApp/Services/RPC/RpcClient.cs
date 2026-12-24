@@ -17,9 +17,23 @@ using Map = Neo.VM.Types.Map;
 
 namespace NeoOrder.OneGate.Services.RPC;
 
-public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings)
+public class RpcClient
 {
-    readonly HttpClient http = new();
+    readonly IWalletProvider walletProvider;
+    readonly ProtocolSettings protocolSettings;
+    readonly HttpClient http;
+
+    public RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings)
+        : this(walletProvider, protocolSettings, new HttpClient())
+    {
+    }
+
+    internal RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings, HttpClient http)
+    {
+        this.walletProvider = walletProvider;
+        this.protocolSettings = protocolSettings;
+        this.http = http;
+    }
 
     public async Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
     {

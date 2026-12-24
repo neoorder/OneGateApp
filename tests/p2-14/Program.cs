@@ -7,7 +7,6 @@ using Neo.Wallets.NEP6;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Services.RPC;
 using System.Net;
-using System.Reflection;
 using System.Text.Json.Nodes;
 
 int failures = 0;
@@ -65,8 +64,9 @@ await Run("known local verification contract needs no private key for constructi
     var wallet = CreateWallet();
     var local = AddContract(wallet);
     Assert(!local.HasKey && !local.WatchOnly, "Fixture should have verification script but no private key");
-    using var rpc = new FakeRpc();
-    var tx = await Client(wallet, rpc).MakeTransactionAsync([0x11], signers: [SignerFor(local.ScriptHash)]);
+    var rpc = new FakeRpc();
+    using var http = new HttpClient(rpc);
+    var tx = await Client(wallet, http).MakeTransactionAsync([0x11], signers: [SignerFor(local.ScriptHash)]);
     Assert(tx.Sender == local.ScriptHash, "Local payer changed");
     Assert(tx.Witnesses[0].VerificationScript.Span.SequenceEqual(local.Contract!.Script), "Verification script changed");
     Assert(tx.SystemFee == 1 && tx.NetworkFee == 2, "Fee handling changed");
@@ -77,8 +77,9 @@ await Run("implicit payer selection skips watch-only entries", async () =>
     var wallet = CreateWallet();
     wallet.CreateAccount(Hash(2));
     var local = AddContract(wallet);
-    using var rpc = new FakeRpc();
-    var tx = await Client(wallet, rpc).MakeTransactionAsync([0x11]);
+    var rpc = new FakeRpc();
+    using var http = new HttpClient(rpc);
+    var tx = await Client(wallet, http).MakeTransactionAsync([0x11]);
     Assert(tx.Sender == local.ScriptHash, "Incorrect implicit payer");
 });
 await Run("local multisig verification contract remains supported", async () =>
@@ -86,8 +87,9 @@ await Run("local multisig verification contract remains supported", async () =>
     var wallet = CreateWallet();
     var contract = Contract.CreateMultiSigContract(1, [ECCurve.Secp256r1.G]);
     var local = wallet.CreateAccount(contract, (KeyPair?)null);
-    using var rpc = new FakeRpc();
-    var tx = await Client(wallet, rpc).MakeTransactionAsync([0x11], signers: [SignerFor(local.ScriptHash)]);
+    var rpc = new FakeRpc();
+    using var http = new HttpClient(rpc);
+    var tx = await Client(wallet, http).MakeTransactionAsync([0x11], signers: [SignerFor(local.ScriptHash)]);
     Assert(tx.Witnesses[0].VerificationScript.Span.SequenceEqual(contract.Script), "Multisig verification script changed");
 });
 await Run("multiple local signers preserve scopes and sender order", async () =>
@@ -97,8 +99,9 @@ await Run("multiple local signers preserve scopes and sender order", async () =>
     var second = wallet.CreateAccount(Contract.CreateMultiSigContract(1, [ECCurve.Secp256r1.G]), (KeyPair?)null);
     var firstSigner = new Signer { Account = first.ScriptHash, Scopes = WitnessScope.Global };
     var secondSigner = SignerFor(second.ScriptHash);
-    using var rpc = new FakeRpc();
-    var tx = await Client(wallet, rpc).MakeTransactionAsync([0x11], second.ScriptHash, [firstSigner, secondSigner]);
+    var rpc = new FakeRpc();
+    using var http = new HttpClient(rpc);
+    var tx = await Client(wallet, http).MakeTransactionAsync([0x11], second.ScriptHash, [firstSigner, secondSigner]);
     Assert(tx.Signers.SequenceEqual(new[] { secondSigner, firstSigner }), "Signer scope or order changed");
     Assert(tx.Witnesses[0].VerificationScript.Span.SequenceEqual(second.Contract!.Script), "Payer witness order changed");
     Assert(tx.Witnesses[1].VerificationScript.Span.SequenceEqual(first.Contract!.Script), "Cosigner witness order changed");
@@ -114,10 +117,11 @@ async Task Run(string name, Func<Task> test)
 
 static async Task Reject(Wallet? wallet, UInt160? sender, Signer[] signers, int expectedCode)
 {
-    using var rpc = new FakeRpc();
+    var rpc = new FakeRpc();
+    using var http = new HttpClient(rpc);
     try
     {
-        await Client(wallet, rpc).MakeTransactionAsync([0x11], sender, signers);
+        await Client(wallet, http).MakeTransactionAsync([0x11], sender, signers);
         throw new Exception("Expected a dAPI error");
     }
     catch (DapiException e)
@@ -132,15 +136,8 @@ static WalletAccount AddContract(Wallet wallet) => wallet.CreateAccount(Contract
 static UInt160 Hash(byte first) => new([first, .. new byte[19]]);
 static Signer SignerFor(UInt160 hash) => new() { Account = hash, Scopes = WitnessScope.CalledByEntry };
 static void Assert(bool value, string message) { if (!value) throw new Exception(message); }
-static RpcClient Client(Wallet? wallet, FakeRpc rpc)
-{
-    var client = new RpcClient(new WalletProvider(wallet), ProtocolSettings.Default);
-    // Test-only replacement of the private transport: no real node requests, signatures or wallet saves.
-    var transport = typeof(RpcClient).GetField("http", BindingFlags.Instance | BindingFlags.NonPublic)!;
-    ((HttpClient)transport.GetValue(client)!).Dispose();
-    transport.SetValue(client, new HttpClient(rpc));
-    return client;
-}
+static RpcClient Client(Wallet? wallet, HttpClient http)
+    => new(new WalletProvider(wallet), ProtocolSettings.Default, http);
 
 sealed class WalletProvider(Wallet? wallet) : IWalletProvider
 {
