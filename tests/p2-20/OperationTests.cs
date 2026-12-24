@@ -50,9 +50,11 @@ public class OperationTests
     {
         using var store = new RemoteDebugOperationStore<int>();
         var pending = new TaskCompletionSource<int>();
-        string first = store.Start("first", token => pending.Task.WaitAsync(token));
+        Task<int>? waiting = null;
+        string first = store.Start("first", token => waiting = pending.Task.WaitAsync(token));
         string second = store.Start("second", _ => Task.FromResult(42));
-        Assert.True(store.TryGet("first", first, out var waiting));
+        Assert.True(store.TryGet("first", first, out var snapshot));
+        Assert.Null(snapshot);
         store.RemoveSession("first");
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => waiting!);
         Assert.False(store.TryGet("first", first, out _));
@@ -60,6 +62,27 @@ public class OperationTests
         Assert.True(store.TryGet("second", second, out var completed));
         Assert.Equal(42, await completed!);
         Assert.False(store.TryGet("second", second, out _));
+    }
+
+    [Fact]
+    public async Task PendingPollCannotPublishAResultCompletedAfterTheLookup()
+    {
+        using var store = new RemoteDebugOperationStore<int>();
+        var source = new TaskCompletionSource<int>();
+        string id = store.Start("session", _ => source.Task);
+        Assert.True(store.TryGet("session", id, out var first));
+        source.SetResult(42);
+        Assert.Null(first);
+
+        Task<int>? result = null;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (result is null)
+        {
+            Assert.True(store.TryGet("session", id, out result));
+            if (result is null) await Task.Delay(1, timeout.Token);
+        }
+        Assert.Equal(42, await result);
+        Assert.False(store.TryGet("session", id, out _));
     }
 
     [Fact]

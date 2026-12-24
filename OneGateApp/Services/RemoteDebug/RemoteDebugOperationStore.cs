@@ -86,12 +86,12 @@ sealed class RemoteDebugOperationStore<T> : IDisposable
         {
             operation = null;
             if (!entries.TryGetValue(id, out var entry) || entry.SessionId != sessionId) return false;
+            // A pending poll sees a snapshot, never a task that could complete
+            // after the lock is released and then be collected a second time.
+            if (!entry.Completion.Task.IsCompleted) return true;
             operation = entry.Completion.Task;
-            if (operation.IsCompleted)
-            {
-                entries.Remove(id);
-                entry.Cancellation.Dispose();
-            }
+            entries.Remove(id);
+            entry.Cancellation.Dispose();
             return true;
         }
     }

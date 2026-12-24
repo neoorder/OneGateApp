@@ -464,7 +464,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             ?? throw new RemoteDebugCommandException("INVALID_ARGUMENT", "operationId is required.");
         if (!operations.TryGet(GetSession(parameters).Id, operationId, out Task<JsonNode?>? operation))
             throw new RemoteDebugCommandException("OPERATION_NOT_FOUND", $"Deferred operation was not found: {operationId}");
-        if (!operation!.IsCompleted)
+        if (operation is null)
             return new JsonObject { ["operationId"] = operationId, ["state"] = "pending" };
         return new JsonObject { ["operationId"] = operationId, ["state"] = "completed", ["value"] = await operation };
     }
