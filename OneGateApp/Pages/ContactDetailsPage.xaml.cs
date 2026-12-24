@@ -39,7 +39,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
         && chatDetails.Address != messagingService.Address;
     public ContactViewModel? Contact { get; private set { field = value; OnPropertyChanged(); } }
 
-    public bool CanNavigate => isPageVisible && Contact is not null && !ShowLoading && !isNavigating && !removingChatContact;
+    public bool CanNavigate => isPageVisible && Contact is not null && !ShowLoading && !isNavigating && !removingChatContact && !changingChatBlock;
     bool CanEditContact => CanNavigate && (Contact?.IsSaved == true
         || IsChatEnabled && (Contact is { CanChat: true } or { HasOutgoingRequest: true }));
     bool CanRemoveChatContact => CanNavigate && IsChatEnabled && Contact?.CanChat == true;
@@ -65,6 +65,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
             }
         };
         InitializeComponent();
+        UpdateModerationMenu();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -124,7 +125,7 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
         LoadingService.BeginLoad();
     }
 
-    void OnRetryClicked(object sender, EventArgs e)
+    void OnRetryClicked(object? sender, EventArgs e)
     {
         if (!isPageVisible || Contact is null || LoadingService.IsLoading) return;
         refreshSavedContact = true;
@@ -232,18 +233,20 @@ public partial class ContactDetailsPage : ContentPage, IQueryAttributable
     void NotifyChatState()
     {
         OnPropertyChanged(nameof(IsChatEnabled));
+        OnPropertyChanged(nameof(ChatBlockActionText));
+        UpdateModerationMenu();
         NotifyNavigationState();
         UpdateProfile();
     }
 
-    async void OnChatClicked(object sender, EventArgs e)
+    async void OnChatClicked(object? sender, EventArgs e)
     {
         if (!IsChatEnabled || Contact is not { } contact) return;
         string route = contact.CanChat ? $"//home/chat?address={Uri.EscapeDataString(contact.Address)}" : contact.ChatRequestRoute;
         await NavigateAsync(contact, route);
     }
 
-    async void OnTransferClicked(object sender, EventArgs e)
+    async void OnTransferClicked(object? sender, EventArgs e)
     {
         if (Contact is not { } contact) return;
         await NavigateAsync(contact, $"//wallet/send?address={Uri.EscapeDataString(contact.Address)}");

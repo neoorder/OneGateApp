@@ -42,7 +42,7 @@ public partial class SelectImportTypePage : ContentPage
     }
 #endif
 
-    void Mnemonic_Validate(object sender, CustomValidationEventArgs e)
+    void Mnemonic_Validate(object? sender, CustomValidationEventArgs e)
     {
         if (e.Value is string value)
         {
@@ -58,7 +58,7 @@ public partial class SelectImportTypePage : ContentPage
         e.IsValid = false;
     }
 
-    void PrivateKey_Validate(object sender, CustomValidationEventArgs e)
+    void PrivateKey_Validate(object? sender, CustomValidationEventArgs e)
     {
         if (e.Value is string value)
         {
@@ -90,7 +90,7 @@ public partial class SelectImportTypePage : ContentPage
         e.IsValid = false;
     }
 
-    void Nep2_Validate(object sender, CustomValidationEventArgs e)
+    void Nep2_Validate(object? sender, CustomValidationEventArgs e)
     {
         if (e.Value is string value)
         {
@@ -107,9 +107,9 @@ public partial class SelectImportTypePage : ContentPage
         e.IsValid = false;
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             if (SelectedIndex == 0)

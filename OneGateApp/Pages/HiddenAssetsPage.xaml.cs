@@ -25,10 +25,9 @@ public partial class HiddenAssetsPage : ContentPage
         HiddenAssets = new ObservableCollection<ITokenInfo>(hiddens);
     }
 
-    async void OnUnhideClicked(object sender, EventArgs e)
+    async void OnUnhideClicked(object? sender, EventArgs e)
     {
-        Button button = (Button)sender;
-        ITokenInfo token = (ITokenInfo)button.CommandParameter;
+        if (sender is not Button { CommandParameter: ITokenInfo token }) return;
         HiddenAssets!.Remove(token);
         await tokenManager.UnhideTokenAsync(token.Hash);
         GlobalStates.Invalidate<SettingsPage>();

@@ -28,7 +28,7 @@ public partial class FullScreenImagePage : ContentPage, IQueryAttributable
         return true;
     }
 
-    void OnPinchUpdated(object sender, PinchGestureUpdatedEventArgs e)
+    void OnPinchUpdated(object? sender, PinchGestureUpdatedEventArgs e)
     {
         switch (e.Status)
         {
@@ -65,7 +65,7 @@ public partial class FullScreenImagePage : ContentPage, IQueryAttributable
         }
     }
 
-    void OnPanUpdated(object sender, PanUpdatedEventArgs e)
+    void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
     {
         switch (e.StatusType)
         {
