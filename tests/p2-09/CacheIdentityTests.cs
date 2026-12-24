@@ -119,11 +119,62 @@ public class CacheIdentityTests
         await news.LoadAsync("/news", TimeSpan.Zero);
         fixture.Respond(Article(2, published, "Two"), Article(2, published.AddHours(1), "Duplicate"));
 
-        await Assert.ThrowsAsync<ArgumentException>(() => news.LoadAsync("/news", TimeSpan.Zero));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => news.LoadAsync("/news", TimeSpan.Zero));
+        Assert.Equal(NeoOrder.OneGate.Properties.Strings.OperationFailed, error.Message);
 
         Assert.Equal("Original", news.Single().Title);
         using var db = fixture.CreateDbContext();
         Assert.Equal("Original", (await db.News.SingleAsync()).Title);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("[null]")]
+    public async Task MissingPayloadOrRowCannotClearTheCache(string json)
+    {
+        using var fixture = new CacheFixture();
+        var news = new CachedCollection<News>(fixture, fixture.Client);
+        fixture.Respond(Article(1, DateTimeOffset.UtcNow, "Original"));
+        await news.LoadAsync("/news", TimeSpan.Zero);
+        fixture.Handler.Json = json;
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => news.LoadAsync("/news", TimeSpan.Zero));
+        Assert.Equal("Original", Assert.Single(news).Title);
+        using var db = fixture.CreateDbContext();
+        Assert.Equal("Original", (await db.News.SingleAsync()).Title);
+    }
+
+    [Fact]
+    public async Task FailedSaveKeepsOldRowsAndFreshnessUntilSuccessfulRetry()
+    {
+        using var fixture = new CacheFixture();
+        var news = new CachedCollection<News>(fixture, fixture.Client);
+        var published = DateTimeOffset.UtcNow.AddDays(-3);
+        var expired = DateTime.UtcNow.AddDays(-2);
+        using (var db = fixture.CreateDbContext())
+        {
+            db.News.Add(Article(1, published, "Original"));
+            db.CacheStates.Add(new CacheState { Name = "news", LastUpdatedAt = expired });
+            await db.SaveChangesAsync();
+            await db.Database.ExecuteSqlRawAsync(
+                "CREATE TRIGGER reject_update BEFORE UPDATE ON News BEGIN SELECT RAISE(ABORT, 'storage failure'); END");
+        }
+        fixture.Respond(Article(1, published, "Correction"), Article(2, published, "New"));
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => news.LoadAsync("/news", TimeSpan.FromDays(1)));
+        Assert.Equal("Original", Assert.Single(news).Title);
+        using (var db = fixture.CreateDbContext())
+        {
+            Assert.Equal("Original", (await db.News.SingleAsync()).Title);
+            Assert.Equal(expired, (await db.CacheStates.SingleAsync()).LastUpdatedAt);
+            await db.Database.ExecuteSqlRawAsync("DROP TRIGGER reject_update");
+        }
+        await news.LoadAsync("/news", TimeSpan.FromDays(1));
+        Assert.Equal(2, news.Count);
+        using var verify = fixture.CreateDbContext();
+        Assert.True((await verify.CacheStates.SingleAsync()).LastUpdatedAt > expired);
+        await new CachedCollection<News>(fixture, fixture.Client).LoadAsync("/news", TimeSpan.FromDays(1));
+        Assert.Equal(2, fixture.Handler.Requests);
     }
 
     [Fact]

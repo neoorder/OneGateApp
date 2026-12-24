@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Collections.ObjectModel;
 using System.Net.Http.Json;
@@ -63,6 +64,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
             var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
             using (dbContext)
             {
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 T[]? cachedItems = null;
                 if (!loaded)
                 {
@@ -77,10 +79,14 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                var state = await dbContext.CacheStates.FindAsync(cache_name);
                 if (state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
-                var items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
-                var incomingById = items_new.ToDictionary(p => p.Id);
+                var items_new = await httpClient.GetFromJsonAsync<T[]>(url)
+                    ?? throw new InvalidDataException(Strings.OperationFailed);
+                // Validate the complete response before marking any stored rows for deletion.
+                var incomingById = new Dictionary<int, T>(items_new.Length);
+                foreach (T item in items_new)
+                    if (item is null || !incomingById.TryAdd(item.Id, item))
+                        throw new InvalidDataException(Strings.OperationFailed);
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
                 var cachedById = cachedItems.ToDictionary(p => p.Id);
                 foreach (T item in cachedItems)

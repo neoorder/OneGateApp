@@ -33,7 +33,7 @@ public sealed class ResponseHandler : HttpMessageHandler
     {
         Requests++;
         if (Error is not null) throw Error;
-        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Json) });
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Json, System.Text.Encoding.UTF8, "application/json") });
     }
 }
 namespace NeoOrder.OneGate.Data
@@ -56,6 +56,10 @@ public class VersionedItem : NeoOrder.OneGate.Models.ICachedEntity, NeoOrder.One
     public int Version { get; set; }
     public string Name { get; set; } = "";
     public int CompareTo(VersionedItem? other) => other is null ? 1 : Id.CompareTo(other.Id);
+}
+namespace NeoOrder.OneGate.Properties
+{
+    public static class Strings { public const string OperationFailed = "Unable to refresh"; }
 }
 namespace NeoOrder.OneGate.Services
 {
