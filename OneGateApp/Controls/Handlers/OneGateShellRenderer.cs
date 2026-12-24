@@ -101,7 +101,6 @@ public sealed class OneGateShellRenderer : ShellRenderer
                 badge.BackgroundColor = ((Color)Application.Current!.Resources["BadgeBackground"]).ToPlatform();
                 badge.BadgeTextColor = NativeColor.White;
                 badge.MaxCharacterCount = 3; // Material displays counts above 99 as 99+.
-                badge.SetAutoAdjustToWithinGrandparentBounds(true);
                 badge.Number = (int)Math.Min(count, int.MaxValue);
             }
         }

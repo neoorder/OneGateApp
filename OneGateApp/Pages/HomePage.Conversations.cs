@@ -51,7 +51,7 @@ public partial class HomePage
         }
     }
 
-    async void OnConversationFilterClicked(object sender, EventArgs e)
+    async void OnConversationFilterClicked(object? sender, EventArgs e)
     {
         var wallet = walletProvider.GetWallet();
         string? accountId = messagingService.AccountId;
@@ -80,7 +80,7 @@ public partial class HomePage
         finally { choosingConversationFilter = false; }
     }
 
-    void OnClearConversationFilterClicked(object sender, EventArgs e)
+    void OnClearConversationFilterClicked(object? sender, EventArgs e)
     {
         conversationFilterRevision++;
         ConversationFilter = ChatConversationFilter.All;
@@ -149,7 +149,7 @@ public partial class HomePage
         while (Conversations.Count > conversations.Length) Conversations.RemoveAt(Conversations.Count - 1);
     }
 
-    void OnConversationListHandlerChanged(object sender, EventArgs e)
+    void OnConversationListHandlerChanged(object? sender, EventArgs e)
     {
 #if ANDROID
         if (sender is CollectionView { Handler.PlatformView: AndroidX.RecyclerView.Widget.RecyclerView list }
@@ -189,7 +189,7 @@ public partial class HomePage
         UpdateSectionActivity();
     });
 
-    void OnConversationsRetryClicked(object sender, EventArgs e) => LoadChatState();
+    void OnConversationsRetryClicked(object? sender, EventArgs e) => LoadChatState();
 
     async Task OpenConversationAsync(ChatConversationViewModel conversation)
     {

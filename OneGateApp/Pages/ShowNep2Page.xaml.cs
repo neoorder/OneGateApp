@@ -33,9 +33,9 @@ public partial class ShowNep2Page : ContentPage
     }
 #endif
 
-    async void OnSubmit(object sender, EventArgs e)
+    async void OnSubmit(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             Wallet wallet = walletProvider.GetWallet()!;

@@ -27,7 +27,7 @@ public partial class BridgeWebView : WebView
     {
         RegisterSystemCallHandler("screen.orientation.lock", LockScreenOrientationSystemAsync);
         RegisterSystemCallHandler("screen.orientation.unlock", UnlockScreenOrientationSystem);
-        RegisterSystemCallHandler("remoteDebug.console", ReceiveRemoteConsoleMessage);
+        RegisterSystemCallHandler("remoteDebug.console", ReceiveRemoteConsoleMessageAsync);
 #if IOS
         RegisterSystemCallHandler("fullscreen.enter", EnterFullscreenSystemAsync);
         RegisterSystemCallHandler("fullscreen.exit", ExitFullscreenSystemAsync);
@@ -40,7 +40,7 @@ public partial class BridgeWebView : WebView
         };
     }
 
-    JsonNode? ReceiveRemoteConsoleMessage(JsonArray? args)
+    Task<JsonNode?> ReceiveRemoteConsoleMessageAsync(JsonArray? args)
     {
         if (args is not { Count: 2 } || args[0]?.GetValueKind() != JsonValueKind.String || args[1] is not JsonArray values)
             throw new InvalidOperationException("Invalid remote console message");
@@ -49,7 +49,7 @@ public partial class BridgeWebView : WebView
             ["level"] = args[0]!.GetValue<string>(),
             ["values"] = values.DeepClone()
         });
-        return null;
+        return Task.FromResult<JsonNode?>(null);
     }
 
     public partial Task<byte[]> CaptureViewportAsync();

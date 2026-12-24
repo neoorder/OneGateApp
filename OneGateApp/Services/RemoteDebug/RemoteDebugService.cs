@@ -6,10 +6,15 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+#if IOS || MACCATALYST
+using RemoteDebuggerDiscovery = NeoOrder.OneGate.Services.RemoteDebug.BonjourRemoteDebuggerDiscovery;
+#else
+using RemoteDebuggerDiscovery = NeoOrder.OneGate.Services.RemoteDebug.MdnsRemoteDebuggerDiscovery;
+#endif
 
 namespace NeoOrder.OneGate.Services.RemoteDebug;
 
-public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyncDisposable
+public sealed class RemoteDebugService : IAsyncDisposable
 {
     const string SecureStorageKey = "onegate.remote-debug.state";
     static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(8);
@@ -22,7 +27,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
     readonly ConcurrentDictionary<string, Task<JsonNode?>> operations = new(StringComparer.Ordinal);
     DebugIdentity? debugTargetIdentity;
     List<TrustedRemoteDebugger> debuggers = [];
-    MdnsRemoteDebuggerDiscovery? discovery;
+    RemoteDebuggerDiscovery? discovery;
     RemoteDebugConnection? connection;
     bool initialized;
     bool developerModeEnabled;
@@ -81,6 +86,10 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             throw new InvalidOperationException("Developer mode must be enabled before pairing a remote debugger.");
         try
         {
+#if ANDROID
+            if (OperatingSystem.IsAndroidVersionAtLeast(37))
+                await StartDiscoveryAsync();
+#endif
             await ConnectAsync(invitation, null);
         }
         finally
@@ -110,24 +119,23 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public void AttachSessionHost(string sessionId, IRemoteDebugSessionHost host)
-    {
-        if (!sessions.TryGetValue(sessionId, out RemoteDebugSession? session))
-            throw new InvalidOperationException($"Remote debug session was not found: {sessionId}");
-        session.Host = host;
-    }
+    RemoteDebugSession? FindPendingSession(Uri url) => sessions.Values.FirstOrDefault(session =>
+        session.Host is null && string.Equals(session.Url.OriginalString, url.OriginalString, StringComparison.Ordinal));
 
-    public void DetachSessionHost(string sessionId, IRemoteDebugSessionHost host)
+    internal string? TryAttachPendingSessionHost(Uri url, IRemoteDebugSessionHost host)
     {
-        if (sessions.TryGetValue(sessionId, out RemoteDebugSession? session) && ReferenceEquals(session.Host, host))
-            session.Host = null;
+        if (FindPendingSession(url) is not RemoteDebugSession session
+            || !session.TryAttachHost(host)
+            || !sessions.ContainsKey(session.Id))
+            return null;
+        return session.Id;
     }
 
     public void NotifySessionHostClosed(string sessionId, IRemoteDebugSessionHost host)
     {
         if (!sessions.TryGetValue(sessionId, out RemoteDebugSession? session) || !ReferenceEquals(session.Host, host))
             return;
-        sessions.TryRemove(sessionId, out _);
+        if (!sessions.TryRemove(sessionId, out _)) return;
         session.RejectAll();
         _ = connection?.SendEventAsync("session.closed", new JsonObject { ["sessionId"] = sessionId });
     }
@@ -210,8 +218,17 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
 
     async Task StartDiscoveryAsync()
     {
-        if (discovery is not null) return;
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
+            await Permissions.CheckStatusAsync<Platforms.Android.LocalNetworkPermission>() != PermissionStatus.Granted)
+            return;
+#endif
+        if (!developerModeEnabled || discovery is not null) return;
+#if IOS || MACCATALYST
+        discovery = new(() => developerModeEnabled && connection is null && connectLock.CurrentCount > 0);
+#else
         discovery = new();
+#endif
         discovery.RemoteDebuggerDiscovered += OnRemoteDebuggerDiscovered;
         try
         {
@@ -400,21 +417,22 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         {
             await MainThread.InvokeOnMainThreadAsync(async () =>
             {
+                // Admit and start together, then let revocation run while Shell finishes navigation.
+                Task launch;
                 await stateLock.WaitAsync();
                 try
                 {
                     RequireAuthorizedConnection(source);
+                    if (FindPendingSession(url) is not null)
+                        throw new RemoteDebugCommandException("SESSION_NOT_READY", "A remote debug session for this URL is already opening.");
                     if (!sessions.TryAdd(sessionId, session)) throw new InvalidOperationException();
-                    LaunchDAppPage page = serviceProvider.GetServiceOrCreateInstance<LaunchDAppPage>();
-                    page.ConfigureRemoteDebug(sessionId, this);
-                    page.ApplyQueryAttributes(new Dictionary<string, object>
-                    {
-                        ["uri"] = url
-                    });
-                    Application.Current!.OpenWindow(new Window(new NavigationPage(page)));
+                    launch = Commands.LaunchDAppUrlAsync(url);
                 }
                 finally { stateLock.Release(); }
+                await launch;
             });
+            if (session.Host is null || !sessions.ContainsKey(sessionId))
+                throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp page did not attach to the remote debug session.");
             return new JsonObject
             {
                 ["sessionId"] = sessionId,
@@ -427,7 +445,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         }
         catch
         {
-            sessions.TryRemove(sessionId, out _);
+            await CloseSessionAsync(session);
             throw;
         }
     }
@@ -491,10 +509,15 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
     async Task<JsonNode?> StopSessionAsync(JsonObject parameters)
     {
         RemoteDebugSession session = GetSession(parameters);
-        sessions.TryRemove(session.Id, out _);
-        session.RejectAll();
-        if (session.Host is not null) await session.Host.StopRemoteAsync();
+        await CloseSessionAsync(session);
         return new JsonObject { ["sessionId"] = session.Id, ["stopped"] = true };
+    }
+
+    async Task CloseSessionAsync(RemoteDebugSession session)
+    {
+        if (!sessions.TryRemove(session.Id, out _)) return;
+        session.RejectAll();
+        if (session.Host is { } host) await host.StopRemoteAsync();
     }
 
     JsonNode Requests(JsonObject parameters)

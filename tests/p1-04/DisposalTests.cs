@@ -9,12 +9,11 @@ using Xunit;
 public class DisposalTests
 {
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-    sealed class Services : IServiceProvider { public object? GetService(Type type) => null; }
 
     [Fact]
     public async Task DisposeDrainsConnectionBeforeReleasingItsDependencies()
     {
-        var service = new RemoteDebugService(new Services());
+        var service = new RemoteDebugService();
         await service.SetDeveloperModeAsync(true);
         var gate = (SemaphoreSlim)typeof(RemoteDebugService).GetField("connectLock", Hidden)!.GetValue(service)!;
         await gate.WaitAsync();
@@ -35,7 +34,7 @@ public class DisposalTests
     [Fact]
     public async Task DisposeCancelsRealPausedHandshakeAndRejectsQueuedConnection()
     {
-        var service = new RemoteDebugService(new Services());
+        var service = new RemoteDebugService();
         await service.SetDeveloperModeAsync(true);
         using var identity = DebugIdentity.Create();
         var debugger = new TrustedRemoteDebugger

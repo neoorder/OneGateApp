@@ -1,5 +1,5 @@
 // Standalone service tests retain the actual protocol and service. Only the
-// platform storage, discovery, UI dispatch and page-construction edges are fake.
+// platform storage, discovery, UI dispatch and navigation edges are fake.
 namespace NeoOrder.OneGate.Services.RemoteDebug
 {
     sealed class MdnsRemoteDebuggerDiscovery : IAsyncDisposable
@@ -12,10 +12,12 @@ namespace NeoOrder.OneGate.Services.RemoteDebug
 
 namespace NeoOrder.OneGate.Pages
 {
+    static class Commands
+    {
+        public static Task LaunchDAppUrlAsync(Uri url) => BoundaryHooks.Launch!(url);
+    }
     public class LaunchDAppPage : Services.RemoteDebug.IRemoteDebugSessionHost
     {
-        public void ConfigureRemoteDebug(string id, Services.RemoteDebug.RemoteDebugService service) => service.AttachSessionHost(id, this);
-        public void ApplyQueryAttributes(IDictionary<string, object> query) { }
         public Task<System.Text.Json.Nodes.JsonObject> GetRemoteStatusAsync() => Task.FromResult(new System.Text.Json.Nodes.JsonObject());
         public Task<System.Text.Json.Nodes.JsonNode?> EvaluateRemoteAsync(string expression) => Task.FromResult<System.Text.Json.Nodes.JsonNode?>(null);
         public Task<byte[]> CaptureRemoteScreenshotAsync() => Task.FromResult(Array.Empty<byte>());
@@ -26,18 +28,9 @@ namespace NeoOrder.OneGate.Pages
 
 namespace NeoOrder.OneGate
 {
-    static class ServiceProviderExtensions
-    {
-        public static T GetServiceOrCreateInstance<T>(this IServiceProvider services) where T : new()
-        {
-            BoundaryHooks.BeforePageCreate?.Invoke();
-            return new();
-        }
-    }
     static class BoundaryHooks
     {
-        public static Action? BeforePageCreate;
-        public static Action? OnOpenWindow;
+        public static Func<Uri, Task>? Launch;
         public static Action? OnHostStopped;
     }
     static class MainThread
@@ -57,11 +50,4 @@ namespace NeoOrder.OneGate
         public static string Name => "Regression harness";
         public static string Platform => "Test";
     }
-    sealed class Application
-    {
-        public static Application Current { get; } = new();
-        public void OpenWindow(Window window) => BoundaryHooks.OnOpenWindow?.Invoke();
-    }
-    sealed class Window(NavigationPage page) { public NavigationPage Page { get; } = page; }
-    sealed class NavigationPage(Pages.LaunchDAppPage page) { public Pages.LaunchDAppPage Page { get; } = page; }
 }
