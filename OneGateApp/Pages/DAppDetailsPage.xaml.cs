@@ -51,12 +51,12 @@ public partial class DAppDetailsPage : ContentPage, IQueryAttributable
             : Strings.DAppNotRecentlyOpened;
     }
 
-    void OnFavoriteClicked(object sender, EventArgs e)
+    void OnFavoriteClicked(object? sender, EventArgs e)
     {
         IsFavorite = !IsFavorite;
     }
 
-    async void OnFeedbackClicked(object sender, EventArgs e)
+    async void OnFeedbackClicked(object? sender, EventArgs e)
     {
         DApp dapp = (DApp)BindingContext;
         if (!dapp.CanFeedback) return;
@@ -65,7 +65,7 @@ public partial class DAppDetailsPage : ContentPage, IQueryAttributable
         await this.ShowPopupAsync<bool>(popup);
     }
 
-    async void OnReportClicked(object sender, EventArgs e)
+    async void OnReportClicked(object? sender, EventArgs e)
     {
         DApp dapp = (DApp)BindingContext;
         if (!dapp.CanReport) return;

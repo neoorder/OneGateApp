@@ -52,7 +52,7 @@ public partial class SpinnerButton : ContentView
         return new BusyStateSwitch(this.FindAncestor<Page>(), this);
     }
 
-    private void Button_Clicked(object sender, EventArgs e)
+    private void Button_Clicked(object? sender, EventArgs e)
     {
         if (IsBusy) return;
         Clicked?.Invoke(this, EventArgs.Empty);

@@ -29,16 +29,16 @@ public partial class SelectChatDevicePopup : MyPopup<string?>
         };
     }
 
-    void OnSelectionChanged(object sender, SelectionChangedEventArgs e) =>
+    void OnSelectionChanged(object? sender, SelectionChangedEventArgs e) =>
         replaceButton.IsEnabled = e.CurrentSelection.FirstOrDefault() is ChatDeviceChoice;
 
-    async void OnReplace(object sender, EventArgs e)
+    async void OnReplace(object? sender, EventArgs e)
     {
         if (deviceList.SelectedItem is ChatDeviceChoice selected)
             await CompleteAsync(selected.DeviceId);
     }
 
-    async void OnCancel(object sender, EventArgs e) => await CompleteAsync(null);
+    async void OnCancel(object? sender, EventArgs e) => await CompleteAsync(null);
 
     async Task CompleteAsync(string? deviceId)
     {
