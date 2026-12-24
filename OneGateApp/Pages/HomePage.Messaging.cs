@@ -97,7 +97,7 @@ public partial class HomePage
         RefreshPendingRequestCount();
     }
 
-    async void OnEnableChatClicked(object sender, EventArgs e)
+    async void OnEnableChatClicked(object? sender, EventArgs e)
     {
         if (!CanEnableChat) return;
         if (!HasChatState)
@@ -148,7 +148,7 @@ public partial class HomePage
         }
     }
 
-    void OnCancelChatActivationClicked(object sender, EventArgs e) => chatActivationCancellation?.Cancel();
+    void OnCancelChatActivationClicked(object? sender, EventArgs e) => chatActivationCancellation?.Cancel();
 
     async Task<string?> SelectChatDeviceAsync(DeviceSelectionInfo selection, string? error, CancellationToken cancellationToken)
     {
@@ -163,7 +163,7 @@ public partial class HomePage
         return result.Result;
     }
 
-    void OnChatContactsClicked(object sender, EventArgs e) => SelectedHomeSection = 1;
+    void OnChatContactsClicked(object? sender, EventArgs e) => SelectedHomeSection = 1;
 
     void NotifyChatState()
     {

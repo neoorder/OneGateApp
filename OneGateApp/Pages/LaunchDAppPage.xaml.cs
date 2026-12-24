@@ -9,10 +9,10 @@ using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models.AppLinks;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
-using NeoOrder.OneGate.Services.RPC;
 using NeoOrder.OneGate.Services.RemoteDebug;
+using NeoOrder.OneGate.Services.RPC;
+using System.ComponentModel;
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 
 namespace NeoOrder.OneGate.Pages;
@@ -29,7 +29,9 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
     readonly RpcServer rpcServer;
     readonly RpcClient rpcClient;
     RemoteDebugService? remoteDebugService;
+    Window? remoteDebugWindow;
     string? remoteDebugSessionId;
+    bool remoteDebugClosed;
     bool hasLaunchParameters;
 
     public required DApp DApp { get; set { field = value; OnPropertyChanged(); } }
@@ -58,18 +60,48 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
             ToolbarItems.Remove(developerToolsButton);
     }
 
-    internal void ConfigureRemoteDebug(string sessionId, RemoteDebugService service)
+    void TryBindRemoteDebug(Uri url)
     {
+        RemoteDebugService service = serviceProvider.GetRequiredService<RemoteDebugService>();
+        if (service.TryAttachPendingSessionHost(url, this) is not string sessionId) return;
         remoteDebugSessionId = sessionId;
         remoteDebugService = service;
-        service.AttachSessionHost(sessionId, this);
-        webView.RemoteConsoleMessageReceived += OnRemoteConsoleMessageReceived;
+        webView.EnableRemoteEvaluation();
         webView.DocumentStartScript += CreateRemoteConsoleInjectionScript();
+        webView.RemoteConsoleMessageReceived += OnRemoteConsoleMessageReceived;
+
+        // Shell can supply the URL before attaching the page to its window.
+        // A covering page or popup leaves that attachment intact.
+        PropertyChanged += OnRemoteDebugPagePropertyChanged;
+        SetRemoteDebugWindow(Window);
     }
 
-    protected override void OnDisappearing()
+    void OnRemoteDebugPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        base.OnDisappearing();
+        if (e.PropertyName != nameof(Window)) return;
+        if (Window is null)
+            CleanupRemoteDebug();
+        else
+            SetRemoteDebugWindow(Window);
+    }
+
+    void SetRemoteDebugWindow(Window? window)
+    {
+        remoteDebugWindow?.Destroying -= OnRemoteDebugWindowDestroying;
+        remoteDebugWindow = window;
+        remoteDebugWindow?.Destroying += OnRemoteDebugWindowDestroying;
+    }
+
+    void OnRemoteDebugWindowDestroying(object? sender, EventArgs e) => CleanupRemoteDebug();
+
+    void CleanupRemoteDebug()
+    {
+        if (remoteDebugClosed) return;
+        remoteDebugClosed = true;
+        PropertyChanged -= OnRemoteDebugPagePropertyChanged;
+        SetRemoteDebugWindow(null);
+        webView.CancelRemoteEvaluations();
+        webView.RemoteConsoleMessageReceived -= OnRemoteConsoleMessageReceived;
         if (remoteDebugSessionId is not null && remoteDebugService is not null)
             remoteDebugService.NotifySessionHostClosed(remoteDebugSessionId, this);
     }
@@ -108,7 +140,10 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     public async Task<JsonObject> GetRemoteStatusAsync()
     {
-        string? statusJson = await webView.EvaluateJavaScriptAsync("JSON.stringify({href:location.href,origin:location.origin,title:document.title,readyState:document.readyState})");
+        if (Url is null)
+            throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp URL is not ready.");
+        string? statusJson = await MainThread.InvokeOnMainThreadAsync(() => webView.EvaluateJavaScriptAsync(
+            "({href:location.href,origin:location.origin,title:document.title,readyState:document.readyState})"));
         JsonObject status;
         try
         {
@@ -126,36 +161,25 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         return status;
     }
 
-    public async Task<JsonNode?> EvaluateRemoteAsync(string expression)
-    {
-        string script = $"(async function(){{const value=await ({expression});return JSON.stringify({{value:value}});}})()";
-        string? result = await webView.EvaluateJavaScriptAsync(script);
-        try
-        {
-            return (JsonNode.Parse(result ?? "{}") as JsonObject)?["value"]?.DeepClone();
-        }
-        catch
-        {
-            return JsonValue.Create(result);
-        }
-    }
+    public Task<JsonNode?> EvaluateRemoteAsync(string expression) => webView.EvaluateRemoteExpressionAsync(expression);
 
     public Task<byte[]> CaptureRemoteScreenshotAsync() => webView.CaptureViewportAsync();
 
-    public Task ReloadRemoteAsync(bool ignoreCache)
-    {
-        webView.Reload();
-        return Task.CompletedTask;
-    }
+    public Task ReloadRemoteAsync(bool ignoreCache) => MainThread.InvokeOnMainThreadAsync(webView.Reload);
 
-    public Task StopRemoteAsync()
+    public Task StopRemoteAsync() => MainThread.InvokeOnMainThreadAsync(() =>
     {
-        if (remoteDebugSessionId is not null && remoteDebugService is not null)
-            remoteDebugService.DetachSessionHost(remoteDebugSessionId, this);
-        webView.RemoteConsoleMessageReceived -= OnRemoteConsoleMessageReceived;
-        if (Window is Window window)
-            Application.Current!.CloseWindow(window);
-        return Task.CompletedTask;
+        CleanupRemoteDebug();
+        return CloseDAppAsync();
+    });
+
+    async Task CloseDAppAsync()
+    {
+        if (Window is null) return;
+        if (Window.Page is not AppShell shell || ReferenceEquals(shell.CurrentPage, this))
+            await this.GoBackOrCloseAsync();
+        else if (Navigation.NavigationStack.Contains(this))
+            Navigation.RemovePage(this);
     }
 
     public async void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -176,15 +200,26 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         else
         {
             Uri uri = query["uri"] as Uri ?? new(WebUtility.UrlDecode((string)query["uri"]));
+            TryBindRemoteDebug(uri);
             if (LaunchDAppAction.TryCreate(uri) is LaunchDAppAction action)
             {
-                var response = await httpClient.GetAsync($"/api/dapp/{action.AppId}");
-                if (!response.IsSuccessStatusCode)
+                DApp? dapp;
+                try
                 {
-                    await this.GoBackOrCloseAsync();
+                    dapp = await httpClient.GetFromJsonAsync<DApp>($"/api/dapp/{action.AppId}");
+                }
+                catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+                {
+                    dapp = null;
+                }
+
+                if (remoteDebugClosed) return;
+                if (dapp is null)
+                {
+                    await CloseDAppAsync();
                     return;
                 }
-                DApp = (await response.Content.ReadFromJsonAsync<DApp>())!;
+                DApp = dapp;
                 if (string.IsNullOrEmpty(uri.Query))
                     Url = DApp.Url;
                 else
@@ -206,7 +241,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         if (DApp.Id > 0 && !DAppCatalogPolicy.IsSupportedOnCurrentPlatform(DApp))
         {
             await Toast.Show(Strings.DAppUnavailableOnCurrentPlatform);
-            await this.GoBackOrCloseAsync();
+            await CloseDAppAsync();
             return;
         }
         UpdateFeedbackAndReportButtons();
@@ -221,17 +256,17 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await activityLogService.RecordDAppConnectionAsync(DApp);
     }
 
-    void OnFavoriteClicked(object sender, EventArgs e)
+    void OnFavoriteClicked(object? sender, EventArgs e)
     {
         IsFavorite = !IsFavorite;
     }
 
-    void OnReloadClicked(object sender, EventArgs e)
+    void OnReloadClicked(object? sender, EventArgs e)
     {
         webView.Reload();
     }
 
-    async void OnDeveloperToolsClicked(object sender, EventArgs e)
+    async void OnDeveloperToolsClicked(object? sender, EventArgs e)
     {
         if (!IsDeveloperToolsEnabled) return;
         try
@@ -243,7 +278,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         }
     }
 
-    async void OnFeedbackClicked(object sender, EventArgs e)
+    async void OnFeedbackClicked(object? sender, EventArgs e)
     {
         if (!DApp.CanFeedback) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<DAppFeedbackPopup>();
@@ -251,7 +286,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await this.ShowPopupAsync<bool>(popup);
     }
 
-    async void OnReportClicked(object sender, EventArgs e)
+    async void OnReportClicked(object? sender, EventArgs e)
     {
         if (!DApp.CanReport) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<DAppReportPopup>();
@@ -259,7 +294,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         await this.ShowPopupAsync<bool>(popup);
     }
 
-    async void OnNavigating(object sender, WebNavigatingEventArgs e)
+    async void OnNavigating(object? sender, WebNavigatingEventArgs e)
     {
         if (DApp is null) return;
         Uri uriOld = new(DApp.Url);

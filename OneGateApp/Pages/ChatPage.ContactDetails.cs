@@ -44,13 +44,13 @@ public partial class ChatPage
 
     public ContactViewModel? ChatContact { get; private set; }
 
-    void OnMessageAvatarTapped(object sender, TappedEventArgs e)
+    void OnMessageAvatarTapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject { BindingContext: ChatMessageViewModel { IsOutgoing: false } })
             OnContactDetailsClicked(sender, e);
     }
 
-    async void OnContactDetailsClicked(object sender, EventArgs e)
+    async void OnContactDetailsClicked(object? sender, EventArgs e)
     {
         if (openingDetails || ChatContact is not { } contact) return;
         string? accountId = localAccountId;
@@ -70,7 +70,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnRequestChatClicked(object sender, EventArgs e)
+    async void OnRequestChatClicked(object? sender, EventArgs e)
     {
         if (openingDetails || !ShowContactRequired || ChatContact is not { } contact
             || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)) return;
