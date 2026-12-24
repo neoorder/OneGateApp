@@ -97,9 +97,9 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 _ => 0
             };
         }
-        if (Assets is null && query.TryGetValue("assets", out var obj_assets))
+        if (Assets is null && query.TryGetValue("assets", out var obj_assets) && obj_assets is IReadOnlyList<AssetInfo> assets)
         {
-            Assets = (AssetInfo[])obj_assets;
+            Assets = assets;
         }
         else if (SelectedAsset is null && query.TryGetValue("asset", out var obj_asset))
         {
@@ -147,12 +147,33 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (SelectedAsset is not null || Assets is null) return;
         if (Assets.Count == 0)
         {
-            await Toast.Show(Strings.NoAssetText);
-            if (ReferenceEquals(Shell.Current.CurrentPage, this))
-                await Shell.Current.GoToAsync("..");
+            // App links can supply the query before the payment window is attached.
+            Loaded -= OnEmptyAssetsLoaded;
+            if (IsLoaded) await LeaveEmptyPageAsync();
+            else Loaded += OnEmptyAssetsLoaded;
             return;
         }
         SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+    }
+
+    async void OnEmptyAssetsLoaded(object? sender, EventArgs e)
+    {
+        Loaded -= OnEmptyAssetsLoaded;
+        await LeaveEmptyPageAsync();
+    }
+
+    async Task LeaveEmptyPageAsync()
+    {
+        bool IsCurrentPage() => Window?.Page switch
+        {
+            AppShell shell => shell.CurrentPage == this,
+            NavigationPage navigation => navigation.CurrentPage == this,
+            _ => false
+        };
+
+        if (!IsCurrentPage() || SelectedAsset is not null) return;
+        await Toast.Show(Strings.NoAssetText);
+        if (IsCurrentPage() && SelectedAsset is null) await this.GoBackOrCloseAsync();
     }
 
     protected override async void OnAppearing()
