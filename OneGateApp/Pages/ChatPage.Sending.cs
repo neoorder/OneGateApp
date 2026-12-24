@@ -1,3 +1,4 @@
+using Meshline.Models.Client;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 
@@ -6,7 +7,6 @@ namespace NeoOrder.OneGate.Pages;
 public partial class ChatPage
 {
     (string AccountId, string Address)? draftConversation;
-    bool editingFailedMessage;
     bool draftEdited;
     CancellationTokenSource? draftRetryCancellation;
 
@@ -17,6 +17,9 @@ public partial class ChatPage
         {
             if (field == value) return;
             field = value ?? "";
+            if (messageEditor is { } editor)
+                SemanticProperties.SetHint(editor, ChatStickerPack.ContainsGlyph(field)
+                    ? ChatMessageContent.FromEditor(field).Text : null);
             SaveDraft();
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanSend));
@@ -61,7 +64,7 @@ public partial class ChatPage
         OnPropertyChanged(nameof(CanRetryDraftStorage));
     }
 
-    async void OnRetryDraftStorageClicked(object sender, EventArgs e)
+    async void OnRetryDraftStorageClicked(object? sender, EventArgs e)
     {
         var wallet = walletProvider.GetWallet();
         string? accountId = localAccountId;
@@ -121,13 +124,16 @@ public partial class ChatPage
         SetReplyDraft(null);
     }
 
-    void OnSendClicked(object sender, EventArgs e)
+    void OnSendClicked(object? sender, EventArgs e)
     {
         if (!CanSend || localAccountId is not { } accountId || switchingConversation
             || !IsCurrentMessageContext(walletProvider.GetWallet(), accountId, Address)) return;
         try
         {
-            bool scrollToEnd = QueueMessageForCurrentChat(() => messagingService.QueueTextMessage(accountId, Address, Draft, replyTo));
+            var content = ChatMessageContent.FromEditor(Draft);
+            bool scrollToEnd = QueueMessageForCurrentChat(() =>
+                messagingService.QueueChatMessage(accountId, Address, content, replyTo));
+            CloseStickerPicker();
             SetReplyDraft(null);
             Draft = "";
             SendErrorText = null;
@@ -135,6 +141,25 @@ public partial class ChatPage
 #if WINDOWS
             messageEditor.Focus();
 #endif
+        }
+        catch (Exception ex) { SendErrorText = ex.Message; }
+    }
+
+    void QueueChatContent(ChatMessageContent content, MessageRef? reference, bool fromStickerPicker = false)
+    {
+        try
+        {
+            Guid id = default;
+            bool scrollToEnd = QueueMessageForCurrentChat(() =>
+                id = messagingService.QueueChatMessage(localAccountId!, Address, content, reference));
+            if (fromStickerPicker)
+            {
+                CloseStickerPicker();
+                SetReplyDraft(null);
+            }
+            SendErrorText = null;
+            UpdateAfterSend(scrollToEnd);
+            if (!content.IsText) MarkPendingAnimation(id);
         }
         catch (Exception ex) { SendErrorText = ex.Message; }
     }
@@ -167,68 +192,6 @@ public partial class ChatPage
         RequestBottomScroll(target);
     }
 
-    void OnRetrySendClicked(object sender, EventArgs e)
-    {
-        if (GetMessageActionParameter(sender) is { } message) RetryMessage(message);
-    }
-
-    void RetryMessage(ChatMessageViewModel message)
-    {
-        if (!CanCompose || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)
-            || !Messages.Contains(message) || message is not { CanRetry: true, PendingId: { } id }) return;
-        try
-        {
-            messagingService.RetryPendingMessage(id);
-            SendErrorText = null;
-            RefreshPendingMessages();
-        }
-        catch (Exception ex)
-        {
-            SendErrorText = ex.Message;
-        }
-    }
-
-    async void OnEditFailedMessageClicked(object sender, EventArgs e)
-    {
-        if (GetMessageActionParameter(sender) is { } message) await EditFailedMessageAsync(message);
-    }
-
-    async Task EditFailedMessageAsync(ChatMessageViewModel message)
-    {
-        if (editingFailedMessage || !CanCompose || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)
-            || !message.CanEditForResend || !Messages.Contains(message)) return;
-        editingFailedMessage = true;
-        var wallet = walletProvider.GetWallet();
-        string? accountId = localAccountId;
-        string address = Address;
-        string previousDraft = Draft;
-        var previousReply = replyTo;
-        string text = message.CopyText!;
-        try
-        {
-            if ((previousDraft.Length > 0 || previousReply is not null)
-                && (previousDraft != text || previousReply != message.ReplyTo)
-                && !await DisplayAlertAsync(Strings.ChatEditFailedMessage, Strings.ChatReplaceDraftPrompt,
-                    Strings.ChatReplaceDraft, Strings.Cancel)) return;
-            // A reply, navigation, or another edit while the dialog was open must not overwrite a new draft.
-            if (!CanCompose || !IsCurrentMessageContext(wallet, accountId, address)
-                || Draft != previousDraft || replyTo != previousReply || !Messages.Contains(message) || !message.CanEditForResend) return;
-            SetReplyDraft(message.ReplyTo);
-            Draft = text;
-            SendErrorText = null;
-            messageEditor.Focus();
-            MoveDraftCursorToEnd();
-        }
-        catch (Exception ex)
-        {
-            if (IsCurrentMessageContext(wallet, accountId, address))
-            {
-                SendErrorText = ex.Message;
-            }
-        }
-        finally { editingFailedMessage = false; }
-    }
-
     void RefreshPendingMessages()
     {
         if (!IsChatEnabled || localAccountId is null) return;
@@ -243,6 +206,7 @@ public partial class ChatPage
         var savedIds = saved.Where(message => message.IsOutgoing).Select(message => message.MessageId!).ToHashSet(StringComparer.Ordinal);
         if (submittedMessageIds is not null) savedIds.UnionWith(submittedMessageIds);
         var (confirmed, remaining) = messagingService.ReconcilePendingMessages(localAccountId!, Address, savedIds);
+
         bool confirmedInPlace = false;
         foreach (var message in confirmed)
         {
@@ -264,7 +228,7 @@ public partial class ChatPage
             RememberPendingTranslationIdentity(message);
             return viewModel;
         }).ToArray();
-        if (appendNewRows) return SetMessages([.. pending, .. saved], refreshExisting: confirmedInPlace, appendNewRows: true);
+        if (appendNewRows) return SetMessages((ChatMessageViewModel[])[.. pending, .. saved], refreshExisting: confirmedInPlace, appendNewRows: true);
 
         // Choose insertion positions for new rows using SDK order and local creation times.
         ChatMessageViewModel[] updated = new ChatMessageViewModel[saved.Length + pending.Length];
