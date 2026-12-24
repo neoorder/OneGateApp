@@ -10,7 +10,6 @@ public sealed partial class MessagingService
 {
     const int SearchHistoryScanLimit = 200;
     const int SearchHistoryResultLimit = 20;
-    const long SearchHistoryUpperBound = 9_007_199_254_740_991;
 
     /// <summary>Searches one bounded batch of local plain-text history, newest local sequence first.</summary>
     /// <remarks>
@@ -28,7 +27,7 @@ public sealed partial class MessagingService
     {
         ArgumentNullException.ThrowIfNull(query);
         if (sender == ChatSearchSender.All && createdSince is null && !linksOnly) ArgumentException.ThrowIfNullOrWhiteSpace(query);
-        if (before is < 0 or > SearchHistoryUpperBound) throw new ArgumentOutOfRangeException(nameof(before));
+        if (before is < 0 or > ChatHistoryUpperBound) throw new ArgumentOutOfRangeException(nameof(before));
         if (!Enum.IsDefined(sender)) throw new ArgumentOutOfRangeException(nameof(sender));
         string term = query.Trim();
         await lifecycleLock.WaitAsync(cancellationToken);
@@ -53,7 +52,7 @@ public sealed partial class MessagingService
                 // Previously received history stays searchable after a contact is removed.
                 IReadOnlyList<MessageInfo> batch;
                 await using (var reader = await client!.MessageManager.GetMessageHistoryAsync(peer,
-                    new HistoryRange { Before = before ?? SearchHistoryUpperBound }, operation.Token))
+                    new HistoryRange { Before = before ?? ChatHistoryUpperBound }, operation.Token))
                 {
                     // One lookahead row distinguishes exhaustion from a full bounded scan.
                     batch = await reader.ReadNextAsync(SearchHistoryScanLimit + 1, operation.Token);
@@ -74,10 +73,10 @@ public sealed partial class MessagingService
                             || message.Key.Sender == peer && message.Recipient == localAccountId)
                         && (sender == ChatSearchSender.All || message.Key.Sender == (sender == ChatSearchSender.Self ? localAccountId : peer))
                         && (createdSince is null || message.CreatedAt >= createdSince.Value)
-                        && message.Body is { ContentType: "text/plain", Text: { } text }
+                        && message.Body is { ContentType: ChatMessageContent.PlainText, Text: { } text }
                         && !string.IsNullOrWhiteSpace(text)
                         && (term.Length == 0 || text.Contains(term, StringComparison.OrdinalIgnoreCase))
-                        && (!linksOnly || ChatMessageLinks.FindOccurrences(text).Any()))
+                        && (!linksOnly || ChatMessageLinks.ContainsLink(new(text))))
                         matches.Add(message);
                 }
                 operation.Token.ThrowIfCancellationRequested();

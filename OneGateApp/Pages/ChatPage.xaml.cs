@@ -45,6 +45,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         int previousCount = Messages.Count;
         for (int i = previousCount - 1; i >= 0; i--)
             if (!additions.Remove(Messages[i])) Messages.RemoveAt(i);
+        if (SendFailureMessage is { } failure && !Messages.Contains(failure)) CloseSendFailureDetails(resumeChat: false);
 
         bool changed = previousCount != Messages.Count || additions.Count > 0;
         if (!changed && !refreshExisting)
@@ -54,7 +55,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         }
 
         // Live updates append new rows after the retained bubbles in their visible order.
-        if (appendNewRows) value = [.. Messages, .. value.Where(additions.Contains)];
+        if (appendNewRows) value = (ChatMessageViewModel[])[.. Messages, .. value.Where(additions.Contains)];
         DateOnly? previousDate = null;
         for (int i = 0; i < value.Count; i++)
         {
@@ -93,7 +94,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     bool HasChatContact { get; set; }
     public bool ShowContactRequired => IsChatEnabled && HasLoaded && !HasChatContact;
     bool HasSavedContact => ChatContact?.IsSaved == true;
-    public bool CanOpenContactDetails => ChatContact is not null && IsChatEnabled && (HasChatContact || HasSavedContact || ChatContact.HasOutgoingRequest) && !ShowForwardRecipientPicker;
+    public bool CanOpenContactDetails => ChatContact is not null && IsChatEnabled && !ShowForwardRecipientPicker && !ShowSendFailureDetails
+        && (HasChatContact || HasSavedContact || ChatContact.HasOutgoingRequest);
     string? ErrorText
     {
         get;
@@ -228,7 +230,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         NotifyState();
     });
 
-    async void OnRetryInitialHistoryClicked(object sender, EventArgs e)
+    async void OnRetryInitialHistoryClicked(object? sender, EventArgs e)
     {
         if (CanRetryInitialHistory) await LoadAsync();
     }
@@ -276,7 +278,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         await LoadAsync(changes: changes);
     }
 
-    async void OnLoadEarlierClicked(object sender, EventArgs e) => await LoadEarlierAsync();
+    async void OnLoadEarlierClicked(object? sender, EventArgs e) => await LoadEarlierAsync();
 
     Task LoadEarlierAsync()
     {
@@ -421,6 +423,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             bool scrollToEnd = followLatest || explicitBottomScrollRevision == scrollRevision;
             RecordNewMessages(additions);
             SetMessagesWithPending([.. Messages.Where(message => !message.IsPending), .. additions], appendNewRows: true);
+            MarkNewAnimations(additions.Where(message => !message.IsOutgoing));
             // Appending preserves the viewport; do not realign a partially visible reading anchor.
             if (scrollToEnd && explicitScrollRevision != scrollRevision) DispatchMessageScroll(Messages[^1], scrollToEnd: true);
         }
@@ -493,6 +496,10 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     void ClearHistory(bool keepConversationList = false)
     {
+        CloseSendFailureDetails(resumeChat: false);
+        CloseStickerPicker();
+        StopChatAnimation();
+        newAnimations.Clear();
         ClearTranslations();
         contactDetailsHistory = null;
         CloseForwardRecipientPicker(resumeChat: false);
@@ -525,6 +532,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     void NotifyState()
     {
+        UpdateStickerContext();
         if (ShowForwardRecipientPicker && forwardRecipientContext?.Invoke() != true)
             CloseForwardRecipientPicker(resumeChat: false);
         OnPropertyChanged(nameof(ChatConnectionNotice));
