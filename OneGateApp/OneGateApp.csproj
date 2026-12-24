@@ -11,6 +11,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<NeutralLanguage>en-US</NeutralLanguage>
+		<!-- Visual Studio's al.exe rejects /platform:arm64 for satellite assemblies. -->
+		<GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
 
 		<!-- Display name -->
 		<ApplicationTitle>OneGate</ApplicationTitle>
