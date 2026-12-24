@@ -117,7 +117,7 @@ public partial class SendingPage : ContentPage, IQueryAttributable
         }
     }
 
-    void OnRetry(object sender, EventArgs e)
+    void OnRetry(object? sender, EventArgs e)
     {
         QueryTransactionStatus();
     }

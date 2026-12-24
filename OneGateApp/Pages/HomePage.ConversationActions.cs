@@ -41,7 +41,7 @@ public partial class HomePage
         finally { showingConversationActions = false; }
     }
 
-    async void OnPinConversationClicked(object sender, EventArgs e)
+    async void OnPinConversationClicked(object? sender, EventArgs e)
     {
         if (sender is MenuFlyoutItem { CommandParameter: ChatConversationViewModel conversation })
             await SetConversationPinnedAsync(conversation, !conversation.IsPinned);
@@ -72,7 +72,7 @@ public partial class HomePage
         finally { changingConversationPin = false; }
     }
 
-    async void OnMarkConversationReadClicked(object sender, EventArgs e)
+    async void OnMarkConversationReadClicked(object? sender, EventArgs e)
     {
         if (sender is MenuFlyoutItem { CommandParameter: ChatConversationViewModel conversation })
             await MarkConversationReadAsync(conversation);

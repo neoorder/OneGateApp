@@ -7,7 +7,7 @@ namespace NeoOrder.OneGate.Services.Messaging;
 
 public sealed partial class MessagingService
 {
-    async Task SubmitTextMessageAsync(PendingChatMessage message, CancellationToken cancellationToken)
+    async Task SubmitChatMessageAsync(PendingChatMessage message, CancellationToken cancellationToken)
     {
         lock (pendingLock)
             if (!pendingMessages.ContainsKey(message.Id)) return;
@@ -69,7 +69,8 @@ public sealed partial class MessagingService
                 var status = await current.MessageManager.SendMessageAsync(recipient,
                     new DirectMessageDraft
                     {
-                        Body = new() { ContentType = "text/plain", Text = message.Text }, ReplyTo = message.ReplyTo
+                        Body = new() { ContentType = message.ContentType, Text = message.Text },
+                        ReplyTo = message.ReplyTo
                     }, operation.Token);
                 lock (pendingLock)
                     if (pendingMessages.TryGetValue(message.Id, out var queued))

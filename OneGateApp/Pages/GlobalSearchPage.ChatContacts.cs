@@ -31,7 +31,7 @@ public partial class GlobalSearchPage
     public bool CanRetryChatContactSearch => searchPageVisible && HasCurrentChatSearchAccount()
         && chatContactSearchCancellation is null && ChatContactSearchError is not null;
 
-    void OnRetryChatContactSearchClicked(object sender, EventArgs e)
+    void OnRetryChatContactSearchClicked(object? sender, EventArgs e)
     {
         if (CanRetryChatContactSearch && ReferenceEquals(Shell.Current.CurrentPage, this)) RefreshChatContactSearch();
     }

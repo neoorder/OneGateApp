@@ -159,7 +159,7 @@ public partial class GlobalSearchPage : ContentPage
             .ToArray();
     }
 
-    void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
         query = e.NewTextValue ?? "";
         ErrorText = null;
@@ -178,7 +178,7 @@ public partial class GlobalSearchPage : ContentPage
         });
     }
 
-    async void OnSearchButtonPressed(object sender, EventArgs e)
+    async void OnSearchButtonPressed(object? sender, EventArgs e)
     {
         if (openingResult) return;
         UpdateResults();
@@ -186,7 +186,7 @@ public partial class GlobalSearchPage : ContentPage
             await OpenResultAsync(Results[0]);
     }
 
-    async void OnResultTapped(object sender, TappedEventArgs e)
+    async void OnResultTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is GlobalSearchResult result) await OpenResultAsync(result);
     }

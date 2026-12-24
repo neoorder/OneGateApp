@@ -36,7 +36,7 @@ public partial class ContentSettingsPage : ContentPage
         IsSettingsLoaded = true;
     }
 
-    async void OnAllowRestrictedContentToggled(object sender, ToggledEventArgs e)
+    async void OnAllowRestrictedContentToggled(object? sender, ToggledEventArgs e)
     {
         if (!settingsLoaded || updatingSwitch) return;
         if (e.Value)
@@ -51,7 +51,7 @@ public partial class ContentSettingsPage : ContentPage
         await SetAllowRestrictedContentAsync(false);
     }
 
-    async void OnBirthDateContinueClicked(object sender, EventArgs e)
+    async void OnBirthDateContinueClicked(object? sender, EventArgs e)
     {
         if (!DAppCatalogPolicy.IsOldEnoughForRestrictedContent(BirthDate))
         {
@@ -65,13 +65,13 @@ public partial class ContentSettingsPage : ContentPage
         IsRestrictedContentConfirmationVisible = true;
     }
 
-    void OnRestrictedContentFlowCanceled(object sender, EventArgs e)
+    void OnRestrictedContentFlowCanceled(object? sender, EventArgs e)
     {
         HideRestrictedContentFlow();
         SetSwitchWithoutSaving(false);
     }
 
-    async void OnRestrictedContentConfirmed(object sender, EventArgs e)
+    async void OnRestrictedContentConfirmed(object? sender, EventArgs e)
     {
         HideRestrictedContentFlow();
         await SetAllowRestrictedContentAsync(true);
