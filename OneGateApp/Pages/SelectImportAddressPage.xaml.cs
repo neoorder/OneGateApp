@@ -17,7 +17,7 @@ public partial class SelectImportAddressPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnSubmit(object sender, EventArgs e)
+    async void OnSubmit(object? sender, EventArgs e)
     {
         CreationContext.PrivateKey = SelectedKey!.PrivateKey;
         Page page = serviceProvider.GetServiceOrCreateInstance<CreatePasswordPage>();

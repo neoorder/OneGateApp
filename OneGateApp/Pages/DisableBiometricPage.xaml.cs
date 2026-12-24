@@ -15,7 +15,7 @@ public partial class DisableBiometricPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnDisableClicked(object sender, EventArgs e)
+    async void OnDisableClicked(object? sender, EventArgs e)
     {
         if (sender is not Button { IsEnabled: true } button) return;
         button.IsEnabled = false;

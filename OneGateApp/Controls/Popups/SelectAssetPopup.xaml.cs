@@ -15,7 +15,7 @@ public partial class SelectAssetPopup : MyPopup<AssetInfo?>
         InitializeComponent();
     }
 
-    void OnSearch(object sender, TextChangedEventArgs e)
+    void OnSearch(object? sender, TextChangedEventArgs e)
     {
         assets_all ??= Assets;
         if (string.IsNullOrWhiteSpace(e.NewTextValue))
@@ -31,13 +31,13 @@ public partial class SelectAssetPopup : MyPopup<AssetInfo?>
         }
     }
 
-    async void OnSelectAsset(object sender, TappedEventArgs e)
+    async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
         AssetInfo asset = (AssetInfo)e.Parameter!;
         await CloseAsync(asset);
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(null);
     }
