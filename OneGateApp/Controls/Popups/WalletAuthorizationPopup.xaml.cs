@@ -21,9 +21,9 @@ public partial class WalletAuthorizationPopup : MyPopup<bool>
         InitializeComponent();
     }
 
-    async void OnAuthorize(object sender, EventArgs e)
+    async void OnAuthorize(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             Wallet wallet = walletProvider.GetWallet()!;
@@ -35,7 +35,7 @@ public partial class WalletAuthorizationPopup : MyPopup<bool>
         }
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(false);
     }

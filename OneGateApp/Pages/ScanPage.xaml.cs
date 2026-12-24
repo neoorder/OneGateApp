@@ -77,7 +77,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         await MainThread.InvokeOnMainThreadAsync(() => ProcessScanAsync(() => Task.FromResult<string?>(value)));
     }
 
-    async void OnPickPhotoClicked(object sender, EventArgs e) => await ProcessScanAsync(ReadPhotoCodeAsync);
+    async void OnPickPhotoClicked(object? sender, EventArgs e) => await ProcessScanAsync(ReadPhotoCodeAsync);
 
     async Task<string?> ReadPhotoCodeAsync()
     {
@@ -149,7 +149,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         }
     }
 
-    void OnTorchClicked(object sender, EventArgs e)
+    void OnTorchClicked(object? sender, EventArgs e)
     {
         if (cameraView is not null) cameraView.IsTorchOn = !cameraView.IsTorchOn;
     }
@@ -204,6 +204,15 @@ public partial class ScanPage : ContentPage, IQueryAttributable
             Strings.Authorize,
             Strings.Cancel);
         if (!confirmed) return false;
+#if ANDROID
+        if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
+            await Permissions.RequestAsync<Platforms.Android.LocalNetworkPermission>() != PermissionStatus.Granted)
+        {
+            if (await DisplayAlertAsync(Strings.RemoteDebugPairingTitle, Strings.PermissionDenied, Strings.Settings, Strings.Cancel))
+                AppInfo.ShowSettingsUI();
+            return true;
+        }
+#endif
         await remoteDebugService.PairAsync(invitation);
         await Shell.Current.GoToAsync("..");
         return true;
