@@ -22,6 +22,7 @@ public partial class GlobalSearchPage : ContentPage
     bool reloadPending;
     bool openingResult;
     int searchVersion;
+    int resultsVersion;
     string query = "";
     IReadOnlyList<GlobalSearchIndex<AssetInfo>> assetIndex = [];
     IReadOnlyList<GlobalSearchIndex<GlobalSearchResult>> contactIndex = [];
@@ -36,6 +37,7 @@ public partial class GlobalSearchPage : ContentPage
         private set
         {
             field = value;
+            resultsVersion = searchVersion;
             OnPropertyChanged();
             OnPropertyChanged(nameof(HasResults));
             OnPropertyChanged(nameof(IsEmpty));
@@ -161,7 +163,9 @@ public partial class GlobalSearchPage : ContentPage
 
     async void OnResultTapped(object sender, TappedEventArgs e)
     {
-        if (e.Parameter is GlobalSearchResult result) await OpenResultAsync(result);
+        // A row from the previous query can still be visible during the debounce.
+        if (resultsVersion == searchVersion && e.Parameter is GlobalSearchResult result)
+            await OpenResultAsync(result);
     }
 
     void UpdateResults()

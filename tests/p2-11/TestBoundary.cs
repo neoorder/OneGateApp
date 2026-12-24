@@ -127,6 +127,7 @@ namespace NeoOrder.OneGate.Pages
             : this(services, database, tokens, new(), new Neo.Wallets.TestWalletProvider(), new()) { }
         public async Task LoadForTestAsync() { refreshAll = true; await LoadSearchDataAsync(); }
         public void ChangeQueryForTest(string text) => OnSearchTextChanged(this, new(text));
+        public void TapForTest(GlobalSearchResult result) => OnResultTapped(this, new() { Parameter = result });
         public void ConfirmForTest() => OnSearchButtonPressed(this, EventArgs.Empty);
     }
 }

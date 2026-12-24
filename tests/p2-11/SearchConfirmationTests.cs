@@ -6,6 +6,26 @@ using Xunit;
 
 public class SearchConfirmationTests
 {
+    [Fact]
+    public async Task TappingAnOldRowDuringDebounceDoesNotOpenThePreviousQuery()
+    {
+        Commands.LaunchDApp.Last = null;
+        var catalog = new CachedCollection<DApp> { new() { Name = "Alpha" }, new() { Name = "Beta" } };
+        var page = new GlobalSearchPage(new TestServices(catalog), new(), new());
+        await page.LoadForTestAsync();
+        page.ChangeQueryForTest("Alpha");
+        page.Dispatcher.Flush();
+        var previous = Assert.Single(page.Results);
+
+        page.ChangeQueryForTest("Beta");
+        page.TapForTest(previous);
+        Assert.Null(Commands.LaunchDApp.Last);
+
+        page.Dispatcher.Flush();
+        page.TapForTest(Assert.Single(page.Results));
+        Assert.Equal("Beta", Commands.LaunchDApp.Last?.Name);
+    }
+
     [Theory]
     [InlineData("Beta", "Beta", 1)]
     [InlineData("Missing", null, 0)]
