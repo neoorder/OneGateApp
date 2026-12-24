@@ -43,13 +43,13 @@ public partial class SignMessagePopup : MyPopup<string?>
         InitializeComponent();
     }
 
-    async void OnSubmit(object sender, EventArgs e)
+    async void OnSubmit(object? sender, EventArgs e)
     {
         if (await walletAuthorizationService.RequestAuthorizationAsync(this.FindAncestor<Page>(), Strings.SignMessage, Strings.SignMessageRequestText))
             await CloseAsync(Account);
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(null);
     }

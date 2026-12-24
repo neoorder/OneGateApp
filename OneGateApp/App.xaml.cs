@@ -92,10 +92,11 @@ public partial class App : Application
         }
         else
         {
-            page = appLinkAction?.GetPage(serviceProvider)
+            AppLinkAction? action = appLinkAction;
+            appLinkAction = null;
+            page = action?.GetPage(serviceProvider)
                 ?? serviceProvider.GetServiceOrCreateInstance<AppShell>();
             isMainWindow = page is AppShell;
-            appLinkAction = null;
         }
         var window = new Window(page)
         {
@@ -147,9 +148,7 @@ public partial class App : Application
     async Task UpdateMessagingVisibilityAsync()
     {
         bool visible = visibleMainWindows.Any(window => window.Page is AppShell);
-#if WINDOWS || MACCATALYST
         PushRegistrationService.IsAppForeground = visible;
-#endif
         pushGatewayService.SetForeground(visible);
         pushNavigationService.SetForeground(visible);
         if (!visible) await pushCleanup;
