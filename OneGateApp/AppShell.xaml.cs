@@ -11,6 +11,8 @@ public partial class AppShell : Shell
         this.messagingService = messagingService;
         this.walletProvider = walletProvider;
         InitializeComponent();
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
+            SetTabBarIsVisible(mainNavigation, false);
         Loaded += OnUnreadLoaded;
         Unloaded += OnUnreadUnloaded;
     }
@@ -25,6 +27,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("home/contact-details", typeof(ContactDetailsPage));
         Routing.RegisterRoute("home/chat-request", typeof(ChatRequestPage));
         Routing.RegisterRoute("home/chat-requests", typeof(ChatRequestsPage));
+        Routing.RegisterRoute("account-report", typeof(AccountReportPage));
         Routing.RegisterRoute("home/chat", typeof(ChatPage));
         Routing.RegisterRoute("home/chat-invitation", typeof(ChatInvitationPage));
         Routing.RegisterRoute("home/search", typeof(GlobalSearchPage));
@@ -32,6 +35,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("home/settings", typeof(SettingsPage));
         Routing.RegisterRoute("home/settings/chat-settings", typeof(ChatSettingsPage));
         Routing.RegisterRoute("home/settings/chat-settings/chat-translation", typeof(ChatTranslationSettingsPage));
+        Routing.RegisterRoute("home/settings/chat-settings/blocked-contacts", typeof(ChatBlockedContactsPage));
         Routing.RegisterRoute("home/settings/notifications", typeof(NotificationSettingsPage));
         Routing.RegisterRoute("home/settings/about", typeof(AboutPage));
         Routing.RegisterRoute("home/settings/activity", typeof(ActivityCenterPage));

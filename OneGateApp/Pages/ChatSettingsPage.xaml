@@ -98,11 +98,11 @@
                 </VerticalStackLayout>
             </Border>
 
-            <VerticalStackLayout Spacing="8" IsVisible="{Binding HasSettings}">
+            <VerticalStackLayout Spacing="8">
                 <Label Text="{x:Static og:Strings.ChatPrivacyAndContacts}" Style="{StaticResource ChatSettingsHeading}" />
                 <Border Style="{StaticResource ChatSettingsCard}">
                     <VerticalStackLayout Spacing="0">
-                        <VerticalStackLayout Padding="16,8,16,16" Spacing="4">
+                        <VerticalStackLayout Padding="16,8,16,16" Spacing="4" IsVisible="{Binding HasSettings}">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="44">
                                 <Label Text="{x:Static og:Strings.ChatAllowAddressDiscovery}" VerticalOptions="Center" LineBreakMode="WordWrap" />
                                 <Switch Grid.Column="1" IsToggled="{Binding AllowAddressDiscovery, Mode=OneWay}" IsEnabled="{Binding CanEdit}"
@@ -111,12 +111,21 @@
                             </Grid>
                             <Label Text="{Binding DiscoveryHint}" Style="{StaticResource ChatSettingsCaption}" />
                         </VerticalStackLayout>
-                        <BoxView Style="{StaticResource ChatSettingsDivider}" />
-                        <Grid Style="{StaticResource ChatSettingsRow}" IsEnabled="{Binding CanEdit}">
+                        <BoxView Style="{StaticResource ChatSettingsDivider}" IsVisible="{Binding HasSettings}" />
+                        <Grid Style="{StaticResource ChatSettingsRow}" IsVisible="{Binding HasSettings}" IsEnabled="{Binding CanEdit}">
                             <Button Style="{StaticResource ChatSettingsRowButton}" Clicked="OnInvitationClicked"
                                     SemanticProperties.Description="{x:Static og:Strings.ChatMyInvitation}" />
                             <Grid Padding="16,14" ColumnDefinitions="*,Auto" ColumnSpacing="12" InputTransparent="True">
                                 <Label Text="{x:Static og:Strings.ChatMyInvitation}" VerticalOptions="Center" LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="&#xe70a;" StyleClass="Icon, Secondary" FontSize="12" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            </Grid>
+                        </Grid>
+                        <BoxView Style="{StaticResource ChatSettingsDivider}" IsVisible="{Binding HasSettings}" />
+                        <Grid Style="{StaticResource ChatSettingsRow}">
+                            <Button Style="{StaticResource ChatSettingsRowButton}" Clicked="OnBlockedContactsClicked"
+                                    SemanticProperties.Description="{x:Static og:Strings.ChatBlockedContacts}" />
+                            <Grid Padding="16,14" ColumnDefinitions="*,Auto" ColumnSpacing="12" InputTransparent="True">
+                                <Label Text="{x:Static og:Strings.ChatBlockedContacts}" VerticalOptions="Center" LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
                                 <Label Grid.Column="1" Text="&#xe70a;" StyleClass="Icon, Secondary" FontSize="12" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                             </Grid>
                         </Grid>
@@ -136,7 +145,7 @@
             <VerticalStackLayout Spacing="8" IsVisible="{Binding IsTranslationAvailable}">
                 <Label Text="{x:Static og:Strings.ChatPreferences}" Style="{StaticResource ChatSettingsHeading}" />
                 <Border Style="{StaticResource ChatSettingsCard}">
-                    <Grid Style="{StaticResource ChatSettingsRow}" >
+                    <Grid Style="{StaticResource ChatSettingsRow}">
                         <Button Style="{StaticResource ChatSettingsRowButton}" Clicked="OnTranslationClicked"
                                 SemanticProperties.Description="{x:Static og:Strings.ChatTranslation}" SemanticProperties.Hint="{Binding TranslationSummary}" />
                         <Grid Padding="16,14" ColumnDefinitions="0.4*,0.6*,Auto" ColumnSpacing="12" InputTransparent="True">
