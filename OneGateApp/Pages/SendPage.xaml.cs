@@ -206,7 +206,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnSelectAsset(object sender, TappedEventArgs e)
+    async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
         if (Assets is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
@@ -216,33 +216,33 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (result.Result is not null) SelectedAsset = result.Result;
     }
 
-    async void OnSelectContact(object sender, EventArgs e)
+    async void OnSelectContact(object? sender, EventArgs e)
     {
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectContactPopup>();
         var result = await this.ShowPopupAsync<Contact?>(popup);
         if (result.Result is not null) ToAddress = result.Result.Address;
     }
 
-    void OnValidateAddress(object sender, CustomValidationEventArgs e)
+    void OnValidateAddress(object? sender, CustomValidationEventArgs e)
     {
         e.IsValid = e.Value is string address && TryReadAddress(address, out _);
     }
 
-    void OnSelectAllBalance(object sender, EventArgs e)
+    void OnSelectAllBalance(object? sender, EventArgs e)
     {
         AmountText = TokenAmount.Format(SelectedAsset.Balance, SelectedAsset.Token.Decimals);
     }
 
-    void OnValidateAmount(object sender, CustomValidationEventArgs e)
+    void OnValidateAmount(object? sender, CustomValidationEventArgs e)
     {
         e.IsValid = SelectedAsset is not null
             && TokenAmount.TryParse(e.Value as string, SelectedAsset.Token.Decimals, out var amount)
             && amount > 0 && amount <= SelectedAsset.Balance;
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;

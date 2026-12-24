@@ -45,14 +45,14 @@ public partial class SendNFTPage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnSelectContact(object sender, EventArgs e)
+    async void OnSelectContact(object? sender, EventArgs e)
     {
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectContactPopup>();
         var result = await this.ShowPopupAsync<Contact?>(popup);
         if (result.Result is not null) ToAddress = result.Result.Address;
     }
 
-    void OnValidateAddress(object sender, CustomValidationEventArgs e)
+    void OnValidateAddress(object? sender, CustomValidationEventArgs e)
     {
         if (e.Value is not string address)
         {
@@ -69,9 +69,9 @@ public partial class SendNFTPage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;

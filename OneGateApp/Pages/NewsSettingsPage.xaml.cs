@@ -36,11 +36,9 @@ public partial class NewsSettingsPage : ContentPage
         }).ToArray();
     }
 
-    async void OnSwitchToggled(object sender, ToggledEventArgs e)
+    async void OnSwitchToggled(object? sender, ToggledEventArgs e)
     {
-        Switch @switch = (Switch)sender;
-        CategroySetting? setting = (CategroySetting?)@switch.BindingContext;
-        if (setting is null) return;
+        if (sender is not Switch { BindingContext: CategroySetting setting }) return;
         int changed = e.Value
             ? await dbContext.ExcludedNewsCategories.Where(p => p.Category == setting.Categroy).ExecuteDeleteAsync()
             : await dbContext.Database.ExecuteSqlAsync($"""

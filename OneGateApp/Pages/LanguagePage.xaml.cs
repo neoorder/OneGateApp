@@ -39,7 +39,7 @@ public partial class LanguagePage : ContentPage
         CurrentLanguage = await dbContext.Settings.GetAsync("preference/language") ?? "";
     }
 
-    async void OnLanguageTapped(object sender, TappedEventArgs e)
+    async void OnLanguageTapped(object? sender, TappedEventArgs e)
     {
         string lang = (string)e.Parameter!;
         if (lang == CurrentLanguage)
