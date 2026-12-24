@@ -97,10 +97,9 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 _ => 0
             };
         }
-        if (Assets is null && query.TryGetValue("assets", out var obj_assets))
+        if (Assets is null && query.TryGetValue("assets", out var obj_assets) && obj_assets is IReadOnlyList<AssetInfo> assets)
         {
-            Assets = (AssetInfo[])obj_assets;
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+            Assets = assets;
         }
         else if (SelectedAsset is null && query.TryGetValue("asset", out var obj_asset))
         {
@@ -144,8 +143,37 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 await Toast.Show(ex.Message);
                 return;
             }
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
         }
+        if (SelectedAsset is not null || Assets is null) return;
+        if (Assets.Count == 0)
+        {
+            // App links can supply the query before the payment window is attached.
+            Loaded -= OnEmptyAssetsLoaded;
+            if (IsLoaded) await LeaveEmptyPageAsync();
+            else Loaded += OnEmptyAssetsLoaded;
+            return;
+        }
+        SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+    }
+
+    async void OnEmptyAssetsLoaded(object? sender, EventArgs e)
+    {
+        Loaded -= OnEmptyAssetsLoaded;
+        await LeaveEmptyPageAsync();
+    }
+
+    async Task LeaveEmptyPageAsync()
+    {
+        bool IsCurrentPage() => Window?.Page switch
+        {
+            AppShell shell => shell.CurrentPage == this,
+            NavigationPage navigation => navigation.CurrentPage == this,
+            _ => false
+        };
+
+        if (!IsCurrentPage() || SelectedAsset is not null) return;
+        await Toast.Show(Strings.NoAssetText);
+        if (IsCurrentPage() && SelectedAsset is null) await this.GoBackOrCloseAsync();
     }
 
     protected override async void OnAppearing()
@@ -205,7 +233,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
-        if (Assets is null) return;
+        if (Assets is not { Count: > 0 } || SelectedAsset is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
         popup.Assets = Assets;
         popup.SelectedHash = SelectedAsset.Token.Hash;
@@ -227,18 +255,19 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     void OnSelectAllBalance(object? sender, EventArgs e)
     {
+        if (SelectedAsset is null) return;
         Amount = decimal.Parse(SelectedAsset.DecimalBalance.ToString());
     }
 
     void OnValidateAmount(object? sender, CustomValidationEventArgs e)
     {
         string text = (string)e.Value!;
-        e.IsValid = BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
+        e.IsValid = SelectedAsset is not null && BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
     }
 
     async void OnSubmitted(object? sender, EventArgs e)
     {
-        if (sender is not Submit submit) return;
+        if (SelectedAsset is null || sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;
