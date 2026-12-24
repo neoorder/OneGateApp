@@ -31,6 +31,30 @@ public class DisconnectionTests
     }
 
     [Fact]
+    public async Task FailedStorageWriteDoesNotPublishPartialTrustChanges()
+    {
+        var (service, debugger) = await Create();
+        await using var lifetime = service;
+        var generation = Field<RemoteDebugConnectionGeneration>(service, "connectionGeneration");
+        var attempt = generation.Capture();
+        SecureStorage.Default.FailWrites.Value = true;
+        try
+        {
+            Task Persist() => (Task)ServiceType.GetMethod("PersistDebuggerAsync", Hidden)!
+                .Invoke(service, [debugger with { Name = "Replacement" }, attempt])!;
+            await Assert.ThrowsAsync<IOException>(Persist);
+            Assert.Equal(debugger.Name, Assert.Single(await service.GetTrustedDebuggersAsync()).Name);
+            await Assert.ThrowsAsync<IOException>(() => service.ForgetDebuggerAsync(debugger.Id));
+            Assert.Equal(debugger.Id, Assert.Single(await service.GetTrustedDebuggersAsync()).Id);
+            Assert.True(attempt.Token.IsCancellationRequested);
+        }
+        finally { SecureStorage.Default.FailWrites.Value = false; }
+
+        await service.ForgetDebuggerAsync(debugger.Id);
+        Assert.Empty(await service.GetTrustedDebuggersAsync());
+    }
+
+    [Fact]
     public async Task QueuedOldDisconnectCannotDetachReplacementConnection()
     {
         var (service, debugger) = await Create();

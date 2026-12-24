@@ -98,8 +98,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         {
             ThrowIfClosing();
             connectionGeneration.Invalidate();
-            debuggers.RemoveAll(p => p.Id == debuggerId);
-            await SaveStateAsync();
+            await SaveStateAsync(debuggers.Where(p => p.Id != debuggerId).ToList());
             if (connection?.Debugger.Id == debuggerId)
                 cleanup = DetachConnectionAndSessions();
         }
@@ -176,8 +175,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             if (string.IsNullOrEmpty(value))
             {
                 debugTargetIdentity = DebugIdentity.Create();
-                debuggers = [];
-                await SaveStateAsync();
+                await SaveStateAsync([]);
             }
             else
             {
@@ -196,16 +194,18 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
         }
     }
 
-    Task SaveStateAsync()
+    async Task SaveStateAsync(List<TrustedRemoteDebugger> updated)
     {
         RemoteDebugStateDocument state = new()
         {
             DebugTargetPrivateKey = Base64Url.Encode(debugTargetIdentity!.PrivateKey),
-            Debuggers = debuggers
+            Debuggers = updated
         };
-        return SecureStorage.Default.SetAsync(
+        await SecureStorage.Default.SetAsync(
             SecureStorageKey,
             JsonSerializer.Serialize(state, RemoteDebugJson.Options));
+        // Discovery and connection admission must see only successfully saved changes.
+        debuggers = updated;
     }
 
     async Task StartDiscoveryAsync()
@@ -331,9 +331,7 @@ public sealed class RemoteDebugService(IServiceProvider serviceProvider) : IAsyn
             ThrowIfClosing();
             connectionGeneration.ThrowIfStale(attempt);
             if (!developerModeEnabled) throw new OperationCanceledException(attempt.Token);
-            debuggers.RemoveAll(p => p.Id == debugger.Id);
-            debuggers.Add(debugger);
-            await SaveStateAsync();
+            await SaveStateAsync([.. debuggers.Where(p => p.Id != debugger.Id), debugger]);
         }
         finally
         {

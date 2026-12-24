@@ -48,7 +48,9 @@ namespace NeoOrder.OneGate
     {
         public static SecureStorage Default { get; } = new();
         public Task<string?> GetAsync(string key) => Task.FromResult<string?>(null);
-        public Task SetAsync(string key, string value) => Task.CompletedTask;
+        public AsyncLocal<bool> FailWrites { get; } = new();
+        public Task SetAsync(string key, string value) => FailWrites.Value
+            ? Task.FromException(new IOException("Storage unavailable")) : Task.CompletedTask;
     }
     static class DeviceInfo
     {
