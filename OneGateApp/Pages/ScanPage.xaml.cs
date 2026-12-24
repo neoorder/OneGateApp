@@ -244,37 +244,18 @@ public partial class ScanPage : ContentPage, IQueryAttributable
     {
         switch (AppLinkAction.TryCreate(uri))
         {
-            case LaunchDAppAction link:
-                if (await ProcessDappUriAsync(link)) return true;
-                break;
+            case LaunchDAppAction or NeoOSGameLink when action is null:
+                await Shell.Current.GoToAsync("..");
+                await Commands.LaunchDApp.ExecuteAsync(uri);
+                return true;
             case ViewNewsAction link:
                 if (await ProcessNewsUriAsync(link)) return true;
                 break;
         }
         if (action is null)
         {
-            // NeoOS game play URLs run in the built-in dApp browser so the game
-            // gets wallet access through the NEP-21 dAPI; any other scanned
-            // https link keeps opening in the system browser.
-            if (NeoOSGameLink.IsGamePlayUrl(uri))
-            {
-                await Shell.Current.GoToAsync("..");
-                await Commands.LaunchDAppInApp(uri);
-                return true;
-            }
             await Shell.Current.GoToAsync("..");
             await Browser.OpenAsync(uri, BrowserLaunchMode.SystemPreferred);
-            return true;
-        }
-        return false;
-    }
-
-    async Task<bool> ProcessDappUriAsync(LaunchDAppAction link)
-    {
-        if (action is null)
-        {
-            await Shell.Current.GoToAsync("..");
-            await Commands.LaunchDApp.ExecuteAsync(link.Uri);
             return true;
         }
         return false;
