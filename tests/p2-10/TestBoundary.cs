@@ -7,7 +7,11 @@ public class ContentPage
 {
     public TestDispatcher Dispatcher { get; } = new();
     protected virtual void OnAppearing() { }
-    protected void OnPropertyChanged(string? property = null) { }
+    public Action? ResultsChangedForTest { get; set; }
+    protected void OnPropertyChanged([System.Runtime.CompilerServices.CallerMemberName] string? property = null)
+    {
+        if (property == "Results") ResultsChangedForTest?.Invoke();
+    }
 }
 public class TestDispatcher
 {
@@ -87,8 +91,18 @@ namespace NeoOrder.OneGate.Services
     {
         public event EventHandler? Loaded;
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
-        public bool IsLoading => false;
-        public async void BeginLoad() { await action(); Loaded?.Invoke(this, EventArgs.Empty); PropertyChanged?.Invoke(this, new(nameof(IsLoading))); }
+        public bool IsLoading { get; private set; }
+        public Task Pending { get; private set; } = Task.CompletedTask;
+        public void BeginLoad()
+        {
+            if (!IsLoading) Pending = RunAsync();
+        }
+        async Task RunAsync()
+        {
+            IsLoading = true;
+            try { await action(); Loaded?.Invoke(this, EventArgs.Empty); }
+            finally { IsLoading = false; PropertyChanged?.Invoke(this, new(nameof(IsLoading))); }
+        }
     }
     public static class DAppCatalogPolicy
     {
@@ -98,7 +112,7 @@ namespace NeoOrder.OneGate.Services
     public static class Extensions
     {
         public static T GetServiceOrCreateInstance<T>(this IServiceProvider services) => (T)services.GetService(typeof(T))!;
-        public static bool ShouldRefresh(this ContentPage page) => false;
+        public static bool ShouldRefresh(this ContentPage page) => true;
         public static string? Localize(this Dictionary<string, string> value) => value.Values.FirstOrDefault();
     }
 }
@@ -138,6 +152,8 @@ namespace NeoOrder.OneGate.Pages
             : this(services, database, tokens, new(), new Neo.Wallets.TestWalletProvider(), new()) { }
         public async Task LoadForTestAsync() { refreshAll = true; await LoadSearchDataAsync(); }
         public void ChangeQueryForTest(string text) => OnSearchTextChanged(this, new(text));
+        public void FailRecentReadForTest() => dappUsage.Failure = new IOException("Recent list unavailable");
+        public void AppearForTest() => OnAppearing();
         public void ConfirmForTest() => OnSearchButtonPressed(this, EventArgs.Empty);
         public Task OpenForTestAsync(GlobalSearchResult result) => OpenResultAsync(result);
     }
@@ -159,7 +175,10 @@ namespace NeoOrder.OneGate.Services
 {
     public class DAppUsageService
     {
-        public Task<List<int>> GetRecentIdsAsync(bool isGame) => Task.FromResult(new List<int>());
+        public Exception? Failure { get; set; }
+        public Task<List<int>> GetRecentIdsAsync(bool isGame) => Failure is null
+            ? Task.FromResult(new List<int>())
+            : Task.FromException<List<int>>(Failure);
     }
 }
 namespace NeoOrder.OneGate.Models

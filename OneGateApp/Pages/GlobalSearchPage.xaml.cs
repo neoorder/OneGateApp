@@ -82,8 +82,9 @@ public partial class GlobalSearchPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        StartChatContactSearch();
         refreshAll |= this.ShouldRefresh();
+        if (refreshAll) ResetRemoteResults();
+        StartChatContactSearch();
         reloadPending = true;
         LoadingService.BeginLoad();
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
@@ -109,11 +110,7 @@ public partial class GlobalSearchPage : ContentPage
         bool loadAll = refreshAll || !hasLoaded || HasSearchErrors;
         refreshAll = false;
         SearchErrorText = "";
-        if (loadAll)
-        {
-            dappIndex = [];
-            UpdateResults();
-        }
+        if (loadAll) ResetRemoteResults();
 
         await LoadSearchGroupAsync(async () =>
         {
@@ -129,9 +126,11 @@ public partial class GlobalSearchPage : ContentPage
         bool catalogSettingsLoaded = false;
         await LoadSearchGroupAsync(async () =>
         {
-            recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false);
             developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
             catalogSettingsLoaded = true;
+            // Ranking is optional. A read failure must not hide the current catalog.
+            try { recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
         }, Strings.Apps);
 
         await Task.WhenAll(
@@ -139,6 +138,14 @@ public partial class GlobalSearchPage : ContentPage
             catalogSettingsLoaded
                 ? LoadSearchGroupAsync(() => LoadSearchDAppsAsync(recentDAppIds, developerModeEnabled), Strings.Apps)
                 : Task.CompletedTask);
+    }
+
+    void ResetRemoteResults()
+    {
+        if (assetIndex.Count == 0 && dappIndex.Count == 0) return;
+        assetIndex = [];
+        dappIndex = [];
+        UpdateResults();
     }
 
     async Task LoadSearchGroupAsync(Func<Task> load, string group)
@@ -166,6 +173,7 @@ public partial class GlobalSearchPage : ContentPage
     async Task LoadSearchAssetsAsync()
     {
         IReadOnlyList<AssetInfo> assets = await tokenManager.LoadAssetsAsync();
+        if (refreshAll) return;
         assetIndex = assets
             .Select(p => new GlobalSearchIndex<AssetInfo>(p, p.Token.Symbol, p.Token.Name, p.Token.Hash.ToString()))
             .ToArray();
@@ -184,16 +192,20 @@ public partial class GlobalSearchPage : ContentPage
         {
             // CachedCollection has already loaded disk data even when refreshing
             // the network fails. Keep those usable results alongside the error.
-            dappIndex = DApps
-                .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
-                .Select(p => new GlobalSearchIndex<DApp>(
-                    p,
-                    recentDAppRanks.GetValueOrDefault(p.Id, -1),
-                    p.NameLocalizer.Localize(),
-                    p.DescriptionLocalizer?.Localize(),
-                    p.Url,
-                    p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
-                .ToArray();
+            // An intervening invalidation supersedes the settings read before this request.
+            if (!refreshAll)
+            {
+                dappIndex = DApps
+                    .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
+                    .Select(p => new GlobalSearchIndex<DApp>(
+                        p,
+                        recentDAppRanks.GetValueOrDefault(p.Id, -1),
+                        p.NameLocalizer.Localize(),
+                        p.DescriptionLocalizer?.Localize(),
+                        p.Url,
+                        p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
+                    .ToArray();
+            }
         }
     }
 

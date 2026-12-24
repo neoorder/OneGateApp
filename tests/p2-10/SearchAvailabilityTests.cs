@@ -35,6 +35,37 @@ public class SearchAvailabilityTests
     }
 
     [Fact]
+    public async Task ReturningWhileAnOlderCatalogRequestIsPendingNeverPublishesItsOldPolicy()
+    {
+        var database = new ApplicationDbContext();
+        database.Settings.Values["developer"] = true;
+        var catalog = new CachedCollection<DApp> { new() { Name = "App developing", IsInDevelopment = true } };
+        var page = new GlobalSearchPage(new TestServices(catalog), database, new());
+        page.ChangeQueryForTest("App");
+        var first = new TaskCompletionSource();
+        var second = new TaskCompletionSource();
+        bool firstRequest = true;
+        catalog.Load = () =>
+        {
+            if (!firstRequest) return second.Task;
+            firstRequest = false;
+            return first.Task;
+        };
+        page.AppearForTest();
+        Assert.True(page.LoadingService.IsLoading);
+
+        database.Settings.Values["developer"] = false;
+        page.AppearForTest();
+        bool staleResultObserved = false;
+        page.ResultsChangedForTest = () => staleResultObserved |= page.Results.Any(item => item.Title == "App developing");
+        first.SetResult();
+        second.SetResult();
+        await page.LoadingService.Pending;
+        Assert.False(staleResultObserved);
+        Assert.Empty(page.Results);
+    }
+
+    [Fact]
     public async Task SettingsPendingCannotExposePreviousDeveloperIndex()
     {
         var catalog = new CachedCollection<DApp> { new() { Name = "Find developer", IsInDevelopment = true } };
@@ -46,6 +77,33 @@ public class SearchAvailabilityTests
         Task load = page.LoadForTestAsync();
         try { Assert.Empty(page.Results); }
         finally { blocked.SetResult(); await load; }
+    }
+
+    [Fact]
+    public async Task FailedAssetReloadCannotOpenAnObsoleteBalance()
+    {
+        var tokens = new TokenManager { Load = () => Task.FromResult<IReadOnlyList<AssetInfo>>([new()]) };
+        var page = new GlobalSearchPage(new TestServices(new()), new(), tokens);
+        page.ChangeQueryForTest("NEO");
+        await page.LoadForTestAsync();
+        Assert.Single(page.Results);
+
+        tokens.Load = () => throw new HttpRequestException();
+        await page.LoadForTestAsync();
+        Assert.Empty(page.Results);
+        Assert.True(page.HasSearchErrors);
+        Assert.False(page.IsEmpty);
+    }
+
+    [Fact]
+    public async Task UnavailableRecentRankingStillAllowsCurrentCatalogPolicy()
+    {
+        var catalog = new CachedCollection<DApp> { new() { Name = "Find public" }, new() { Name = "Find developer", IsInDevelopment = true } };
+        var page = new GlobalSearchPage(new TestServices(catalog), new(), new());
+        page.FailRecentReadForTest();
+        page.ChangeQueryForTest("Find");
+        await page.LoadForTestAsync();
+        Assert.Equal("Find public", Assert.Single(page.Results).Title);
     }
 
     [Fact]
