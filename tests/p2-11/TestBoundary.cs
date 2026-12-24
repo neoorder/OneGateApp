@@ -52,6 +52,10 @@ namespace NeoOrder.OneGate.Data
     {
         public int Id { get; set; }
         public string Name { get; set; } = "";
+        public ContentWarnings Warnings { get; set; }
+        public DAppPlatforms SupportedPlatforms { get; set; } = DAppPlatforms.All;
+        public bool IsInDevelopment { get; set; }
+        public bool IsHiddenFromCatalog { get; set; }
         public bool IsRegularApp { get; set; } = true;
         public string Url { get; set; } = "https://example.com";
         public string? IconUrl { get; set; }
@@ -80,11 +84,6 @@ namespace NeoOrder.OneGate.Services
         public bool IsLoading => false;
         public async void BeginLoad() { await action(); Loaded?.Invoke(this, EventArgs.Empty); PropertyChanged?.Invoke(this, new(nameof(IsLoading))); }
     }
-    public static class DAppCatalogPolicy
-    {
-        public static Task<bool> GetDeveloperModeEnabledAsync(ApplicationDbContext context) => Task.FromResult(false);
-        public static bool IsDiscoverable(DApp app, bool developerMode) => true;
-    }
     public static class Extensions
     {
         public static T GetServiceOrCreateInstance<T>(this IServiceProvider services) => (T)services.GetService(typeof(T))!;
@@ -97,7 +96,8 @@ namespace NeoOrder.OneGate.Properties
     public static class Strings
     {
         public static string HomeContacts => "Contacts";
-        public static string ChatStatusUnavailable => "Unavailable";
+        public static string Unavailable => "Unavailable";
+        public static string ChatStatusUnavailable => Unavailable;
         public static string Asset => "Asset";
         public static string AddressBook => "Address book";
         public static string Apps => "Apps";

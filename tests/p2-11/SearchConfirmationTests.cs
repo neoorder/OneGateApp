@@ -34,7 +34,12 @@ public class SearchConfirmationTests
     public async Task ConfirmationUsesCurrentTextBeforePendingDebounce(string query, string? expected, int resultCount)
     {
         Commands.LaunchDApp.Last = null;
-        var catalog = new CachedCollection<DApp> { new() { Name = "Alpha" }, new() { Name = "Beta" } };
+        var catalog = new CachedCollection<DApp>
+        {
+            new() { Name = "Alpha" },
+            new() { Name = "Beta" },
+            new() { Name = "Beta hidden", IsHiddenFromCatalog = true }
+        };
         var page = new GlobalSearchPage(new TestServices(catalog), new(), new());
         await page.LoadForTestAsync();
         page.ChangeQueryForTest("Alpha");
