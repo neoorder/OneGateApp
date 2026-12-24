@@ -9,6 +9,7 @@ public class ContentPage
     protected virtual void OnDisappearing() { }
     protected void OnPropertyChanged(string? name = null) { }
 }
+public sealed class Button { public bool IsEnabled { get; set; } = true; }
 public sealed class TappedEventArgs : EventArgs { public object Parameter { get; init; } = null!; }
 public sealed class Shell
 {
@@ -44,15 +45,30 @@ namespace NeoOrder.OneGate.Data
 }
 namespace NeoOrder.OneGate.Services
 {
+    // The paging scenarios have no fungible holdings.
+    public static class AssetPrices
+    {
+        public static decimal? GetTotal(IEnumerable<AssetInfo> assets) => assets.Any() ? throw new NotSupportedException() : 0m;
+    }
     public sealed class TokenManager(Func<CancellationToken, IAsyncEnumerable<NFT[]>> pages)
     {
-        public Task<IReadOnlyList<AssetInfo>> LoadAssetsAsync() => Task.FromResult<IReadOnlyList<AssetInfo>>([]);
+        public Task<IReadOnlyList<AssetInfo>> LoadAssetsAsync(bool includeHiddens = false,
+            Action<IReadOnlyList<AssetInfo>>? onBalancesLoaded = null)
+        {
+            IReadOnlyList<AssetInfo> assets = Array.Empty<AssetInfo>();
+            onBalancesLoaded?.Invoke(assets);
+            return Task.FromResult(assets);
+        }
         public IAsyncEnumerable<NFT[]> LoadNFTPagesAsync(bool includeHiddens = false, CancellationToken cancellationToken = default) => pages(cancellationToken);
     }
 }
 namespace NeoOrder.OneGate.Properties
 {
-    public static class Strings { public const string LoadingWalletData = "Loading wallet data"; }
+    public static class Strings
+    {
+        public const string LoadingWalletData = "Loading wallet data";
+        public const string OperationFailed = "Operation failed";
+    }
 }
 namespace CommunityToolkit.Maui.Alerts
 {
