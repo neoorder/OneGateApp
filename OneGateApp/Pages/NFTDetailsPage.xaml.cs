@@ -23,7 +23,7 @@ public partial class NFTDetailsPage : ContentPage, IQueryAttributable
         NFT = (NFT)query["nft"];
     }
 
-    async void OnHideClicked(object sender, EventArgs e)
+    async void OnHideClicked(object? sender, EventArgs e)
     {
         await tokenManager.HideTokenAsync(NFT.TokenInfo!.Hash);
         GlobalStates.Invalidate<WalletPage>();
@@ -31,7 +31,7 @@ public partial class NFTDetailsPage : ContentPage, IQueryAttributable
         await Toast.Show(Strings.AssetHidden);
     }
 
-    async void OnSendClicked(object sender, EventArgs e)
+    async void OnSendClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("//wallet/nft/details/send", new Dictionary<string, object> { ["nft"] = NFT });
     }

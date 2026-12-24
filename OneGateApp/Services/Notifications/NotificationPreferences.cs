@@ -1,3 +1,5 @@
+using NeoOrder.OneGate.Services.Messaging;
+
 namespace NeoOrder.OneGate.Services.Notifications;
 
 /// <summary>The notification master switch applies to this installation, including headless Windows activation.</summary>
@@ -20,7 +22,9 @@ internal static class NotificationPreferences
     }
 
     internal static bool Allows(IReadOnlyDictionary<string, string> data) => Enabled
-        && (!data.TryGetValue("og_device", out var deviceId) || IsChatEnabled(deviceId));
+        && (!data.TryGetValue("og_device", out var deviceId) || IsChatEnabled(deviceId))
+        && (!data.TryGetValue("og_kind", out var kind) || kind != "direct"
+            || !data.TryGetValue("og_from", out var sender) || !ChatBlockList.Contains(sender));
 
     static string ChatKey(string deviceId) => "onegate.notifications.chat." + deviceId;
 
