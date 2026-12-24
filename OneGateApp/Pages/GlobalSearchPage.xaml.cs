@@ -133,7 +133,7 @@ public partial class GlobalSearchPage : ContentPage
         }
     }
 
-    void OnSearchTextChanged(object sender, TextChangedEventArgs e)
+    void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
         query = e.NewTextValue ?? "";
         ErrorText = null;
@@ -152,7 +152,7 @@ public partial class GlobalSearchPage : ContentPage
         });
     }
 
-    async void OnSearchButtonPressed(object sender, EventArgs e)
+    async void OnSearchButtonPressed(object? sender, EventArgs e)
     {
         if (openingResult) return;
         searchVersion++;
@@ -161,7 +161,7 @@ public partial class GlobalSearchPage : ContentPage
             await OpenResultAsync(Results[0]);
     }
 
-    async void OnResultTapped(object sender, TappedEventArgs e)
+    async void OnResultTapped(object? sender, TappedEventArgs e)
     {
         // A row from the previous query can still be visible during the debounce.
         if (resultsVersion == searchVersion && e.Parameter is GlobalSearchResult result)

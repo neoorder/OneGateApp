@@ -36,7 +36,7 @@ public partial class ReceivePage : ContentPage, IQueryAttributable
             Asset = (string)asset;
     }
 
-    async void OnShareQRCode(object sender, EventArgs e)
+    async void OnShareQRCode(object? sender, EventArgs e)
     {
         string fileName = $"onegate-request-{DateTime.Now:yyyyMMdd-HHmmss}.png";
         string path = Path.Combine(FileSystem.CacheDirectory, fileName);
@@ -57,7 +57,7 @@ public partial class ReceivePage : ContentPage, IQueryAttributable
         });
     }
 
-    async void OnSaveToPhotoLibrary(object sender, EventArgs e)
+    async void OnSaveToPhotoLibrary(object? sender, EventArgs e)
     {
         string fileName = $"{DateTime.Now:yyyy-MM-dd HHmmss}.png";
         var result = await qrCodeCard.CaptureAsync();

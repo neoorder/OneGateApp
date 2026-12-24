@@ -203,7 +203,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnSelectAsset(object sender, TappedEventArgs e)
+    async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
         if (Assets is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
@@ -213,32 +213,32 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (result.Result is not null) SelectedAsset = result.Result;
     }
 
-    async void OnSelectContact(object sender, EventArgs e)
+    async void OnSelectContact(object? sender, EventArgs e)
     {
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectContactPopup>();
         var result = await this.ShowPopupAsync<Contact?>(popup);
         if (result.Result is not null) ToAddress = result.Result.Address;
     }
 
-    void OnValidateAddress(object sender, CustomValidationEventArgs e)
+    void OnValidateAddress(object? sender, CustomValidationEventArgs e)
     {
         e.IsValid = e.Value is string address && TryReadAddress(address, out _);
     }
 
-    void OnSelectAllBalance(object sender, EventArgs e)
+    void OnSelectAllBalance(object? sender, EventArgs e)
     {
         Amount = decimal.Parse(SelectedAsset.DecimalBalance.ToString());
     }
 
-    void OnValidateAmount(object sender, CustomValidationEventArgs e)
+    void OnValidateAmount(object? sender, CustomValidationEventArgs e)
     {
         string text = (string)e.Value!;
         e.IsValid = BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
-        Submit submit = (Submit)sender;
+        if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;

@@ -14,7 +14,7 @@ public partial class CreateWalletPage : ContentPage
         BindingContext = new WalletCreationContext();
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         Page page = serviceProvider.GetServiceOrCreateInstance<GenerateMnemonicPage>();
         page.BindingContext = BindingContext;
