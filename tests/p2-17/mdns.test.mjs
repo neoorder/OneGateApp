@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
+import os from "node:os";
+import { setImmediate } from "node:timers/promises";
 import { EventEmitter } from "node:events";
 import { ONEGATE_MDNS_SERVICE, RemoteDebuggerAdvertiser } from "../../OneGate.Codex/onegate/skills/onegate-dapp-debug/scripts/runtime/remote-debugger-advertiser.mjs";
 
@@ -19,15 +21,17 @@ async function startAdvertiser(t) {
   const socket = new EventEmitter();
   const sent = [];
   socket.bind = (_, __, callback) => callback();
-  socket.addMembership = socket.setMulticastTTL = () => {};
+  socket.addMembership = socket.setMulticastTTL = socket.setMulticastInterface = () => {};
   socket.send = (packet, _, __, callback) => { sent.push(packet); callback(); };
   socket.close = callback => callback();
+  t.mock.method(os, "networkInterfaces", () => ({}));
   t.mock.method(dgram, "createSocket", () => socket);
   const advertiser = new RemoteDebuggerAdvertiser({
     debuggerId: "Test", debuggerName: "Test", port: 12345, addresses: ["192.168.1.2"],
   });
   t.after(() => advertiser.stop());
   await advertiser.start();
+  await setImmediate();
   assert.equal(sent.length, 1);
   return { socket, sent };
 }
@@ -35,15 +39,20 @@ async function startAdvertiser(t) {
 test("ignore announcements, unrelated traffic and incomplete questions", async t => {
   const { socket, sent } = await startAdvertiser(t);
   const service = question(ONEGATE_MDNS_SERVICE, 12);
-  socket.emit("message", sent[0]);
-  socket.emit("message", Buffer.from("_onegate-debug garbage"));
-  socket.emit("message", query(question("_other._tcp.local", 12)));
-  socket.emit("message", query(question(ONEGATE_MDNS_SERVICE, 1)));
-  socket.emit("message", query(question(ONEGATE_MDNS_SERVICE, 12, 3)));
-  socket.emit("message", query(service).subarray(0, -1));
-  socket.emit("message", query(service, Buffer.from([0xc0])));
-  socket.emit("message", query(Buffer.from([0xc0, 12, 0, 12, 0, 1])));
-  assert.equal(sent.length, 1);
+  for (const packet of [
+    sent[0],
+    Buffer.from("_onegate-debug garbage"),
+    query(question("_other._tcp.local", 12)),
+    query(question(ONEGATE_MDNS_SERVICE, 1)),
+    query(question(ONEGATE_MDNS_SERVICE, 12, 3)),
+    query(service).subarray(0, -1),
+    query(service, Buffer.from([0xc0])),
+    query(Buffer.from([0xc0, 12, 0, 12, 0, 1])),
+  ]) {
+    socket.emit("message", packet);
+    await setImmediate();
+    assert.equal(sent.length, 1);
+  }
 });
 
 test("answer service, instance and host questions once per packet", async t => {
@@ -62,6 +71,7 @@ test("answer service, instance and host questions once per packet", async t => {
   ]) {
     const before = sent.length;
     socket.emit("message", packet);
+    await setImmediate();
     assert.equal(sent.length, before + 1);
   }
 });

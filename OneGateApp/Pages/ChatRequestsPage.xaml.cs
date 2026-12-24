@@ -66,7 +66,7 @@ public partial class ChatRequestsPage : ContentPage
         base.OnDisappearing();
     }
 
-    async void OnRetryClicked(object sender, EventArgs e)
+    async void OnRetryClicked(object? sender, EventArgs e)
     {
         if (CanRetry) await (loadTask = LoadAsync());
     }
@@ -84,7 +84,7 @@ public partial class ChatRequestsPage : ContentPage
         await (loadTask = LoadAsync(silent: true));
     }
 
-    async void OnRequestTapped(object sender, TappedEventArgs e)
+    async void OnRequestTapped(object? sender, TappedEventArgs e)
     {
         if (!CanUseRequests || e.Parameter is not ChatRequestViewModel request
             || !allRequests.Contains(request) || request.LocalAccountId != localAccountId) return;
@@ -106,12 +106,12 @@ public partial class ChatRequestsPage : ContentPage
         }
     }
 
-    async void OnAcceptClicked(object sender, EventArgs e)
+    async void OnAcceptClicked(object? sender, EventArgs e)
     {
         if (sender is Button { CommandParameter: ChatRequestViewModel request }) await RespondAsync(request, true);
     }
 
-    async void OnIgnoreClicked(object sender, EventArgs e)
+    async void OnIgnoreClicked(object? sender, EventArgs e)
     {
         if (sender is Button { CommandParameter: ChatRequestViewModel request }) await RespondAsync(request, false);
     }

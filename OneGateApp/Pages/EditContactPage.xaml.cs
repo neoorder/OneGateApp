@@ -81,9 +81,9 @@ public partial class EditContactPage : ContentPage, IQueryAttributable
         ErrorText = null;
     }
 
-    async void OnSubmitted(object sender, EventArgs e) => await UpdateContactAsync(delete: false);
+    async void OnSubmitted(object? sender, EventArgs e) => await UpdateContactAsync(delete: false);
 
-    async void OnDelete(object sender, EventArgs e) => await UpdateContactAsync(delete: true);
+    async void OnDelete(object? sender, EventArgs e) => await UpdateContactAsync(delete: true);
 
     async Task UpdateContactAsync(bool delete)
     {
@@ -162,7 +162,7 @@ public partial class EditContactPage : ContentPage, IQueryAttributable
         finally { IsWorking = false; }
     }
 
-    void OnValidateLabelDuplicity(object sender, CustomValidationEventArgs e)
+    void OnValidateLabelDuplicity(object? sender, CustomValidationEventArgs e)
     {
         e.IsValid = addressBookService.IsLabelAvailable(e.Value as string, Contact.Address);
         if (!e.IsValid)
