@@ -7,6 +7,7 @@ using NeoOrder.OneGate.Models;
 public class ContentPage
 {
     public TestDispatcher Dispatcher { get; } = new();
+    public void Appear() => OnAppearing();
     protected virtual void OnAppearing() { }
     protected virtual void OnDisappearing() { }
     protected virtual void OnSizeAllocated(double width, double height) { }
@@ -38,7 +39,11 @@ public class TestServices(params object[] services) : IServiceProvider
 namespace CommunityToolkit.Maui.Alerts { }
 namespace NeoOrder.OneGate.Controls
 {
-    public static class Toast { public static Task Show(string text) => Task.CompletedTask; }
+    public static class Toast
+    {
+        public static int Calls { get; set; }
+        public static Task Show(string text) { Calls++; return Task.CompletedTask; }
+    }
 }
 namespace NeoOrder.OneGate.Controls.Views
 {
@@ -120,7 +125,7 @@ namespace NeoOrder.OneGate.Services
     public static class Extensions
     {
         public static T GetServiceOrCreateInstance<T>(this IServiceProvider services) => (T)services.GetService(typeof(T))!;
-        public static bool ShouldRefresh(this ContentPage page) => false;
+        public static bool ShouldRefresh(this ContentPage page) => true;
     }
 }
 namespace NeoOrder.OneGate.Properties { public static class Strings { public static string All => "All"; } }

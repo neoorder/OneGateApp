@@ -123,6 +123,62 @@ public class OfflineCatalogTests
         Assert.False(loading.IsLoading);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DiskCatalogRendersWithSafeDefaultsWhilePreferencesArePending(bool games)
+    {
+        var settings = new TaskCompletionSource();
+        var database = new ApplicationDbContext();
+        database.Settings.ReadGate = settings.Task;
+        var catalog = new CachedCollection<DApp>();
+        catalog.Load = () =>
+        {
+            catalog.Add(new DApp { Id = 1, IsGamingApp = games });
+            catalog.Add(new DApp { Id = 2, IsGamingApp = games, IsInDevelopment = true });
+            return Task.CompletedTask;
+        };
+        object page = games ? new GamingPage(new TestServices(catalog), database, new(database))
+            : new DAppsPage(new TestServices(catalog), database, new(database));
+        try
+        {
+            Assert.True(Loading(page).IsLoading);
+            Assert.Equal(1, Assert.Single(Items(page)).Id);
+        }
+        finally { settings.SetResult(); await Idle(Loading(page)); }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PreferenceChangeDuringNetworkLoadIsNotLost(bool games)
+    {
+        var (catalog, database) = await PermissiveCatalog(games);
+        var network = new TaskCompletionSource();
+        catalog.Load = () => network.Task;
+        ContentPage page = games ? new GamingPage(new TestServices(catalog), database, new(database))
+            : new DAppsPage(new TestServices(catalog), database, new(database));
+        Assert.Equal(3, Items(page).Length);
+        await database.Settings.PutAsync(DAppCatalogPolicy.AllowRestrictedContentKey, false);
+        await database.Settings.PutAsync(DAppCatalogPolicy.DeveloperModeKey, false);
+        page.Appear();
+        page.Appear();
+        try { Assert.Equal(1, Assert.Single(Items(page)).Id); }
+        finally { network.SetResult(); await Idle(Loading(page)); }
+        Assert.Equal(1, Assert.Single(Items(page)).Id);
+        Assert.Equal(2, catalog.ForcedRequests.Count);
+    }
+
+    [Fact]
+    public void InlineRetryDoesNotAlsoShowRawFailureText()
+    {
+        NeoOrder.OneGate.Controls.Toast.Calls = 0;
+        var catalog = new CachedCollection<DApp> { Load = () => throw new HttpRequestException("Offline") };
+        var page = new GamingPage(new TestServices(catalog), new(), new());
+        Assert.True(page.LoadingService.HasError);
+        Assert.Equal(0, NeoOrder.OneGate.Controls.Toast.Calls);
+    }
+
     [Fact]
     public void GamesShowExpiredCachedItemsWhenNetworkRefreshFails()
     {

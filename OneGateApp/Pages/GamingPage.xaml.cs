@@ -3,7 +3,6 @@ using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Collections.ObjectModel;
-using System.Runtime.ExceptionServices;
 using TabBar = NeoOrder.OneGate.Controls.Views.TabBar;
 
 namespace NeoOrder.OneGate.Pages;
@@ -31,7 +30,7 @@ public partial class GamingPage : ContentPage
 
     public GamingPage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, DAppUsageService dappUsage)
     {
-        this.LoadingService = new(LoadCatalogAsync);
+        this.LoadingService = new(LoadSettingsAsync, LoadDAppsAsync) { ShowErrorToast = false };
         this.dbContext = dbContext;
         this.dappUsage = dappUsage;
         this.DApps = serviceProvider.GetServiceOrCreateInstance<CachedCollection<DApp>>();
@@ -40,7 +39,6 @@ public partial class GamingPage : ContentPage
         // Disable the search handler on Windows because it can cause layout issues there.
         Shell.SetSearchHandler(this, null);
 #endif
-        LoadingService.Loaded += OnDataLoaded;
         DApps.CollectionLoaded += OnDataLoaded;
         LoadingService.BeginLoad();
     }
@@ -49,7 +47,10 @@ public partial class GamingPage : ContentPage
     {
         base.OnAppearing();
         if (this.ShouldRefresh())
-            LoadingService.BeginLoad();
+        {
+            if (LoadingService.IsLoading) ResetCatalogPolicy();
+            LoadingService.RequestRefresh();
+        }
         else
             LoadRecentGames();
     }
@@ -60,35 +61,25 @@ public partial class GamingPage : ContentPage
         UpdateGamesItemsLayout(width);
     }
 
-    async Task LoadCatalogAsync()
+    void ResetCatalogPolicy()
     {
-        // Do not leave a previous permissive policy visible while settings are
-        // loading. A failed read remains restricted rather than reusing old flags.
         allowRestrictedContent = false;
         developerModeEnabled = false;
-        OnDataLoaded(this, EventArgs.Empty);
-        Exception? settingsFailure = null;
-        try { await LoadSettingsAsync(); }
-        catch (Exception ex) { settingsFailure = ex; }
-        finally
-        {
-            // An already loaded/shared collection will not send another disk-load
-            // event, and an offline refresh will not send a success event either.
-            OnDataLoaded(this, EventArgs.Empty);
-        }
-        await LoadDAppsAsync();
-        if (settingsFailure is not null)
-            ExceptionDispatchInfo.Capture(settingsFailure).Throw();
+        if (DApps.Count > 0) OnDataLoaded(this, EventArgs.Empty);
     }
 
     async Task LoadSettingsAsync()
     {
+        // The disk cache can arrive while the preference reads are still pending.
+        ResetCatalogPolicy();
         bool allowRestrictedContent = await DAppCatalogPolicy.GetAllowRestrictedContentAsync(dbContext);
         bool developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
         List<int> recent = await dappUsage.GetRecentIdsAsync(isGame: true);
+        if (LoadingService.RefreshPending) return;
         this.allowRestrictedContent = allowRestrictedContent;
         this.developerModeEnabled = developerModeEnabled;
         GamesIdRecent = recent;
+        if (DApps.Count > 0) OnDataLoaded(this, EventArgs.Empty);
     }
 
     async Task LoadDAppsAsync()
