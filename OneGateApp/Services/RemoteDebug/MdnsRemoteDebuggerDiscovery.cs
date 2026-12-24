@@ -80,9 +80,8 @@ sealed class MdnsRemoteDebuggerDiscovery : IAsyncDisposable
             if (!TryReadName(packet, ref offset, packet.Length, out _) || offset + 4 > packet.Length) return;
             offset += 4;
         }
-        Dictionary<string, (string Host, int Port)> services = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, int> servicePorts = new(StringComparer.OrdinalIgnoreCase);
         Dictionary<string, string> debuggerIds = new(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, IPAddress> addresses = new(StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < recordCount; i++)
         {
             if (!TryReadName(packet, ref offset, packet.Length, out string name)) return;
@@ -100,7 +99,7 @@ sealed class MdnsRemoteDebuggerDiscovery : IAsyncDisposable
                 int nameOffset = dataOffset + 6;
                 if (!TryReadName(packet, ref nameOffset, dataOffset + dataLength, out string host)
                     || nameOffset != dataOffset + dataLength) return;
-                if (port > 0 && host.Length > 0) services[name] = (host, port);
+                if (port > 0 && host.Length > 0) servicePorts[name] = port;
             }
             else if (type == 16 && debuggerRecord)
             {
@@ -116,17 +115,12 @@ sealed class MdnsRemoteDebuggerDiscovery : IAsyncDisposable
                         debuggerIds[name] = value[11..];
                 }
             }
-            else if (type == 1 && dataLength == 4)
-            {
-                addresses[name] = new IPAddress(packet.AsSpan(dataOffset, 4));
-            }
             offset += dataLength;
         }
-        foreach (var (instance, service) in services)
+        foreach (var (instance, port) in servicePorts)
         {
             if (!debuggerIds.TryGetValue(instance, out string? debuggerId) || string.IsNullOrWhiteSpace(debuggerId)) continue;
-            IPAddress address = addresses.GetValueOrDefault(service.Host) ?? sourceAddress;
-            RemoteDebuggerDiscovered?.Invoke(debuggerId, address.ToString(), service.Port);
+            RemoteDebuggerDiscovered?.Invoke(debuggerId, sourceAddress.ToString(), port);
         }
     }
 

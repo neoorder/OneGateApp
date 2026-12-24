@@ -101,7 +101,7 @@ public partial class TabBar : ContentView
         }
     }
 
-    void Tab_Tapped(object sender, TappedEventArgs e)
+    void Tab_Tapped(object? sender, TappedEventArgs e)
     {
         if (sender is Border { Content: Label label })
             SelectedTab = label.Text;

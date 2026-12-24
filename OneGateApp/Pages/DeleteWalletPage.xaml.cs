@@ -22,7 +22,7 @@ public partial class DeleteWalletPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         var popup = serviceProvider.GetServiceOrCreateInstance<ConfirmationPopup>();
         popup.Title = Strings.DeleteWallet;

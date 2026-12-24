@@ -1,6 +1,7 @@
 using Meshline.Models.Client;
 using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 using System.Diagnostics;
 
@@ -22,15 +23,16 @@ public sealed partial class MessagingService
         }
     }
 
-    public void QueueTextMessage(string localAccountId, string address, string text, MessageRef? replyTo = null)
+    internal Guid QueueChatMessage(string localAccountId, string address, ChatMessageContent content, MessageRef? replyTo = null)
     {
-        if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException(Strings.ChatMessageEmpty, nameof(text));
+        if (string.IsNullOrWhiteSpace(content.Text)) throw new ArgumentException(Strings.ChatMessageEmpty, nameof(content));
         ValidatePendingAccount(localAccountId);
         string recipient = GetContactAccountId(address);
         if (replyTo is not null && replyTo.Sender != localAccountId && replyTo.Sender != recipient)
             throw new InvalidOperationException(Strings.ChatQuotedMessageUnavailable);
-        var message = new PendingChatMessage(Guid.NewGuid(), localAccountId, address.Trim(), text, DateTimeOffset.UtcNow)
+        var message = new PendingChatMessage(Guid.NewGuid(), localAccountId, address.Trim(), content.Text, DateTimeOffset.UtcNow)
         {
+            ContentType = content.ContentType,
             ReplyTo = replyTo
         };
         lock (pendingLock)
@@ -39,13 +41,15 @@ public sealed partial class MessagingService
             SubmitPendingMessage(message);
         }
         NotifyChanged();
+        return message.Id;
     }
 
     public void RetryPendingMessage(Guid id)
     {
         lock (pendingLock)
         {
-            if (!pendingMessages.TryGetValue(id, out var message) || message.ErrorMessage is null || message.SendStatus is not null) return;
+            if (!pendingMessages.TryGetValue(id, out var message) || message.ErrorMessage is null
+                || message.SendStatus is not null) return;
             ValidatePendingAccount(message.LocalAccountId);
             message = message with { ErrorMessage = null, HasSubmissionStarted = false };
             pendingMessages[id] = message;
@@ -99,7 +103,7 @@ public sealed partial class MessagingService
                     await ready;
                     entered = true;
                     if (storageReady is not null) await storageReady;
-                    await SubmitTextMessageAsync(message, cancellation.Token);
+                    await SubmitChatMessageAsync(message, cancellation.Token);
                 }
                 catch (Exception ex)
                 {
@@ -150,7 +154,7 @@ public sealed partial class MessagingService
                 // Restore completed local failures for display and manual retry, without submitting them.
                 var message = new PendingChatMessage(stored.Id, accountId, stored.PeerAddress, stored.Text, createdAt)
                 {
-                    ReplyTo = replyTo, ErrorMessage = stored.ErrorMessage
+                    ContentType = stored.ContentType, ReplyTo = replyTo, ErrorMessage = stored.ErrorMessage
                 };
                 lock (pendingLock) pendingMessages.TryAdd(message.Id, message);
             }
@@ -178,13 +182,13 @@ public sealed partial class MessagingService
                     .ExecuteDeleteAsync();
             else
                 await database.Database.ExecuteSqlAsync($"""
-                    INSERT INTO [UnsentChatMessages]([Id], [LocalAccountId], [PeerAddress], [Text], [CreatedAt],
+                    INSERT INTO [UnsentChatMessages]([Id], [LocalAccountId], [PeerAddress], [Text], [ContentType], [CreatedAt],
                         [ReplyToSenderAccountId], [ReplyToMessageId], [ErrorMessage])
-                    VALUES({message.Id}, {message.LocalAccountId}, {message.Address}, {message.Text}, {message.CreatedAt.UtcDateTime},
+                    VALUES({message.Id}, {message.LocalAccountId}, {message.Address}, {message.Text}, {message.ContentType}, {message.CreatedAt.UtcDateTime},
                         {message.ReplyTo?.Sender}, {message.ReplyTo?.MessageId}, {message.ErrorMessage})
                     ON CONFLICT([Id]) DO UPDATE SET
                         [LocalAccountId] = excluded.[LocalAccountId], [PeerAddress] = excluded.[PeerAddress],
-                        [Text] = excluded.[Text], [CreatedAt] = excluded.[CreatedAt],
+                        [Text] = excluded.[Text], [ContentType] = excluded.[ContentType], [CreatedAt] = excluded.[CreatedAt],
                         [ReplyToSenderAccountId] = excluded.[ReplyToSenderAccountId], [ReplyToMessageId] = excluded.[ReplyToMessageId],
                         [ErrorMessage] = excluded.[ErrorMessage]
                     """);
