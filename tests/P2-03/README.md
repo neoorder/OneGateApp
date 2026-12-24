@@ -2,7 +2,7 @@
 
 Run `dotnet test tests/P2-03/AuthorizationCancellation.Tests.csproj`.
 
-Tests link the production WalletAuthorizationService and use Neo 3.10.0 to
+Tests link the production WalletAuthorizationService and use Neo 3.11.3 to
 create disposable locked/unlocked wallets. Platform prompt doubles inject user
 cancellation, rejection, success and a separate hardware error. No credentials
 or real wallets are accessed. This verifies cancellation semantics rather than

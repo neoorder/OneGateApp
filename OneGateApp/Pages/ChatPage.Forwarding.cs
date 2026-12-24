@@ -15,7 +15,7 @@ public partial class ChatPage
     Func<bool>? forwardRecipientContext;
     ChatForwardRecipient[] allForwardRecipients = [];
 
-    async void OnForwardMessageClicked(object sender, EventArgs e)
+    async void OnForwardMessageClicked(object? sender, EventArgs e)
     {
         if (!showingMessageActions && GetMessageActionParameter(sender) is { } message)
             await ForwardMessageAsync(message);
@@ -32,11 +32,11 @@ public partial class ChatPage
             && searchRevision == messageSearchViewRevision && readerRevision == messageReaderRevision
             && IsCurrentMessageContext(wallet, accountId, address);
         if (!IsCurrent() || !Messages.Contains(message) || !message.CanForwardText) return;
-        // Capture only the text. A quote reference belongs to the source conversation.
-        await ForwardMessageTextAsync(message.CopyText!, accountId!, IsCurrent, error => ErrorText = error);
+        // A quote reference belongs to the source conversation.
+        await ForwardMessageTextAsync(message.Content, accountId!, IsCurrent, error => ErrorText = error);
     }
 
-    async Task ForwardMessageTextAsync(string text, string accountId, Func<bool> isCurrent, Action<string?> setError)
+    async Task ForwardMessageTextAsync(ChatMessageContent content, string accountId, Func<bool> isCurrent, Action<string?> setError)
     {
         if (forwardingMessage || openingMessageLink || sharingMessageText || switchingConversation || !isCurrent()) return;
         forwardingMessage = true;
@@ -61,8 +61,8 @@ public partial class ChatPage
                 setError(Strings.ChatForwardNoContacts);
                 return;
             }
-            await PickForwardRecipientAsync(targets, text, isCurrent,
-                selected => messagingService.QueueTextMessage(accountId, selected.Address, text));
+            await PickForwardRecipientAsync(targets, content.Text, isCurrent,
+                selected => messagingService.QueueChatMessage(accountId, selected.Address, content));
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (isCurrent()) setError(ex.Message); }
@@ -143,7 +143,7 @@ public partial class ChatPage
         return selection.Task;
     }
 
-    void OnForwardRecipientSelected(object sender, SelectionChangedEventArgs e)
+    void OnForwardRecipientSelected(object? sender, SelectionChangedEventArgs e)
     {
         if (!ShowForwardRecipientPicker || ShowForwardRecipientPreview) return;
         if (forwardRecipientContext?.Invoke() != true)
@@ -168,7 +168,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnSendForwardMessageClicked(object sender, EventArgs e)
+    async void OnSendForwardMessageClicked(object? sender, EventArgs e)
     {
         if (forwardRecipientSelection is not { } selection) return;
         if (forwardRecipientContext?.Invoke() != true)
@@ -207,7 +207,7 @@ public partial class ChatPage
         else ForwardRecipientPreview = null;
     }
 
-    void OnCancelForwardRecipientClicked(object sender, EventArgs e)
+    void OnCancelForwardRecipientClicked(object? sender, EventArgs e)
     {
         CloseForwardRecipientPicker();
     }
@@ -236,6 +236,7 @@ public partial class ChatPage
 
     void NotifyForwardRecipientPicker()
     {
+        UpdateStickerContext();
         OnPropertyChanged(nameof(ShowForwardRecipientPicker));
         OnPropertyChanged(nameof(IsChatContentCovered));
         OnPropertyChanged(nameof(CanOpenMessageSearch));
