@@ -1590,4 +1590,10 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ReportReasonSpam" xml:space="preserve"><value>スパム</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>嫌がらせ</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>報告を送信できませんでした。もう一度お試しください。</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>以前の設定を復元</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>お気に入り {0} 件&#xA;最近のアクセス {1} 件&#xA;非表示の資産 {2} 件&#xA;除外したニュースカテゴリ {3} 件&#xA;&#xA;現在の項目は保持されます。不足している項目を復元すると、アップデート後に削除した項目が再び表示されることがあります。</value>
+  </data>
 </root>

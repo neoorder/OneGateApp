@@ -1951,6 +1951,9 @@ namespace NeoOrder.OneGate.Properties {
             }
         }
 
+        internal static string RestorePreferences => ResourceManager.GetString("RestorePreferences", resourceCulture);
+        internal static string RestorePreferencesPreview => ResourceManager.GetString("RestorePreferencesPreview", resourceCulture);
+
         /// <summary>
         ///   查找类似 New version available 的本地化字符串。
         /// </summary>

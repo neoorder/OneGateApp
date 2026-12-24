@@ -1590,4 +1590,10 @@ Adres: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Intimidatie</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>De melding kon niet worden ingediend. Probeer het opnieuw.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Vorige voorkeuren herstellen</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favorieten {0}&#xA;Recente bezoeken {1}&#xA;Verborgen activa {2}&#xA;Uitgesloten nieuwscategorieën {3}&#xA;&#xA;De huidige items blijven behouden. Bij het herstellen van ontbrekende items kunnen items terugkomen die je na de update hebt verwijderd.</value>
+  </data>
 </root>

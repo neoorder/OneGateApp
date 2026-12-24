@@ -16,4 +16,10 @@ public partial class ApplicationDbContext(DbContextOptions<ApplicationDbContext>
     public DbSet<UnsentChatMessage> UnsentChatMessages { get; set; }
     public DbSet<Contact> Contacts { get; set; }
     public DbSet<ActivityRecord> ActivityRecords { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DAppRecentVisit>().Property(p => p.NeedsClassification)
+            .HasDefaultValue(false).ValueGeneratedNever();
+    }
 }

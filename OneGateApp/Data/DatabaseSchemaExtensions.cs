@@ -92,6 +92,14 @@ static class DatabaseSchemaExtensions
             var relationalConnection = dbContext.GetService<IRelationalConnection>();
             foreach (var command in commands)
                 await command.ExecuteNonQueryAsync(relationalConnection, cancellationToken: cancellationToken).ConfigureAwait(false);
+
+            // Empty existing tables can reflect deliberate removals. Only a first upgrade is unambiguous.
+            if (dbContext is ApplicationDbContext app && objects.ContainsKey(nameof(app.Settings))
+                && !objects.ContainsKey(nameof(app.DAppFavorites)) && !objects.ContainsKey(nameof(app.DAppRecentVisits))
+                && !objects.ContainsKey(nameof(app.HiddenTokens)) && !objects.ContainsKey(nameof(app.ExcludedNewsCategories))
+                && await LegacyPreferences.ReadAsync(app, cancellationToken).ConfigureAwait(false) is { } preferences)
+                await preferences.ImportAsync(app, cancellationToken).ConfigureAwait(false);
+
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }
         finally

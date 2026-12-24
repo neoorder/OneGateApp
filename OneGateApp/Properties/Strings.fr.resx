@@ -1590,4 +1590,10 @@ Adresse : {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Harcèlement</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Impossible d’envoyer le signalement. Réessayez.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Restaurer les préférences précédentes</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favoris {0}&#xA;Visites récentes {1}&#xA;Actifs masqués {2}&#xA;Catégories d’actualités exclues {3}&#xA;&#xA;Les entrées actuelles seront conservées. La restauration des entrées manquantes peut faire réapparaître des éléments supprimés après la mise à jour.</value>
+  </data>
 </root>

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Models;
+using System.Text.Json;
 
 namespace NeoOrder.OneGate.Services;
 
@@ -48,8 +50,24 @@ public sealed class DAppUsageService(IServiceScopeFactory scopeFactory)
     {
         using var scope = scopeFactory.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var pending = await database.DAppRecentVisits.Where(p => p.NeedsClassification)
+            .Select(p => p.DAppId).ToListAsync(cancellationToken);
+        if (pending.Count > 0)
+        {
+            var catalog = scope.ServiceProvider.GetServiceOrCreateInstance<CachedCollection<DApp>>();
+            try
+            {
+                await catalog.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException or JsonException)
+            {
+                // LoadAsync populates cached entries before refreshing. Leave unknown IDs for a later read.
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            await ClassifyAsync(database, catalog.Where(p => pending.Contains(p.Id)).ToArray(), cancellationToken);
+        }
         return await database.DAppRecentVisits
-            .Where(p => p.IsGame == isGame)
+            .Where(p => !p.NeedsClassification && p.IsGame == isGame)
             .OrderByDescending(p => p.LastOpenedAt)
             .ThenBy(p => p.DAppId)
             .Select(p => p.DAppId)
@@ -76,16 +94,40 @@ public sealed class DAppUsageService(IServiceScopeFactory scopeFactory)
                 INSERT INTO [DAppRecentVisits]([DAppId], [IsGame], [LastOpenedAt])
                 VALUES({dAppId}, {isGame}, {DateTime.UtcNow})
                 ON CONFLICT([DAppId]) DO UPDATE SET
-                    [IsGame] = excluded.[IsGame], [LastOpenedAt] = excluded.[LastOpenedAt]
+                    [IsGame] = excluded.[IsGame], [LastOpenedAt] = excluded.[LastOpenedAt], [NeedsClassification] = 0
                 """, cancellationToken);
-            await database.DAppRecentVisits
-                .Where(p => p.IsGame == isGame)
-                .OrderByDescending(p => p.LastOpenedAt)
-                .ThenBy(p => p.DAppId)
-                .Skip(MaxRecentRecordsPerCategory)
-                .ExecuteDeleteAsync(cancellationToken);
+            await TrimAsync(database, isGame, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
         finally { writeLock.Release(); }
     }
+
+    // The old global list stored only IDs. Resolve them when the catalog is available, never by guessing.
+    async Task ClassifyAsync(ApplicationDbContext database, DApp[] apps, CancellationToken cancellationToken)
+    {
+        if (apps.Length == 0) return;
+        await writeLock.WaitAsync(cancellationToken);
+        try
+        {
+            await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+            foreach (var app in apps)
+            {
+                await database.DAppRecentVisits.Where(p => p.DAppId == app.Id && p.NeedsClassification)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsGame, app.IsGamingApp)
+                        .SetProperty(p => p.NeedsClassification, false), cancellationToken);
+            }
+            await TrimAsync(database, false, cancellationToken);
+            await TrimAsync(database, true, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        finally { writeLock.Release(); }
+    }
+
+    static Task TrimAsync(ApplicationDbContext database, bool isGame, CancellationToken cancellationToken) =>
+        database.DAppRecentVisits
+            .Where(p => !p.NeedsClassification && p.IsGame == isGame)
+            .OrderByDescending(p => p.LastOpenedAt)
+            .ThenBy(p => p.DAppId)
+            .Skip(MaxRecentRecordsPerCategory)
+            .ExecuteDeleteAsync(cancellationToken);
 }
