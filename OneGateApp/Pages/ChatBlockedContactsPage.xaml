@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:og="http://schemas.neoorder.org/onegate/controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="NeoOrder.OneGate.Pages.ChatBlockedContactsPage"
+             x:DataType="og:ChatBlockedContactsPage"
+             Title="{x:Static og:Strings.ChatBlockedContacts}"
+             SafeAreaEdges="All" Shell.TabBarIsVisible="False">
+    <ContentPage.Resources>
+        <ResourceDictionary Source="../Resources/Styles/ChatSettings.xaml" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*" RowSpacing="14" Margin="16,12,16,0" MaximumWidthRequest="520">
+        <Border StrokeShape="RoundRectangle 14" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" Padding="14,12">
+            <Grid ColumnDefinitions="24,*" ColumnSpacing="12">
+                <Path WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center" Aspect="Uniform"
+                      Stroke="{toolkit:AppThemeResource Primary}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                      StrokeLineCap="Round" Opacity="0.75" AutomationProperties.IsInAccessibleTree="False"
+                      Data="M12,2 L20,5.5 V11.5 C20,16.2 16.9,20.1 12,22 C7.1,20.1 4,16.2 4,11.5 V5.5 Z M8.5,12 L11,14.5 L15.5,10" />
+                <Label Grid.Column="1" Text="{x:Static og:Strings.ChatBlockDetails}" FontSize="13" VerticalOptions="Center" LineBreakMode="WordWrap" />
+            </Grid>
+        </Border>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Contacts}" IsEnabled="{Binding CanUnblock}" SelectionMode="None" Margin="0,0,0,12">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Spacing="12" Margin="20,36,20,12" HorizontalOptions="Center" VerticalOptions="Start">
+                    <Border StrokeShape="Ellipse" BackgroundColor="{toolkit:AppThemeResource TextBox}"
+                            WidthRequest="60" HeightRequest="60" HorizontalOptions="Center">
+                        <Image Source="empty.png" WidthRequest="24" HeightRequest="24" AutomationProperties.IsInAccessibleTree="False" />
+                    </Border>
+                    <Label Text="{x:Static og:Strings.ChatNoBlockedContacts}" FontSize="16" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="og:BlockedChatContact">
+                    <Border Style="{StaticResource ChatSettingsCard}" Padding="12">
+                        <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="10">
+                            <og:ChatAvatarView DisplayName="{Binding Name}" WidthRequest="40" HeightRequest="40"
+                                               VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" IsVisible="{Binding HasName}" FontSize="15" FontAttributes="Bold"
+                                       LineBreakMode="CharacterWrap" />
+                                <Label Text="{Binding Address}" StyleClass="Secondary" FontSize="12" LineBreakMode="CharacterWrap">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding HasName}" Value="False">
+                                            <Setter Property="FontSize" Value="13" />
+                                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Primary}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="2" Text="{x:Static og:Strings.ChatUnblockPeer}" StyleClass="Link"
+                                    TextColor="{toolkit:AppThemeResource Primary}" BackgroundColor="{toolkit:AppThemeResource TextBox}"
+                                    FontSize="13" FontAttributes="Bold" CornerRadius="20" Padding="12,8" MinimumHeightRequest="44"
+                                    MinimumWidthRequest="44" MaximumWidthRequest="128" LineBreakMode="WordWrap" VerticalOptions="Center"
+                                    SemanticProperties.Hint="{Binding Title}" CommandParameter="{Binding Address}" Clicked="OnUnblockClicked" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

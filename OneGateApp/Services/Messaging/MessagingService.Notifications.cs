@@ -47,8 +47,9 @@ public sealed partial class MessagingService
         if (current?.Device is not { } device || current.Route is not { } route || !ReferenceEquals(sender, current.MessageManager)) return;
         string deviceId = device.GetDeviceId(registry.Context);
         if (notificationSync.Capture(route.RelayId) is not { } generation || !CanNotify(current, route.RelayId, deviceId, generation)) return;
+        var blockedAccounts = ChatBlockList.Read();
         foreach (var message in args.Messages)
-            if (message.Recipient == AccountId && message.Key.Sender != AccountId)
+            if (message.Recipient == AccountId && message.Key.Sender != AccountId && !blockedAccounts.Contains(message.Key.Sender))
                 notificationQueue?.Writer.TryWrite(new(route.RelayId, message.Key.Sender, message.Key.MessageId, deviceId, generation, null));
     }
 

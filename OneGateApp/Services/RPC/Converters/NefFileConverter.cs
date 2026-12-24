@@ -17,7 +17,7 @@ class NefFileConverter : JsonConverter<NefFile>
             Compiler = obj["compiler"]!.GetValue<string>(),
             Source = obj["source"]!.GetValue<string>(),
             Tokens = obj["tokens"].Deserialize<MethodToken[]>(options)!,
-            Script = obj["script"].Deserialize<byte[]>(options),
+            Script = obj["script"].Deserialize<byte[]>(options) ?? [],
             CheckSum = obj["checksum"]!.GetValue<uint>()
         };
     }
