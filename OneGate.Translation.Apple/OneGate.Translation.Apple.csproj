@@ -15,4 +15,5 @@
       <SmartLink>true</SmartLink>
     </XcodeProject>
   </ItemGroup>
+  <Import Project="..\RemoteXcodeProject.targets" Condition="$([MSBuild]::IsOSPlatform('windows'))" />
 </Project>

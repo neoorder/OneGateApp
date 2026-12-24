@@ -14,6 +14,12 @@ for your target platforms.
   and deploy with the **Windows Machine** MSIX profile in Visual Studio.
 - **iOS and Mac Catalyst** — Use a Mac with Xcode matching the [.NET Apple workload](https://aka.ms/xcode-requirement).
   Use your own signing identities and provisioning profiles for device and distribution builds.
+  For iOS builds on Windows, connect to the Mac with Visual Studio's **Pair to Mac**.
+
+Declare each Swift framework as an `XcodeProject` in its binding project and set `SchemeName`
+to the shared Xcode scheme matching the framework's product name. For Windows builds, import
+[`RemoteXcodeProject.targets`](RemoteXcodeProject.targets) as shown in the
+[translation binding](OneGate.Translation.Apple/OneGate.Translation.Apple.csproj).
 
 Open [OneGateApp.slnx](OneGateApp.slnx), restore packages, and select `OneGateApp` as the startup project.
 You can also build Android from the repository root with this command.
