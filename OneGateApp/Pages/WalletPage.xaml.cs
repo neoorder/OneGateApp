@@ -36,6 +36,7 @@ public partial class WalletPage : ContentPage
 
     protected override void OnAppearing()
     {
+        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         base.OnAppearing();
         if (this.ShouldRefresh())
             LoadingService.BeginLoad();
@@ -43,8 +44,22 @@ public partial class WalletPage : ContentPage
 
     async void OnToggleShowBalance(object? sender, EventArgs e)
     {
-        ShowBalance = !ShowBalance;
-        await dbContext.Settings.PutAsync("wallet/showBalance", ShowBalance);
+        if (sender is not Button { IsEnabled: true } toggle) return;
+        toggle.IsEnabled = false;
+        try
+        {
+            bool show = !ShowBalance;
+            await dbContext.Settings.PutAsync("wallet/showBalance", show);
+            ShowBalance = show;
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+        }
+        finally
+        {
+            toggle.IsEnabled = true;
+        }
     }
 
     Task RefreshWallet()

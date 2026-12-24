@@ -10,6 +10,7 @@ namespace NeoOrder.OneGate.Pages;
 
 public partial class AssetDetailsPage : ContentPage, IQueryAttributable
 {
+    readonly ApplicationDbContext dbContext;
     readonly TokenManager tokenManager;
 
     public required AssetInfo Asset { get; set { field = value; OnPropertyChanged(); } }
@@ -17,9 +18,16 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
 
     public AssetDetailsPage(ApplicationDbContext dbContext, TokenManager tokenManager)
     {
+        this.dbContext = dbContext;
         this.tokenManager = tokenManager;
         ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
+        base.OnAppearing();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)

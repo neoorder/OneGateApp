@@ -50,7 +50,8 @@
                         <Grid ColumnDefinitions="auto,*,auto" RowDefinitions="auto,auto" ColumnSpacing="14" RowSpacing="4" Padding="16,14">
                             <Label StyleClass="Icon, Secondary" Text="&#xeadb;" FontSize="20" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="{x:Static og:Strings.PrivacyMode}" FontAttributes="Bold" />
-                            <Switch Grid.Column="2" Grid.RowSpan="2" IsToggled="{Binding IsPrivacyModeEnabled}" Toggled="OnPrivacyModeToggled" VerticalOptions="Center" />
+                            <Switch Grid.Column="2" Grid.RowSpan="2" IsEnabled="{Binding CanChangePrivacyMode}"
+                                    IsToggled="{Binding IsPrivacyModeEnabled, Mode=OneWay}" Toggled="OnPrivacyModeToggled" VerticalOptions="Center" />
                             <Label Grid.Column="1" Grid.Row="1" StyleClass="Secondary" Text="{x:Static og:Strings.PrivacyModeText}" FontSize="12" LineBreakMode="WordWrap" />
                         </Grid>
                         <BoxView HeightRequest="1" />
