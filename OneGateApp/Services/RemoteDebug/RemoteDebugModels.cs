@@ -51,10 +51,13 @@ sealed class RemoteDebugSession(string id, Uri url)
     readonly Dictionary<string, (RemoteDebugPendingRequest Request, TaskCompletionSource<RemoteDebugApprovalResult> Completion)> pending = new(StringComparer.Ordinal);
     long nextLogSequence;
     long nextTraceSequence;
+    IRemoteDebugSessionHost? host;
 
     public string Id { get; } = id;
     public Uri Url { get; } = url;
-    public IRemoteDebugSessionHost? Host { get; set; }
+    public IRemoteDebugSessionHost? Host => Volatile.Read(ref host);
+
+    public bool TryAttachHost(IRemoteDebugSessionHost host) => Interlocked.CompareExchange(ref this.host, host, null) is null;
 
     public JsonObject[] GetLogs(long afterSequence)
     {

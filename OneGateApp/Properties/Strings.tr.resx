@@ -1346,9 +1346,7 @@ Adres: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Kopyala</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Bağlantı sorunu var. Mesaj gönderme ve alma gecikebilir.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Okundu olarak işaretle</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Yeniden düzenle</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Taslağı değiştir</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Mevcut taslak bu mesajla değiştirilsin mi?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Yeniden gönder</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>QR kodum</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Başkalarının size arkadaşlık isteği gönderebilmesi için davetinizi paylaşın.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Son geçerlilik tarihi: {0}</value></data>
@@ -1566,4 +1564,30 @@ Adres: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Değişiklikleri sil</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Dil modelleri</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Yok</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Çıkartmalar ve emojiler</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Çıkartmalar</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Çıkartmayı oynat</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Çıkartma: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Gülme</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>El sallama</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Kutlama</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Şaşkınlık</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Tamam</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Saygıyla selamlama</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Gülmekten ağlamak</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Kırgın</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Sarılma</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Alkış</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Haydi</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Olan biteni izleme</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Klavyeye geç</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Kişiyi engelle</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Engeli kaldır</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Engellenen kişiler</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Bir kişiyi engellediğinizde bu cihazda o kişiyle sohbetiniz listeden gizlenir ve yeni mesajları için bildirim almazsınız.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Engellenen kişi yok</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Hesabı bildir</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Taciz</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Bildirim gönderilemedi. Tekrar deneyin.</value></data>
 </root>

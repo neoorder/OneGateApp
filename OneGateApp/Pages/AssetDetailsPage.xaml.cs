@@ -29,7 +29,7 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
             ToolbarItems.Remove(hideButton);
     }
 
-    async void OnHideClicked(object sender, EventArgs e)
+    async void OnHideClicked(object? sender, EventArgs e)
     {
         await tokenManager.HideTokenAsync(Asset.Token.Hash);
         GlobalStates.Invalidate<WalletPage>();
@@ -37,7 +37,7 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
         await Toast.Show(Strings.AssetHidden);
     }
 
-    async void OnSendClicked(object sender, EventArgs e)
+    async void OnSendClicked(object? sender, EventArgs e)
     {
         await Shell.Current.GoToAsync("//wallet/asset/details/send", new Dictionary<string, object>
         {

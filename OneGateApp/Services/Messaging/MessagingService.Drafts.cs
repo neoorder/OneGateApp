@@ -1,6 +1,7 @@
 using Meshline.Models.Client;
 using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 using System.Diagnostics;
 
@@ -15,7 +16,8 @@ public sealed partial class MessagingService
     public (string Text, MessageRef? ReplyTo) GetChatDraft(string localAccountId, string address)
     {
         lock (draftsLock)
-            return chatDrafts.TryGetValue((localAccountId, address.Trim()), out var draft) ? (draft.Text, draft.ReplyTo) : ("", null);
+            return chatDrafts.TryGetValue((localAccountId, address.Trim()), out var draft)
+                ? (new ChatMessageContent(draft.Text).ToEditorText(), draft.ReplyTo) : ("", null);
     }
 
     public DateTimeOffset? GetChatDraftUpdatedAt(string localAccountId, string address)
@@ -46,8 +48,9 @@ public sealed partial class MessagingService
             }
             else
             {
-                if (chatDrafts.TryGetValue(key, out var draft) && draft.Text == text && draft.ReplyTo == replyTo) return;
-                var updated = new StoredChatDraft(text, DateTimeOffset.UtcNow, replyTo);
+                string plainText = ChatMessageContent.FromEditor(text).Text;
+                if (chatDrafts.TryGetValue(key, out var draft) && draft.Text == plainText && draft.ReplyTo == replyTo) return;
+                var updated = new StoredChatDraft(plainText, DateTimeOffset.UtcNow, replyTo);
                 chatDrafts[key] = updated;
                 pendingDraftWrites[key] = updated;
             }
@@ -192,7 +195,8 @@ public sealed partial class MessagingService
                 else
                     await database.Database.ExecuteSqlAsync($"""
                         INSERT INTO [ChatDrafts]([LocalAccountId], [PeerAddress], [Text], [UpdatedAt], [ReplyToSenderAccountId], [ReplyToMessageId])
-                        VALUES({key.AccountId}, {key.Address}, {draft.Text}, {draft.UpdatedAt.UtcDateTime}, {draft.ReplyTo?.Sender}, {draft.ReplyTo?.MessageId})
+                        VALUES({key.AccountId}, {key.Address}, {draft.Text}, {draft.UpdatedAt.UtcDateTime},
+                            {draft.ReplyTo?.Sender}, {draft.ReplyTo?.MessageId})
                         ON CONFLICT([LocalAccountId], [PeerAddress]) DO UPDATE SET
                             [Text] = excluded.[Text], [UpdatedAt] = excluded.[UpdatedAt],
                             [ReplyToSenderAccountId] = excluded.[ReplyToSenderAccountId], [ReplyToMessageId] = excluded.[ReplyToMessageId]
