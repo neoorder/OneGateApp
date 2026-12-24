@@ -57,7 +57,7 @@ public partial class ChatPage
     public string ReplyDraftTitle { get; private set; } = Strings.ChatQuotedMessage;
     public string ReplyDraftPreview { get; private set; } = Strings.ChatQuotedMessageUnavailable;
 
-    void OnReplyMessageClicked(object sender, EventArgs e)
+    void OnReplyMessageClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { } message) BeginReply(message);
     }
@@ -78,7 +78,7 @@ public partial class ChatPage
         MoveDraftCursorToEnd();
     }
 
-    void OnCancelReplyClicked(object sender, EventArgs e)
+    void OnCancelReplyClicked(object? sender, EventArgs e)
     {
         if (!CanCompose || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)) return;
         SetReplyDraft(null);

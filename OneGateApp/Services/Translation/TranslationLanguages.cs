@@ -49,7 +49,7 @@ public static partial class TranslationLanguages
             if ((source == "zh" || source.Equals("zh-Hant", StringComparison.OrdinalIgnoreCase))
                 && Match("zh-Hans", supported) is { } chineseModel) return (source, chineseModel);
             if (Match(source, supported) is { } match) return (match, match);
-            throw new ChatTranslationException(TranslationFailure.UnsupportedSourceLanguage, [source]);
+            throw new ChatTranslationException(TranslationFailure.UnsupportedSourceLanguage, new[] { source });
         }
         throw new ChatTranslationException(TranslationFailure.SourceLanguageRequired);
     }

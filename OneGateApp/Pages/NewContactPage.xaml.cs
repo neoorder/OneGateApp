@@ -92,9 +92,9 @@ public partial class NewContactPage : ContentPage, IQueryAttributable
         NotifyState();
     });
 
-    async void OnPasteClicked(object sender, EventArgs e) => await ReadInputAsync(scan: false);
+    async void OnPasteClicked(object? sender, EventArgs e) => await ReadInputAsync(scan: false);
 
-    async void OnScanClicked(object sender, EventArgs e) => await ReadInputAsync(scan: true);
+    async void OnScanClicked(object? sender, EventArgs e) => await ReadInputAsync(scan: true);
 
     async Task ReadInputAsync(bool scan)
     {
@@ -128,7 +128,7 @@ public partial class NewContactPage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnSearchClicked(object sender, EventArgs e) => await SearchAsync();
+    async void OnSearchClicked(object? sender, EventArgs e) => await SearchAsync();
 
     async Task SearchAsync()
     {
@@ -208,13 +208,13 @@ public partial class NewContactPage : ContentPage, IQueryAttributable
             throw new InvalidOperationException(Strings.ChatAccountChanged);
     }
 
-    void OnValidateLabelDuplicity(object sender, CustomValidationEventArgs e)
+    void OnValidateLabelDuplicity(object? sender, CustomValidationEventArgs e)
     {
         e.IsValid = addressBookService.IsLabelAvailable(e.Value as string, ResolvedAddress);
         if (!e.IsValid) e.ErrorMessage = Strings.LabelAlreadyExists;
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         if (!isPageVisible || !CanSaveAddress || IsWorking || ResolvedAddress is not { } address) return;
         using var cancellation = new CancellationTokenSource();

@@ -22,7 +22,7 @@ public partial class SwitchWithLabel : ContentView
         InitializeComponent();
     }
 
-    void OnLabelTapped(object sender, TappedEventArgs e)
+    void OnLabelTapped(object? sender, TappedEventArgs e)
     {
         IsToggled = !IsToggled;
     }
