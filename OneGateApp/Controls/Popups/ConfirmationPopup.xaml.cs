@@ -14,12 +14,12 @@ public partial class ConfirmationPopup : MyPopup<bool>
         InitializeComponent();
     }
 
-    async void OnAccept(object sender, EventArgs e)
+    async void OnAccept(object? sender, EventArgs e)
     {
         await CloseAsync(true);
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(false);
     }

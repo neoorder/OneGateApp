@@ -189,7 +189,7 @@ public partial class HomePage : ContentPage
         }
     }
 
-    async void OnSearchClicked(object sender, EventArgs e)
+    async void OnSearchClicked(object? sender, EventArgs e)
     {
         if (SelectedHomeSection == 0)
         {
@@ -220,7 +220,7 @@ public partial class HomePage : ContentPage
         }
     }
 
-    async void OnContactTapped(object sender, TappedEventArgs e)
+    async void OnContactTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is ContactViewModel contact) await OpenContactAsync(contact);
     }
@@ -248,7 +248,7 @@ public partial class HomePage : ContentPage
         finally { openingContact = false; }
     }
 
-    void OnContactsRetryClicked(object sender, EventArgs e)
+    void OnContactsRetryClicked(object? sender, EventArgs e)
     {
         if (!isPageVisible || SelectedHomeSection != 1 || ContactsLoadingService.IsLoading) return;
         refreshContactEntries = true;
@@ -392,7 +392,7 @@ public partial class HomePage : ContentPage
 #endif
     }
 
-    async void OnBannerTapped(object sender, TappedEventArgs e)
+    async void OnBannerTapped(object? sender, TappedEventArgs e)
     {
         string url = (string)e.Parameter!;
         if (LaunchDAppAction.TryCreate(url) is LaunchDAppAction action)
@@ -401,7 +401,7 @@ public partial class HomePage : ContentPage
             await Commands.OpenUrl.ExecuteAsync(url);
     }
 
-    async void OnNewsTapped(object sender, TappedEventArgs e)
+    async void OnNewsTapped(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("//home/news/details", new Dictionary<string, object>
         {
@@ -409,9 +409,9 @@ public partial class HomePage : ContentPage
         });
     }
 
-    void OnNewsSizeChanged(object sender, EventArgs e)
+    void OnNewsSizeChanged(object? sender, EventArgs e)
     {
-        double width = ((CollectionView)sender).Width;
+        if (sender is not CollectionView { Width: var width }) return;
         if (!double.IsFinite(width) || width <= 0) return;
         int span = Math.Max(1, (int)(width / 400));
         if (newsItemsLayout.Span != span) newsItemsLayout.Span = span;

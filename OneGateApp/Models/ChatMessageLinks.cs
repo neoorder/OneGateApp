@@ -9,6 +9,9 @@ static partial class ChatMessageLinks
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex WebAddressPattern();
 
+    public static bool ContainsLink(ChatMessageContent content) =>
+        FindOccurrences(ChatMessageContent.MaskEmojiForLinks(content.Text, content.GetEmojiPositions())).Any();
+
     public static IEnumerable<(int Start, int Length, Uri Uri)> FindOccurrences(string? text)
     {
         if (string.IsNullOrEmpty(text)) yield break;

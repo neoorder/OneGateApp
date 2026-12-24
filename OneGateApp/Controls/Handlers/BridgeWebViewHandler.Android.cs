@@ -14,6 +14,9 @@ namespace NeoOrder.OneGate.Controls.Handlers;
 
 partial class BridgeWebViewHandler
 {
+    IScriptHandler? documentStartScriptRegistration;
+    string? registeredDocumentStartScript;
+
     class ScriptHandler(Action<string> onMessage, Func<string, string> onSyncMessage) : Java.Lang.Object
     {
         [JavascriptInterface]
@@ -181,12 +184,19 @@ partial class BridgeWebViewHandler
     static partial void ConfigureMapper(PropertyMapper<IWebView, IWebViewHandler> mapper)
     {
         mapper[nameof(WebChromeClient)] = MapBridgeWebChromeClient;
+        mapper[nameof(Views.BridgeWebView.DocumentStartScript)] = MapDocumentStartScript;
     }
 
     static void MapBridgeWebChromeClient(IWebViewHandler handler, IWebView webView)
     {
         if (handler is BridgeWebViewHandler bridgeHandler)
             bridgeHandler.PlatformView.SetWebChromeClient(new BridgeWebChromeClient(bridgeHandler));
+    }
+
+    static void MapDocumentStartScript(IWebViewHandler handler, IWebView webView)
+    {
+        if (handler is BridgeWebViewHandler bridgeHandler)
+            bridgeHandler.UpdateDocumentStartScript();
     }
 
     protected override void ConnectHandler(Android.Webkit.WebView platformView)
@@ -196,13 +206,27 @@ partial class BridgeWebViewHandler
         platformView.Settings.JavaScriptEnabled = true;
         platformView.Settings.MediaPlaybackRequiresUserGesture = false;
         platformView.AddJavascriptInterface(new ScriptHandler(BridgeWebView.OnMessage, BridgeWebView.OnSyncMessage), "__OneGateBridge");
-        if (WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript))
-        {
-            string script = Views.BridgeWebView.CreateRpcScript();
-            if (!string.IsNullOrWhiteSpace(BridgeWebView.DocumentStartScript))
-                script += BridgeWebView.DocumentStartScript;
-            WebViewCompat.AddDocumentStartJavaScript(platformView, script, ["*"]);
-        }
+        UpdateDocumentStartScript();
+    }
+
+    void UpdateDocumentStartScript()
+    {
+        if (!WebViewFeature.IsFeatureSupported(WebViewFeature.DocumentStartScript)) return;
+        string? script = BridgeWebView.DocumentStartScript;
+        if (documentStartScriptRegistration is not null && registeredDocumentStartScript == script) return;
+
+        documentStartScriptRegistration?.Remove();
+        documentStartScriptRegistration = WebViewCompat.AddDocumentStartJavaScript(
+            PlatformView, Views.BridgeWebView.CreateRpcScript() + script, ["*"]);
+        registeredDocumentStartScript = script;
+    }
+
+    protected override void DisconnectHandler(Android.Webkit.WebView platformView)
+    {
+        documentStartScriptRegistration?.Remove();
+        documentStartScriptRegistration = null;
+        registeredDocumentStartScript = null;
+        base.DisconnectHandler(platformView);
     }
 }
 #endif

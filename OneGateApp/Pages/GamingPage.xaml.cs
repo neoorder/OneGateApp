@@ -70,9 +70,9 @@ public partial class GamingPage : ContentPage
         await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1), forceRefresh: LoadingService.IsReloading);
     }
 
-    void OnGameTypeChanged(object sender, EventArgs e)
+    void OnGameTypeChanged(object? sender, EventArgs e)
     {
-        ApplyGameTypeFilter((TabBar)sender);
+        if (sender is TabBar tabBar) ApplyGameTypeFilter(tabBar);
     }
 
     void UpdateGamesItemsLayout(double pageWidth)
@@ -137,11 +137,12 @@ public partial class GamingPage : ContentPage
             .ToArray();
     }
 
-    async void OnDetailsClicked(object sender, EventArgs e)
+    async void OnDetailsClicked(object? sender, EventArgs e)
     {
+        if (sender is not Button { CommandParameter: { } dapp }) return;
         await Shell.Current.GoToAsync("//gaming/details", new Dictionary<string, object>
         {
-            ["dapp"] = ((Button)sender).CommandParameter
+            ["dapp"] = dapp
         });
     }
 }
