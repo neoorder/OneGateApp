@@ -12,14 +12,14 @@ public partial class RequestCreateBiometricPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnCreateClicked(object sender, EventArgs e)
+    async void OnCreateClicked(object? sender, EventArgs e)
     {
         GlobalStates.SetReturnPage<CreateBiometricPage>("//home");
         Window.Page = shell;
         await shell.GoToAsync("//home/settings/biometric/create");
     }
 
-    void OnSkipClicked(object sender, EventArgs e)
+    void OnSkipClicked(object? sender, EventArgs e)
     {
         Window.Page = shell;
     }

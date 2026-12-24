@@ -97,7 +97,7 @@ public partial class ChatInvitationPage : ContentPage
         NotifyState();
     }
 
-    async void OnRefreshInvitationClicked(object sender, EventArgs e) => await GenerateAsync();
+    async void OnRefreshInvitationClicked(object? sender, EventArgs e) => await GenerateAsync();
 
     async Task GenerateAsync()
     {
@@ -141,7 +141,7 @@ public partial class ChatInvitationPage : ContentPage
         }
     }
 
-    async void OnCopyInvitationClicked(object sender, EventArgs e)
+    async void OnCopyInvitationClicked(object? sender, EventArgs e)
     {
         UpdateExpiry();
         if (!CanCopyInvitation || invitation is not { } selected || !IsCurrentInvitation(selected)) return;
@@ -153,9 +153,9 @@ public partial class ChatInvitationPage : ContentPage
         }
     }
 
-    async void OnShareInvitationClicked(object sender, EventArgs e) => await ExportInvitationImageAsync(save: false);
+    async void OnShareInvitationClicked(object? sender, EventArgs e) => await ExportInvitationImageAsync(save: false);
 
-    async void OnSaveInvitationClicked(object sender, EventArgs e) => await ExportInvitationImageAsync(save: true);
+    async void OnSaveInvitationClicked(object? sender, EventArgs e) => await ExportInvitationImageAsync(save: true);
 
     async Task ExportInvitationImageAsync(bool save)
     {
@@ -201,7 +201,7 @@ public partial class ChatInvitationPage : ContentPage
         }
     }
 
-    async void OnCopyAddressClicked(object sender, EventArgs e)
+    async void OnCopyAddressClicked(object? sender, EventArgs e)
     {
         if (invitation is not { } selected || !IsCurrentInvitation(selected)) return;
         try { await Commands.Copy.ExecuteAsync(selected.Address); }
