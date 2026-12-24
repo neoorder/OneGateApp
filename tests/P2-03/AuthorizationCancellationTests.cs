@@ -25,6 +25,26 @@ public class AuthorizationCancellationTests
     }
 
     [Fact]
+    public async Task Cancelled_password_prompt_without_biometrics_leaves_wallet_locked()
+    {
+        using var fixture = new WalletFixture(locked: true);
+        Assert.True(await fixture.Service.ClearBiometricCredentialAsync());
+
+        Assert.False(await fixture.Service.RequestAuthorizationAsync(new Page { CancelPrompt = true }, "Export"));
+        Assert.False(fixture.Wallet.IsUnlocked);
+    }
+
+    [Fact]
+    public async Task Invalid_stored_password_does_not_count_as_a_cancelled_prompt()
+    {
+        using var fixture = new WalletFixture(locked: true);
+        DataProtectionService.Unprotect = () => Task.FromResult("incorrect");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Service.RequestAuthorizationAsync(new Page(), "Send"));
+        Assert.False(fixture.Wallet.IsUnlocked);
+    }
+
+    [Fact]
     public async Task Rejected_biometrics_does_not_authorize()
     {
         using var fixture = new WalletFixture(locked: false);

@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 // Exercise the linked production authorization service with real Neo wallet
 // states, replacing only platform prompts, MAUI views and the on-disk database.
-public sealed class Page { public object GetParentWindow() => new(); }
+public sealed class Page
+{
+    public bool CancelPrompt { get; init; }
+    public object GetParentWindow() => new();
+}
 public sealed class EmptyServices : IServiceProvider { public object? GetService(Type type) => null; }
 namespace NeoOrder.OneGate.Services
 {
@@ -36,7 +40,9 @@ namespace CommunityToolkit.Maui.Extensions
     public sealed class PopupResult<T> { public T? Result { get; set; } }
     public static class PopupExtensions
     {
-        public static Task<PopupResult<T>> ShowPopupAsync<T>(this Page page, object popup) => Task.FromResult(new PopupResult<T>());
+        public static Task<PopupResult<T>> ShowPopupAsync<T>(this Page page, object popup) => page.CancelPrompt
+            ? Task.FromCanceled<PopupResult<T>>(new CancellationToken(true))
+            : Task.FromResult(new PopupResult<T>());
     }
 }
 namespace NeoOrder.OneGate.Data
