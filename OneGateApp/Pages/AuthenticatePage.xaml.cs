@@ -45,7 +45,7 @@ public partial class AuthenticatePage : ContentPage, IQueryAttributable
         Payload = (AuthenticationChallengePayload)query["payload"];
     }
 
-    async void OnAuthorizeClicked(object sender, EventArgs e)
+    async void OnAuthorizeClicked(object? sender, EventArgs e)
     {
         if (Payload is null || IsProcessing || ErrorMessage is not null) return;
         IsProcessing = true;
@@ -70,7 +70,7 @@ public partial class AuthenticatePage : ContentPage, IQueryAttributable
         }
     }
 
-    async void OnCancelClicked(object sender, EventArgs e)
+    async void OnCancelClicked(object? sender, EventArgs e)
     {
         if (IsProcessing) return;
         await NotifyAuthenticationErrorAsync(new OperationCanceledException(Strings.OperationCancelled), showToast: false);

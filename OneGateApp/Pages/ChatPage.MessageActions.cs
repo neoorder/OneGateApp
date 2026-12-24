@@ -27,7 +27,7 @@ public partial class ChatPage
 
     public Command<ChatMessageViewModel> MessageActionsCommand { get; }
 
-    static ChatMessageViewModel? GetMessageActionParameter(object sender) => sender switch
+    static ChatMessageViewModel? GetMessageActionParameter(object? sender) => sender switch
     {
         Button button => button.CommandParameter as ChatMessageViewModel,
         ImageButton button => button.CommandParameter as ChatMessageViewModel,
@@ -59,6 +59,7 @@ public partial class ChatPage
                 actions.Add(Strings.Share);
                 actions.Add(Strings.ChatViewFullText);
             }
+            if (actions.Count == 0) return;
             string action = await DisplayActionSheetAsync(null, Strings.Cancel, null, [.. actions]);
             if (!IsCurrentMessageContext(wallet, accountId, address) || !actions.Contains(action)) return;
             if (action == Strings.ChatReply) BeginReply(message);
@@ -72,7 +73,7 @@ public partial class ChatPage
         finally { showingMessageActions = false; }
     }
 
-    async void OnCopyMessageClicked(object sender, EventArgs e)
+    async void OnCopyMessageClicked(object? sender, EventArgs e)
     {
         if (sender is not MenuFlyoutItem { CommandParameter: ChatMessageViewModel message } || !CanCopyMessage(message)) return;
         var wallet = walletProvider.GetWallet();
@@ -82,7 +83,7 @@ public partial class ChatPage
         catch (Exception ex) { if (IsCurrentMessageContext(wallet, accountId, address)) ErrorText = ex.Message; }
     }
 
-    async void OnShareMessageClicked(object sender, EventArgs e)
+    async void OnShareMessageClicked(object? sender, EventArgs e)
     {
         if (showingMessageActions || GetMessageActionParameter(sender) is not { } message || !CanCopyMessage(message)) return;
         await ShareMessageTextAsync(message.CopyText, walletProvider.GetWallet(), localAccountId, Address);

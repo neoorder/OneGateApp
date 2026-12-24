@@ -82,7 +82,7 @@ public partial class SecurityCenterPage : ContentPage
         }
     }
 
-    async void OnPrivacyModeToggled(object sender, ToggledEventArgs e)
+    async void OnPrivacyModeToggled(object? sender, ToggledEventArgs e)
     {
         if (suppressToggleUpdates) return;
         IsPrivacyModeEnabled = e.Value;
@@ -112,17 +112,17 @@ public partial class SecurityCenterPage : ContentPage
         }
     }
 
-    async void OnReviewBackupTapped(object sender, TappedEventArgs e)
+    async void OnReviewBackupTapped(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("//wallet/details/export");
     }
 
-    async void OnManagePasswordTapped(object sender, TappedEventArgs e)
+    async void OnManagePasswordTapped(object? sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("//wallet/details/password");
     }
 
-    async void OnManageBiometricsTapped(object sender, TappedEventArgs e)
+    async void OnManageBiometricsTapped(object? sender, TappedEventArgs e)
     {
         if (!IsBiometricAvailable)
         {
