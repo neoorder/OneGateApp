@@ -55,7 +55,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnConversationFilterClicked(object sender, EventArgs e)
+    async void OnConversationFilterClicked(object? sender, EventArgs e)
     {
         var wallet = walletProvider.GetWallet();
         string? accountId = messagingService.AccountId;
@@ -86,7 +86,7 @@ public partial class ChatPage
         finally { choosingConversationFilter = false; }
     }
 
-    void OnClearConversationFilterClicked(object sender, EventArgs e)
+    void OnClearConversationFilterClicked(object? sender, EventArgs e)
     {
         conversationFilterRevision++;
         ConversationFilter = ChatConversationFilter.All;
@@ -107,7 +107,7 @@ public partial class ChatPage
         }
     } = "";
 
-    void OnChatLayoutSizeChanged(object sender, EventArgs e)
+    void OnChatLayoutSizeChanged(object? sender, EventArgs e)
     {
         // Use the space remaining after the application's navigation sidebar.
         bool usePane = (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
@@ -132,7 +132,7 @@ public partial class ChatPage
         ReloadIfIdle();
     }
 
-    void OnConversationListRetryClicked(object sender, EventArgs e) => RefreshConversationList();
+    void OnConversationListRetryClicked(object? sender, EventArgs e) => RefreshConversationList();
 
     async Task ReadConversationListAsync(CancellationToken cancellationToken)
     {
@@ -306,7 +306,7 @@ public partial class ChatPage
         }
     }
 
-    async void OnPinConversationClicked(object sender, EventArgs e)
+    async void OnPinConversationClicked(object? sender, EventArgs e)
     {
         if (sender is MenuFlyoutItem { CommandParameter: ChatConversationViewModel conversation })
             await SetConversationPinnedAsync(conversation, !conversation.IsPinned);
@@ -339,7 +339,7 @@ public partial class ChatPage
         finally { changingConversationPin = false; }
     }
 
-    async void OnMarkConversationReadClicked(object sender, EventArgs e)
+    async void OnMarkConversationReadClicked(object? sender, EventArgs e)
     {
         if (sender is MenuFlyoutItem { CommandParameter: ChatConversationViewModel conversation })
             await MarkConversationReadAsync(conversation);
