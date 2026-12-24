@@ -1,6 +1,7 @@
 using Neo;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Services;
+using System.Diagnostics;
 using System.Net;
 using System.Numerics;
 using Xunit;
@@ -47,12 +48,36 @@ public class AssetPricesTests
         Assert.Null(AssetPrices.GetTotal([neo]));
     }
 
-    [Fact]
-    public async Task TimeoutDoesNotDiscardBalances()
+    sealed class PendingQuotes : HttpMessageHandler
     {
-        using var client = new HttpClient(new Quotes(_ => throw new TaskCanceledException())) { BaseAddress = new("https://example.invalid") };
+        public CancellationToken RequestToken { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestToken = cancellationToken;
+            return new TaskCompletionSource<HttpResponseMessage>().Task.WaitAsync(cancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task TimeoutCancelsPendingRequestAndPreservesBalance()
+    {
+        var handler = new PendingQuotes();
+        using var client = new HttpClient(handler)
+        {
+            BaseAddress = new("https://example.invalid"),
+            Timeout = Timeout.InfiniteTimeSpan
+        };
         var neo = Asset("NEO", 6);
-        await AssetPrices.LoadAsync(client, [neo]);
+        neo.Token.Price = 10;
+
+        var elapsed = Stopwatch.StartNew();
+        var load = AssetPrices.LoadAsync(client, [neo]);
+        Assert.False(load.IsCompleted);
+        await load.WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(handler.RequestToken.IsCancellationRequested);
+        Assert.True(elapsed.Elapsed >= TimeSpan.FromSeconds(4));
         Assert.Equal("6 NEO", neo.DisplayBalance);
         Assert.Null(neo.Valuation);
     }
