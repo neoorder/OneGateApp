@@ -13,7 +13,7 @@ public partial class ChangeWalletNamePage : ContentPage
         InitializeComponent();
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         Wallet.Save();
         GlobalStates.Invalidate<WalletPage>();

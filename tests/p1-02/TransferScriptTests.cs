@@ -34,7 +34,7 @@ public class TransferScriptTests
     static VMState Execute(byte[] script, bool? contractResult)
     {
         var table = new JumpTable();
-        table[OpCode.SYSCALL] = (engine, instruction) =>
+        table[OpCode.SYSCALL] = (ExecutionEngine engine, Instruction _, ref RunStats _) =>
         {
             engine.Pop(); // contract hash
             engine.Pop(); // method
