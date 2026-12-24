@@ -52,6 +52,27 @@ public class TransactionConfirmationTests
         Assert.Equal(expected, result.Succeeded);
     }
 
+    [Theory]
+    [InlineData("253402300800000")]
+    [InlineData("18446744073709551615")]
+    [InlineData("-1")]
+    public async Task InvalidBlockTimeRetriesWithoutPublishingAnUnrenderableDate(string timestamp)
+    {
+        int reads = 0;
+        Task<JsonObject> Read(string method, CancellationToken _)
+        {
+            if (method == "getapplicationlog")
+                return Task.FromResult(JsonNode.Parse("""{"executions":[{"vmstate":"HALT"}]}""")!.AsObject());
+            string value = ++reads == 1 ? timestamp : "253402300799999";
+            return Task.FromResult(new JsonObject { ["blocktime"] = JsonNode.Parse(value) });
+        }
+
+        var result = await new TransactionConfirmation(Read, NoDelay).PollAsync(CancellationToken.None);
+        Assert.Equal(2, reads);
+        Assert.Equal((ulong)DateTimeOffset.MaxValue.ToUnixTimeMilliseconds(), result.BlockTime);
+        Assert.True(result.Succeeded);
+    }
+
     [Fact]
     public async Task NullResultRemainsPending()
     {

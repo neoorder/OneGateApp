@@ -16,9 +16,9 @@ internal sealed class TransactionConfirmation(
             try
             {
                 JsonObject? tx = await read("getrawtransaction", cancellationToken);
-                if (tx is null) continue;
-                blockTime = tx["blocktime"]?.GetValue<ulong>();
-                if (!blockTime.HasValue) continue;
+                if (tx?["blocktime"]?.GetValue<ulong>() is not { } timestamp
+                    || timestamp > (ulong)DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()) continue;
+                blockTime = timestamp;
                 JsonObject? log = await read("getapplicationlog", cancellationToken);
                 JsonNode? execution = log?["executions"] is JsonArray executions && executions.Count > 0 ? executions[0] : null;
                 bool? succeeded = execution?["vmstate"]?.GetValue<string>() switch

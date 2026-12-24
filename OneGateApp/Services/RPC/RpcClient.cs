@@ -39,11 +39,12 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
         };
         using var responseMsg = await http.SendAsync(requestMsg, cancellationToken);
         responseMsg.EnsureSuccessStatusCode();
-        JsonObject response = (await responseMsg.Content.ReadFromJsonAsync<JsonObject>(SharedOptions.JsonSerializerOptions, cancellationToken))!;
+        JsonObject response = await responseMsg.Content.ReadFromJsonAsync<JsonObject>(SharedOptions.JsonSerializerOptions, cancellationToken)
+            ?? throw new JsonException("Missing RPC response.");
         if (response["error"] is JsonObject error)
         {
-            int code = error["code"]!.GetValue<int>();
-            string message = error["message"]!.GetValue<string>();
+            int code = error["code"]?.GetValue<int>() ?? throw new JsonException("Missing RPC error code.");
+            string message = error["message"]?.GetValue<string>() ?? throw new JsonException("Missing RPC error message.");
             JsonNode? data = error["data"];
             throw new RpcException(code, message, data);
         }
