@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:og="http://schemas.neoorder.org/onegate/controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="NeoOrder.OneGate.Pages.AccountReportPage"
+             x:DataType="og:AccountReportPage" Title="{x:Static og:Strings.ReportAccount}" SafeAreaEdges="All" Shell.TabBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="560">
+            <Label Text="{Binding Address}" LineBreakMode="CharacterWrap" FontAttributes="Bold" />
+            <Picker Title="{x:Static og:Strings.ReportReason}" ItemsSource="{Binding Reasons}"
+                    IsEnabled="{Binding CanEdit}" SelectedIndexChanged="OnReasonChanged" />
+            <Entry x:Name="emailEntry" Placeholder="{x:Static og:Strings.ReporterEmail}" Keyboard="Email"
+                   MaxLength="254" IsEnabled="{Binding CanEdit}" />
+            <og:ValidationMessage x:Name="emailValidation" Title="{x:Static og:Strings.ReporterEmail}"
+                                  Target="{x:Reference emailEntry}" Margin="0,-12,0,0">
+                <og:Required />
+                <og:StringLength Max="254" />
+                <og:EmailAddress />
+            </og:ValidationMessage>
+            <Editor x:Name="messageEditor" Placeholder="{x:Static og:Strings.ReportMessage}" MaxLength="512"
+                    MinimumHeightRequest="90" IsEnabled="{Binding CanEdit}" />
+            <Label Text="{Binding ErrorText}" IsVisible="{Binding HasError}" StyleClass="Danger" />
+            <og:SpinnerButton Text="{x:Static og:Strings.Report}" Clicked="OnSubmitClicked"
+                              IsEnabled="{Binding CanSubmit}" IsBusy="{Binding IsReportBusy, Mode=OneWay}">
+                <og:SpinnerButton.Triggers>
+                    <MultiTrigger TargetType="og:SpinnerButton">
+                        <MultiTrigger.Conditions>
+                            <PropertyCondition Property="IsEnabled" Value="False" />
+                            <PropertyCondition Property="IsBusy" Value="False" />
+                        </MultiTrigger.Conditions>
+                        <Setter Property="ButtonColor" Value="{toolkit:AppThemeResource TextBox}" />
+                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Tertiary}" />
+                    </MultiTrigger>
+                </og:SpinnerButton.Triggers>
+            </og:SpinnerButton>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
