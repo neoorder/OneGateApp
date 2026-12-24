@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Neo" Version="3.10.0" />
+    <PackageReference Include="Neo" />
     <Compile Include="../../OneGateApp/Services/RPC/RpcClient.cs" Link="RpcClient.cs" />
     <Compile Include="../../OneGateApp/Services/RPC/RpcException.cs" Link="RpcException.cs" />
     <Compile Include="../../OneGateApp/Services/RPC/Converters/*.cs" Link="Converters/%(Filename)%(Extension)" />

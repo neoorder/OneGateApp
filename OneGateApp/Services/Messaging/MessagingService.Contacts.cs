@@ -209,7 +209,7 @@ public sealed partial class MessagingService
         return result;
     }
 
-    string GetContactAccountId(string address)
+    internal string GetContactAccountId(string address)
     {
         string accountId = $"neo:{registry.Context.Reference.ToString(CultureInfo.InvariantCulture)}:{address.Trim()}";
         if (AccountAdapter.ValidateAccountId(accountId) is not null)

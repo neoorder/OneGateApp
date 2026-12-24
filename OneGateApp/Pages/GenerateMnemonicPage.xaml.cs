@@ -36,7 +36,7 @@ public partial class GenerateMnemonicPage : ContentPage
     }
 #endif
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         Page page = serviceProvider.GetServiceOrCreateInstance<VerifyMnemonicPage>();
         page.BindingContext = BindingContext;
