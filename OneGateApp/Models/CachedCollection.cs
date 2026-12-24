@@ -12,7 +12,8 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
 
     static readonly string cache_name = typeof(T).Name.ToLowerInvariant();
     static readonly SemaphoreSlim sync_lock = new(1, 1);
-    bool loaded = false;
+    bool loaded;
+    DateTime? loadedAt;
 
     public new void Add(T item)
     {
@@ -55,15 +56,19 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
             var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
             using (dbContext)
             {
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 T[]? cachedItems = null;
-                if (!loaded)
+                // Other pages have their own collections but share the same SQLite cache.
+                // A fresh marker can describe newer rows than this instance has displayed.
+                if (!loaded || (state is not null && loadedAt != state.LastUpdatedAt))
                 {
                     cachedItems = await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
+                    if (loaded) Clear();
                     AddRange(cachedItems);
+                    loadedAt = state?.LastUpdatedAt;
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 if (!forceRefresh && state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
                 var items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
@@ -110,6 +115,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                         base.InsertItem(~index, item);
                     }
                 }
+                loadedAt = state.LastUpdatedAt;
                 CollectionLoaded?.Invoke(this, EventArgs.Empty);
             }
         }

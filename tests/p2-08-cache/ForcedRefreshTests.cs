@@ -41,6 +41,31 @@ public class ForcedRefreshTests
     }
 
     [Fact]
+    public async Task AnotherPagesForcedRefreshIsVisibleWithoutAnotherNetworkRequest()
+    {
+        using var fixture = new CacheFixture();
+        var first = new CachedCollection<VersionedItem>(fixture, fixture.Client);
+        var second = new CachedCollection<VersionedItem>(fixture, fixture.Client);
+        var ttl = TimeSpan.FromDays(1);
+        fixture.Respond(new VersionedItem { Id = 1, Version = 1 }, new VersionedItem { Id = 2, Version = 1 });
+        await first.LoadAsync("/apps", ttl);
+        await second.LoadAsync("/apps", ttl);
+        Assert.Equal(1, fixture.Handler.Requests);
+
+        fixture.Respond(new VersionedItem { Id = 1, Version = 2 });
+        await first.LoadAsync("/apps", ttl, forceRefresh: true);
+        int notifications = 0;
+        second.CollectionLoaded += (_, _) => notifications++;
+        await second.LoadAsync("/apps", ttl);
+
+        Assert.Equal(2, Assert.Single(second).Version);
+        Assert.Equal(1, notifications);
+        await second.LoadAsync("/apps", ttl);
+        Assert.Equal(1, notifications);
+        Assert.Equal(2, fixture.Handler.Requests);
+    }
+
+    [Fact]
     public async Task ForceBypassesFutureTimestampAndFailureDoesNotMarkFresh()
     {
         using var fixture = new CacheFixture();
