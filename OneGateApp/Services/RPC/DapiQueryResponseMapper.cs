@@ -11,28 +11,31 @@ static class DapiQueryResponseMapper
 {
     public static JsonObject MapBlock(JsonObject response, byte addressVersion)
     {
-        JsonObject result = (JsonObject)response.DeepClone();
+        JsonObject result = response?.DeepClone().AsObject() ?? throw new FormatException("Missing RPC result.");
         Rename(result, "previousblockhash", "previousBlockHash");
         Rename(result, "merkleroot", "merkleRoot");
-        Rename(result, "nextblockhash", "nextBlockHash");
+        Rename(result, "nextblockhash", "nextBlockHash", optional: true);
         Rename(result, "nextconsensus", "nextConsensus");
         result["nextConsensus"] = result["nextConsensus"]!.GetValue<string>().ToScriptHash(addressVersion).ToString();
 
-        foreach (JsonNode? node in result["tx"]!.AsArray())
+        JsonNode hash = Required(result, "hash");
+        JsonNode time = Required(result, "time");
+        JsonNode confirmations = Required(result, "confirmations");
+        foreach (JsonNode? node in Required(result, "tx").AsArray())
         {
-            JsonObject transaction = node!.AsObject();
+            JsonObject transaction = node?.AsObject() ?? throw new FormatException("Missing transaction.");
             MapTransactionInPlace(transaction, addressVersion);
             // Verbose getblock omits this metadata from its nested transactions.
-            transaction["blockHash"] = result["hash"]!.DeepClone();
-            transaction["blockTime"] = result["time"]!.DeepClone();
-            transaction["confirmations"] = result["confirmations"]!.DeepClone();
+            transaction["blockHash"] = hash.DeepClone();
+            transaction["blockTime"] = time.DeepClone();
+            transaction["confirmations"] = confirmations.DeepClone();
         }
         return result;
     }
 
     public static JsonObject MapTransaction(JsonObject response, byte addressVersion)
     {
-        JsonObject result = (JsonObject)response.DeepClone();
+        JsonObject result = response?.DeepClone().AsObject() ?? throw new FormatException("Missing RPC result.");
         MapTransactionInPlace(result, addressVersion);
         return result;
     }
@@ -43,20 +46,28 @@ static class DapiQueryResponseMapper
         Rename(transaction, "sysfee", "systemFee");
         Rename(transaction, "netfee", "networkFee");
         Rename(transaction, "validuntilblock", "validUntilBlock");
-        Rename(transaction, "blockhash", "blockHash");
-        Rename(transaction, "blocktime", "blockTime");
-        transaction["sender"] = transaction["sender"]!.GetValue<string>().ToScriptHash(addressVersion).ToString();
+        Rename(transaction, "blockhash", "blockHash", optional: true);
+        Rename(transaction, "blocktime", "blockTime", optional: true);
+        transaction["sender"] = Required(transaction, "sender").GetValue<string>().ToScriptHash(addressVersion).ToString();
 
-        foreach (JsonNode? node in transaction["signers"]!.AsArray())
+        foreach (JsonNode? node in Required(transaction, "signers").AsArray())
         {
-            JsonObject signer = node!.AsObject();
-            Rename(signer, "allowedcontracts", "allowedContracts");
-            Rename(signer, "allowedgroups", "allowedGroups");
+            JsonObject signer = node?.AsObject() ?? throw new FormatException("Missing signer.");
+            Rename(signer, "allowedcontracts", "allowedContracts", optional: true);
+            Rename(signer, "allowedgroups", "allowedGroups", optional: true);
         }
     }
 
-    static void Rename(JsonObject value, string oldName, string newName)
+    static JsonNode Required(JsonObject value, string name) =>
+        value[name] ?? throw new FormatException($"Missing RPC field '{name}'.");
+
+    static void Rename(JsonObject value, string oldName, string newName, bool optional = false)
     {
-        if (value.Remove(oldName, out JsonNode? node)) value[newName] = node;
+        if (!value.Remove(oldName, out JsonNode? node) || node is null)
+        {
+            if (optional) return;
+            throw new FormatException($"Missing RPC field '{oldName}'.");
+        }
+        value[newName] = node;
     }
 }

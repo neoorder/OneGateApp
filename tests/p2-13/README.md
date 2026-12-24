@@ -32,9 +32,9 @@ For example, `{"sysfee":"100000000","sender":"<N3 address>"}` becomes
 `{"systemFee":"100000000","sender":"0x<40 hex digits>"}`. Clients that relied
 on nonstandard lower-case RPC names should read the NEP-21 names instead.
 
-Invalid addresses and malformed array types are rejected with standard .NET
-format/invalid-operation exceptions; the existing dAPI RPC boundary remains responsible for
-reporting errors. The mapper performs no network access, signing, state changes,
+Missing mapping inputs, null transaction or signer entries, invalid addresses
+and malformed array types raise standard .NET format or invalid-operation
+exceptions. The existing dAPI RPC boundary reports the error. The mapper performs no network access, signing, state changes,
 or caching. Work and additional memory are linear in the response size. No
 configuration changes or database migration are required.
 

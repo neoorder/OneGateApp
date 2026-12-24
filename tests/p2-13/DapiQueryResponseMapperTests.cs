@@ -156,6 +156,72 @@ public class DapiQueryResponseMapperTests
         Assert.Equal(original, rpc.ToJsonString());
     }
 
+    [Theory]
+    [InlineData("sender")]
+    [InlineData("signers")]
+    [InlineData("sysfee")]
+    [InlineData("netfee")]
+    [InlineData("validuntilblock")]
+    public void MissingTransactionFieldsCannotProducePartialResults(string field)
+    {
+        JsonObject rpc = TransactionResponse();
+        rpc.Remove(field);
+        string original = rpc.ToJsonString();
+
+        Assert.Throws<FormatException>(() => DapiQueryResponseMapper.MapTransaction(rpc, Settings.AddressVersion));
+        Assert.Equal(original, rpc.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData("hash")]
+    [InlineData("time")]
+    [InlineData("confirmations")]
+    [InlineData("nextconsensus")]
+    [InlineData("previousblockhash")]
+    [InlineData("merkleroot")]
+    [InlineData("tx")]
+    public void NullBlockFieldsCannotProducePartialResults(string field)
+    {
+        JsonObject rpc = BlockResponse();
+        rpc["tx"] = new JsonArray();
+        rpc[field] = null;
+
+        Assert.Throws<FormatException>(() => DapiQueryResponseMapper.MapBlock(rpc, Settings.AddressVersion));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NullTransactionOrSignerDoesNotMutateTheSource(bool nullTransaction)
+    {
+        JsonObject rpc = BlockResponse();
+        JsonArray items = nullTransaction ? rpc["tx"]!.AsArray() : rpc["tx"]![0]!["signers"]!.AsArray();
+        items.Add(null);
+        string original = rpc.ToJsonString();
+
+        Assert.Throws<FormatException>(() => DapiQueryResponseMapper.MapBlock(rpc, Settings.AddressVersion));
+        Assert.Equal(original, rpc.ToJsonString());
+    }
+
+    [Fact]
+    public void EmptyRpcResultsAreRejected()
+    {
+        Assert.Throws<FormatException>(() => DapiQueryResponseMapper.MapBlock(null!, Settings.AddressVersion));
+        Assert.Throws<FormatException>(() => DapiQueryResponseMapper.MapTransaction(null!, Settings.AddressVersion));
+    }
+
+    [Fact]
+    public void WebJsonOptionsStillProduceCanonicalPropertyNames()
+    {
+        JsonObject rpc = JsonNode.Parse(BlockResponse().ToJsonString(),
+            new JsonNodeOptions { PropertyNameCaseInsensitive = true })!.AsObject();
+
+        JsonObject result = DapiQueryResponseMapper.MapBlock(rpc, Settings.AddressVersion);
+
+        Assert.Contains(result, pair => pair.Key == "previousBlockHash");
+        Assert.Contains(result["tx"]![0]!.AsObject(), pair => pair.Key == "validUntilBlock");
+    }
+
     static Transaction Transaction(long systemFee = 100000000, long networkFee = 12345678) => new()
     {
         Version = 0,
