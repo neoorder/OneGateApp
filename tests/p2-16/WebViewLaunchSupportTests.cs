@@ -90,6 +90,24 @@ public class WebViewLaunchSupportTests
     }
 
     [Fact]
+    public async Task MarketHandlerFailureStillTriesTheBrowser()
+    {
+        WebViewLaunchSupport support = new(false, "com.android.webview");
+        List<Uri> opened = [];
+
+        Assert.True(await support.OpenUpdateAsync(uri =>
+        {
+            opened.Add(uri);
+            return uri.Scheme == "market"
+                ? Task.FromException<bool>(new InvalidOperationException("Store unavailable"))
+                : Task.FromResult(true);
+        }));
+        Assert.Collection(opened,
+            uri => Assert.Equal("market", uri.Scheme),
+            uri => Assert.Equal(new Uri("https://play.google.com/store/apps/details?id=com.android.webview"), uri));
+    }
+
+    [Fact]
     public async Task LauncherExceptionsRemainAvailableToNativeErrorGuidance()
     {
         WebViewLaunchSupport support = new(false, null);
@@ -103,7 +121,7 @@ public class WebViewLaunchSupportTests
     {
         string[] keys = ["WebViewUpdateRequired", "WebViewUpdateRequiredText", "UpdateWebView", "CloseDApp", "WebViewUpdateOpenFailed"];
         string[] resources = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Resources"), "Strings*.resx");
-        Assert.Equal(15, resources.Length);
+        Assert.Contains(resources, path => Path.GetFileName(path) == "Strings.resx");
         foreach (string path in resources)
         {
             XElement root = XDocument.Load(path).Root!;

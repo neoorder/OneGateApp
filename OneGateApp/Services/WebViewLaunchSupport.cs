@@ -11,7 +11,14 @@ sealed class WebViewLaunchSupport(bool documentStartScriptSupported, string? pro
         string package = Uri.EscapeDataString(string.IsNullOrWhiteSpace(providerPackage)
             ? DefaultProviderPackage
             : providerPackage);
-        if (await tryOpen(new Uri($"market://details?id={package}"))) return true;
+        try
+        {
+            if (await tryOpen(new Uri($"market://details?id={package}"))) return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // A failing store handler can still leave a working browser.
+        }
         return await tryOpen(new Uri($"https://play.google.com/store/apps/details?id={package}"));
     }
 }

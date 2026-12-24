@@ -63,6 +63,11 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     internal void ConfigureRemoteDebug(string sessionId, RemoteDebugService service)
     {
+#if ANDROID
+        // StartSessionAsync removes the pending session if no host can be attached.
+        if (androidWebViewLaunchSupport?.CanLaunchDApp == false)
+            throw new RemoteDebugCommandException("WEBVIEW_UPDATE_REQUIRED", Strings.WebViewUpdateRequiredText);
+#endif
         remoteDebugSessionId = sessionId;
         remoteDebugService = service;
         service.AttachSessionHost(sessionId, this);
