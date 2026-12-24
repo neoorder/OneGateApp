@@ -1,7 +1,6 @@
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.RemoteDebug;
-using System.Net;
 using System.Collections.ObjectModel;
 using NeoOrder.OneGate.Properties;
 
@@ -56,13 +55,13 @@ public partial class DeveloperToolsPage : ContentPage
             TrustedDebuggers.Add(debugger);
     }
 
-    async void OnPairRemoteDebugClicked(object sender, EventArgs e)
+    async void OnPairRemoteDebugClicked(object? sender, EventArgs e)
     {
         if (!IsDeveloperModeEnabled) return;
         await Commands.ScanQRCode.ExecuteAsync("?action=PairRemoteDebug");
     }
 
-    async void OnForgetRemoteDebugClicked(object sender, EventArgs e)
+    async void OnForgetRemoteDebugClicked(object? sender, EventArgs e)
     {
         if (sender is not Button { CommandParameter: string debuggerId }) return;
         bool confirmed = await DisplayAlertAsync(
@@ -82,7 +81,7 @@ public partial class DeveloperToolsPage : ContentPage
         IsSettingsLoaded = true;
     }
 
-    async void OnDeveloperModeToggled(object sender, ToggledEventArgs e)
+    async void OnDeveloperModeToggled(object? sender, ToggledEventArgs e)
     {
         if (!IsSettingsLoaded) return;
         await dbContext.Settings.PutAsync(DAppCatalogPolicy.DeveloperModeKey, e.Value);
@@ -92,12 +91,12 @@ public partial class DeveloperToolsPage : ContentPage
         GlobalStates.Invalidate<GlobalSearchPage>();
     }
 
-    async void OnDAppSubmissionClicked(object sender, EventArgs e)
+    async void OnDAppSubmissionClicked(object? sender, EventArgs e)
     {
         await Browser.OpenAsync(SharedOptions.DAppSubmissionUri, BrowserLaunchMode.SystemPreferred);
     }
 
-    async void OnDAppTestingClicked(object sender, EventArgs e)
+    async void OnDAppTestingClicked(object? sender, EventArgs e)
     {
         await LaunchDAppAsync(dAppTestingEntry.Text);
     }
@@ -105,9 +104,6 @@ public partial class DeveloperToolsPage : ContentPage
     static async Task LaunchDAppAsync(string? value)
     {
         if (Uri.TryCreate(value, UriKind.Absolute, out var uri))
-            await Shell.Current.GoToAsync("launch", new Dictionary<string, object>
-            {
-                ["uri"] = WebUtility.UrlEncode(uri.ToString())
-            });
+            await Commands.LaunchDAppUrlAsync(uri);
     }
 }

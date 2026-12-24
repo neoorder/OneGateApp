@@ -32,9 +32,9 @@ public partial class VerifyMnemonicPage : ContentPage
     }
 #endif
 
-    void Word_Clicked(object sender, EventArgs e)
+    void Word_Clicked(object? sender, EventArgs e)
     {
-        Button button = (Button)sender;
+        if (sender is not Button button) return;
         if (selectedWords.Remove(button))
         {
             button.Opacity = 1.0;
@@ -47,12 +47,12 @@ public partial class VerifyMnemonicPage : ContentPage
         editorMnemonic.Text = string.Join(" ", selectedWords.Select(word => word.Text));
     }
 
-    void OnKonamiCodeEntered(object sender, EventArgs e)
+    void OnKonamiCodeEntered(object? sender, EventArgs e)
     {
         ShowSkip = true;
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         Page page = serviceProvider.GetServiceOrCreateInstance<CreatePasswordPage>();
         page.BindingContext = BindingContext;

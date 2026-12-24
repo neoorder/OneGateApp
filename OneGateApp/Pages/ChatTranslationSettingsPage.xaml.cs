@@ -166,12 +166,12 @@ public partial class ChatTranslationSettingsPage : ContentPage
         Notify();
     }
 
-    async void OnRetryClicked(object sender, EventArgs e)
+    async void OnRetryClicked(object? sender, EventArgs e)
     {
         if (CanEdit && lifetime is { } current) await LoadAsync(current.Token);
     }
 
-    async void OnDeleteModelClicked(object sender, EventArgs e)
+    async void OnDeleteModelClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || lifetime is not { } current || sender is not Button { CommandParameter: string language }
             || !Models.Any(row => row.Language == language)) return;

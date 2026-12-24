@@ -10,7 +10,7 @@ The installed OneGate app exposes a remote-debug interface that is not tied to a
 
 The plugin is a Skills-only development tool. Its Browser Mock runtime, development identity, signing operations, browser control, reviewer fixture, debug-target gateway, and diagnostic state run on the user's computer. It does not use a OneGate-hosted submission API, analytics service, telemetry endpoint, advertising service, cloud relay, or remote wallet service.
 
-When the user pairs an installed OneGate app through this plugin, the plugin's remote debugger daemon and the OneGate debug target communicate directly over the same local network. Pairing is initiated by a short-lived QR code and the user’s confirmation in OneGate Developer Tools. Later connections use Bonjour/mDNS discovery only to locate a previously trusted remote debugger. The encrypted debug protocol authenticates both peers and does not send traffic through NEO GLOBAL RESOURCES or OneGate servers.
+When the user pairs an installed OneGate app through this plugin, the plugin's remote debugger daemon and the OneGate debug target communicate directly over the same local network. Pairing is initiated by a short-lived QR code and the user’s confirmation in OneGate’s Developer Center. Later connections use Bonjour/mDNS discovery only to locate a previously trusted remote debugger. The encrypted debug protocol authenticates both peers and does not send traffic through NEO GLOBAL RESOURCES or OneGate servers.
 
 Opening a third-party DApp still causes the selected browser to connect to that DApp and any services the page uses. Those connections are controlled by the DApp and browser and are subject to their own privacy policies.
 
@@ -34,7 +34,7 @@ The plugin creates and uses the following local data:
 - In-memory browser console entries and dAPI request traces for active sessions. Each is bounded by the runtime and discarded when the session stops.
 - Screenshots only when the user or Codex explicitly requests one. A screenshot is written to the requested local path.
 
-The installed OneGate app separately stores its debug-target identity, trusted-remote-debugger public identity, and reconnect secret in operating-system secure storage. Real-app console entries, dAPI traces, pending approvals, and deferred-operation state are bounded in memory. Turning Developer Tools off closes remote-debugger connections and remote DApp sessions but does not silently delete the trust list; the user can remove remote debuggers from Developer Tools.
+The installed OneGate app separately stores its debug-target identity, trusted-remote-debugger public identity, and reconnect secret in operating-system secure storage. Real-app console entries, dAPI traces, pending approvals, and deferred-operation state are bounded in memory. Turning off Developer Mode closes remote-debugger connections and remote DApp sessions. The trust list persists until the user removes individual debuggers in the Developer Center.
 
 The development private key is not inserted into the DApp page, browser profile, console, dAPI trace, screenshot, or CLI result. The plugin does not transmit the private key to NEO GLOBAL RESOURCES, OneGate services, or the DApp. The Browser Mock is development-only and must not be funded or treated as a production wallet.
 
@@ -66,7 +66,7 @@ The normal state directory is:
 - macOS: `~/Library/Application Support/NEO GLOBAL RESOURCES/OneGate Codex Plugin`
 - Linux: `$XDG_DATA_HOME/NEO GLOBAL RESOURCES/OneGate Codex Plugin`, or `~/.local/share/NEO GLOBAL RESOURCES/OneGate Codex Plugin`
 
-Users can run `debug-target forget --id <debug-target-id> --confirm` to remove one trusted OneGate debug target from the remote debugger. They can stop all plugin sessions and the daemon, then delete the state directory to remove both persistent identities, all remote-debugger-side debug-target trust, the daemon log, and remaining plugin state. Deleting or regenerating the development identity changes its Neo address and cannot be undone by the plugin. Remote-debugger-side deletion does not edit the OneGate app’s trust list; that remote debugger can be removed independently in OneGate Developer Tools.
+Users can run `debug-target forget --id <debug-target-id> --confirm` to remove one trusted OneGate debug target from the remote debugger. They can stop all plugin sessions and the daemon, then delete the state directory to remove both persistent identities, all remote-debugger-side debug-target trust, the daemon log, and remaining plugin state. Deleting or regenerating the development identity changes its Neo address and cannot be undone by the plugin. Remote-debugger-side deletion does not edit the OneGate app’s trust list. Users can remove the remote debugger independently in OneGate’s Developer Center.
 
 ## Security and support
 

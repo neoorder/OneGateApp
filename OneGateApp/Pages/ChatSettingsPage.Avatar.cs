@@ -16,7 +16,7 @@ public partial class ChatSettingsPage
     bool HasAvatarEdits => avatarDraft is not null || HasChange(profileDraft.Avatar);
     public bool CanEditAvatar => CanEdit;
 
-    async void OnEditAvatarClicked(object sender, EventArgs e) => await EditAvatarAsync();
+    async void OnEditAvatarClicked(object? sender, EventArgs e) => await EditAvatarAsync();
 
     async Task EditAvatarAsync()
     {

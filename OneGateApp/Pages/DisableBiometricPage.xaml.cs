@@ -15,7 +15,7 @@ public partial class DisableBiometricPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnDisableClicked(object sender, EventArgs e)
+    async void OnDisableClicked(object? sender, EventArgs e)
     {
         await walletAuthorizationService.ClearBiometricCredentialAsync();
         GlobalStates.Invalidate<SettingsPage>();
