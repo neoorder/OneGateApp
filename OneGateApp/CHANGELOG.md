@@ -8,6 +8,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Version ranges follow maintainer-approved commit boundaries, and each version
 date is the date of its final commit. Later changes are listed under Unreleased.
 
+## Unreleased
+
+### Added
+
+- Open supported NeoOS game links scanned from QR codes in the built-in DApp browser.
+
 ## 2.2.0 - 2026-12-24
 
 ### Added

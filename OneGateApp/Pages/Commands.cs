@@ -2,6 +2,7 @@
 using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Models.AppLinks;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 
@@ -82,13 +83,13 @@ static class Commands
 #if IOS || MACCATALYST
         bool supportOpenWithDeepLink = false;
 #else
-        bool supportOpenWithDeepLink = true;
+        bool supportOpenWithDeepLink = NeoOSGameLink.TryCreate(uri) is null;
 #endif
         if (!supportOpenWithDeepLink || !await Launcher.TryOpenAsync(uri))
         {
             Dictionary<string, object> parameters = new();
             if (dapp != null) parameters["dapp"] = dapp;
-            parameters["uri"] = System.Net.WebUtility.UrlEncode(uri.ToString());
+            parameters["uri"] = uri;
 #if IOS
             bool supportMultiWindow = DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet;
 #else

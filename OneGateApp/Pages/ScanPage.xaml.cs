@@ -253,9 +253,10 @@ public partial class ScanPage : ContentPage, IQueryAttributable
     {
         switch (AppLinkAction.TryCreate(uri))
         {
-            case LaunchDAppAction link:
-                if (await ProcessDappUriAsync(link)) return true;
-                break;
+            case LaunchDAppAction or NeoOSGameLink when action is null:
+                await Shell.Current.GoToAsync("..");
+                await Commands.LaunchDApp.ExecuteAsync(uri);
+                return true;
             case ViewNewsAction link:
                 if (await ProcessNewsUriAsync(link)) return true;
                 break;
@@ -264,17 +265,6 @@ public partial class ScanPage : ContentPage, IQueryAttributable
         {
             await Shell.Current.GoToAsync("..");
             await Browser.OpenAsync(uri, BrowserLaunchMode.SystemPreferred);
-            return true;
-        }
-        return false;
-    }
-
-    async Task<bool> ProcessDappUriAsync(LaunchDAppAction link)
-    {
-        if (action is null)
-        {
-            await Shell.Current.GoToAsync("..");
-            await Commands.LaunchDApp.ExecuteAsync(link.Uri);
             return true;
         }
         return false;

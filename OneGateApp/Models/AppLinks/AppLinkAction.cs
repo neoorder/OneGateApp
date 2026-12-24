@@ -49,7 +49,8 @@ abstract class AppLinkAction
 
     static AppLinkAction? ProcessHttpsScheme(Uri uri)
     {
-        if (uri.Authority != SharedOptions.OneGateDomain) return null;
+        // Android document activities resolve the same game link that the scanner accepted.
+        if (uri.Authority != SharedOptions.OneGateDomain) return NeoOSGameLink.TryCreate(uri);
         return uri.Segments switch
         {
             ["/", "app/", _] => LaunchDAppAction.TryCreate(uri),
