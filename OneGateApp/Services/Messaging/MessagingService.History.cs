@@ -6,6 +6,8 @@ namespace NeoOrder.OneGate.Services.Messaging;
 
 public sealed partial class MessagingService
 {
+    const long ChatHistoryUpperBound = 9_007_199_254_740_991;
+
     public async Task<(MessageInfo[] Messages, bool HasMore, ResourceSyncStatus? SyncStatus, HashSet<string>? SubmittedMessageIds)> GetChatHistoryAsync(
         string localAccountId, string address, long? before = null,
         CancellationToken cancellationToken = default, long? after = null)
@@ -47,7 +49,7 @@ public sealed partial class MessagingService
                     // Before selects the closest older batch. The SDK accepts safe-integer bounds.
                     await using var reader = await current.MessageManager.GetMessageHistoryAsync(accountId,
                         after.HasValue ? new HistoryRange { After = after }
-                            : new HistoryRange { Before = before ?? 9_007_199_254_740_991 }, operation.Token);
+                            : new HistoryRange { Before = before ?? ChatHistoryUpperBound }, operation.Token);
                     var messages = await reader.ReadNextAsync(51, operation.Token);
                     operation.Token.ThrowIfCancellationRequested();
                     EnsureCurrentAccount(wallet, account);

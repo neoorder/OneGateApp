@@ -3909,16 +3909,8 @@ namespace NeoOrder.OneGate.Properties {
             get { return ResourceManager.GetString("ChatMarkAsRead", resourceCulture); }
         }
 
-        internal static string ChatEditFailedMessage {
-            get { return ResourceManager.GetString("ChatEditFailedMessage", resourceCulture); }
-        }
-
-        internal static string ChatReplaceDraft {
-            get { return ResourceManager.GetString("ChatReplaceDraft", resourceCulture); }
-        }
-
-        internal static string ChatReplaceDraftPrompt {
-            get { return ResourceManager.GetString("ChatReplaceDraftPrompt", resourceCulture); }
+        internal static string ChatResendMessage {
+            get { return ResourceManager.GetString("ChatResendMessage", resourceCulture); }
         }
 
         internal static string ChatMyInvitation {
@@ -4276,6 +4268,62 @@ namespace NeoOrder.OneGate.Properties {
 
         internal static string ChatProfileInvalid {
             get { return ResourceManager.GetString("ChatProfileInvalid", resourceCulture); }
+        }
+
+        internal static string ChatStickers {
+            get { return ResourceManager.GetString("ChatStickers", resourceCulture); }
+        }
+
+        internal static string ChatStickerTab {
+            get { return ResourceManager.GetString("ChatStickerTab", resourceCulture); }
+        }
+
+        internal static string ChatSwitchToKeyboard {
+            get { return ResourceManager.GetString("ChatSwitchToKeyboard", resourceCulture); }
+        }
+
+        internal static string ChatReplaySticker {
+            get { return ResourceManager.GetString("ChatReplaySticker", resourceCulture); }
+        }
+
+        internal static string ChatStickerDescription {
+            get { return ResourceManager.GetString("ChatStickerDescription", resourceCulture); }
+        }
+
+        internal static string ChatBlockPeer {
+            get { return ResourceManager.GetString("ChatBlockPeer", resourceCulture); }
+        }
+
+        internal static string ChatUnblockPeer {
+            get { return ResourceManager.GetString("ChatUnblockPeer", resourceCulture); }
+        }
+
+        internal static string ChatBlockedContacts {
+            get { return ResourceManager.GetString("ChatBlockedContacts", resourceCulture); }
+        }
+
+        internal static string ChatBlockDetails {
+            get { return ResourceManager.GetString("ChatBlockDetails", resourceCulture); }
+        }
+
+        internal static string ChatNoBlockedContacts {
+            get { return ResourceManager.GetString("ChatNoBlockedContacts", resourceCulture); }
+        }
+
+        internal static string ReportAccount {
+            get { return ResourceManager.GetString("ReportAccount", resourceCulture); }
+        }
+
+        internal static string ReportReasonSpam {
+            get { return ResourceManager.GetString("ReportReasonSpam", resourceCulture); }
+        }
+
+        internal static string ReportReasonHarassment {
+            get { return ResourceManager.GetString("ReportReasonHarassment", resourceCulture); }
+        }
+
+        internal static string ReportAccountFailed {
+            get { return ResourceManager.GetString("ReportAccountFailed", resourceCulture); }
         }
 
     }

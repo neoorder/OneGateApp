@@ -112,6 +112,17 @@ static class Commands
 #endif
     });
 
+    internal static Task LaunchDAppUrlAsync(Uri uri)
+    {
+        AppShell shell = Application.Current?.Windows
+            .OrderByDescending(window => window.IsActivated)
+            .Select(window => window.Page)
+            .OfType<AppShell>()
+            .FirstOrDefault()
+            ?? throw new InvalidOperationException("An open OneGate main window is required to open a DApp URL.");
+        return shell.GoToAsync("launch", new ShellNavigationQueryParameters { ["uri"] = uri });
+    }
+
     public static AsyncCommand CheckForUpdates { get; } = new(static async parameter =>
     {
         bool silent = parameter is true;

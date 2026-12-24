@@ -73,7 +73,8 @@ public partial class GamingPage : ContentPage
     public bool ShowEmptyState => GamesFiltered.Length == 0;
     public bool HasFilteredGames => GamesFiltered.Length > 0;
 
-    bool layoutPreferenceLoaded;
+    bool savingLayout;
+    public bool CanToggleLayout { get; private set { field = value; OnPropertyChanged(); } }
 
     public GamingPage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, DAppUsageService dappUsage)
     {
@@ -111,8 +112,10 @@ public partial class GamingPage : ContentPage
         allowRestrictedContent = await DAppCatalogPolicy.GetAllowRestrictedContentAsync(dbContext);
         developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
         GamesIdRecent = await dappUsage.GetRecentIdsAsync(isGame: true);
+        if (savingLayout) return;
+        CanToggleLayout = false;
         IsGalleryLayout = !string.Equals(await dbContext.Settings.GetAsync(LayoutPreferenceKey), ListLayout, StringComparison.OrdinalIgnoreCase);
-        layoutPreferenceLoaded = true;
+        CanToggleLayout = true;
     }
 
     async Task LoadDAppsAsync()
@@ -120,9 +123,9 @@ public partial class GamingPage : ContentPage
         await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
     }
 
-    void OnGameTypeChanged(object sender, EventArgs e)
+    void OnGameTypeChanged(object? sender, EventArgs e)
     {
-        ApplyGameTypeFilter((TabBar)sender);
+        if (sender is TabBar tabBar) ApplyGameTypeFilter(tabBar);
     }
 
     void UpdateGamesItemsLayout(double pageWidth)
@@ -138,7 +141,8 @@ public partial class GamingPage : ContentPage
     {
         if (pageWidth <= 0) return;
         var contentWidth = Math.Max(0, pageWidth - HorizontalPageMargin);
-        var span = Math.Clamp((int)(contentWidth / GalleryItemMinWidth), 2, MaxGalleryColumns);
+        double spacing = GalleryItemsLayout.HorizontalItemSpacing;
+        int span = Math.Clamp((int)((contentWidth + spacing) / (GalleryItemMinWidth + spacing)), 1, MaxGalleryColumns);
         if (GalleryItemsLayout.Span != span)
             GalleryItemsLayout.Span = span;
     }
@@ -174,7 +178,7 @@ public partial class GamingPage : ContentPage
     void UpdateGallerySections()
     {
         SpotlightGame = GamesFiltered
-            .FirstOrDefault(p => p.Previews?.Any(url => !string.IsNullOrWhiteSpace(url)) == true)
+            .FirstOrDefault(p => p.PreviewUrl is not null)
             ?? GamesFiltered.FirstOrDefault();
         GamesQuickPicks = GamesFiltered
             .Where(p => !ReferenceEquals(p, SpotlightGame))
@@ -210,33 +214,40 @@ public partial class GamingPage : ContentPage
         UpdateGallerySections();
     }
 
-    async void OnLayoutToggleClicked(object sender, EventArgs e)
+    async void OnLayoutToggleClicked(object? sender, EventArgs e)
     {
-        if (!layoutPreferenceLoaded)
-            return;
+        if (!CanToggleLayout) return;
 
+        savingLayout = true;
+        CanToggleLayout = false;
         bool previousLayout = IsGalleryLayout;
         IsGalleryLayout = !previousLayout;
         try
         {
             await dbContext.Settings.PutAsync(LayoutPreferenceKey, IsGalleryLayout ? GalleryLayout : ListLayout);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             IsGalleryLayout = previousLayout;
-            await Toast.Show(ex.Message);
+            await Toast.Show(Strings.OperationFailed);
+        }
+        finally
+        {
+            savingLayout = false;
+            CanToggleLayout = true;
         }
     }
 
-    async void OnDetailsClicked(object sender, EventArgs e)
+    async void OnDetailsClicked(object? sender, EventArgs e)
     {
+        if (sender is not Button { CommandParameter: { } dapp }) return;
         await Shell.Current.GoToAsync("//gaming/details", new Dictionary<string, object>
         {
-            ["dapp"] = ((Button)sender).CommandParameter
+            ["dapp"] = dapp
         });
     }
 
-    async void OnRandomGameClicked(object sender, EventArgs e)
+    async void OnRandomGameClicked(object? sender, EventArgs e)
     {
         if (GamesFiltered.Length == 0)
             return;

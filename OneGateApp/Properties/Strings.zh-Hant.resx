@@ -1351,9 +1351,7 @@
   <data name="ChatCopyText" xml:space="preserve"><value>複製</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>連線異常，訊息收發可能延遲。</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>標為已讀</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>重新編輯</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>取代草稿</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>要用這則訊息取代目前的草稿嗎？</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>重新傳送</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>我的 QR Code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>分享邀請，讓對方向你傳送好友申請。</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>有效期限至 {0}</value></data>
@@ -1576,4 +1574,30 @@
   <data name="GamingSpotlight" xml:space="preserve"><value>遊戲推薦</value></data>
   <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>切換至圖庫版面</value></data>
   <data name="GamingSwitchToListLayout" xml:space="preserve"><value>切換至列表版面</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>表情包</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>貼圖</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>播放貼圖</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>貼圖，{0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>大笑</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>揮手</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>慶祝</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>驚訝</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>好的</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>抱拳</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>哭笑不得</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>委屈</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>抱抱</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>鼓掌</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>加油</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>吃瓜</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>切換到鍵盤</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>屏蔽聯絡人</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>解除屏蔽</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>已屏蔽的聯絡人</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>屏蔽聯絡人後，與對方的對話會從本裝置的對話列表中隱藏，你也不會收到對方的新訊息通知。</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>沒有已屏蔽的聯絡人</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>檢舉帳戶</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>垃圾訊息</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>騷擾</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>無法送出檢舉，請重試。</value></data>
 </root>

@@ -50,6 +50,7 @@
                         CornerRadius="10"
                         BackgroundColor="{toolkit:AppThemeResource TextBox}"
                         HorizontalOptions="End"
+                        IsEnabled="{Binding CanToggleLayout}"
                         SemanticProperties.Description="{Binding LayoutToggleDescription}"
                         Clicked="OnLayoutToggleClicked" />
             </Grid>
@@ -118,7 +119,7 @@
                                                 <UriImageSource Uri="{Binding SpotlightGame.PreviewUrl}" CacheValidity="30:00:00:00" />
                                             </Image.Source>
                                         </Image>
-                                        <Grid Padding="16"
+                                        <Grid Padding="16" ZIndex="2"
                                               ColumnDefinitions="*,auto"
                                               ColumnSpacing="12"
                                               BackgroundColor="#99000000"
@@ -214,7 +215,8 @@
                                                 <UriImageSource Uri="{Binding PreviewUrl}" CacheValidity="30:00:00:00" />
                                             </Image.Source>
                                         </Image>
-                                        <Button StyleClass="Icon"
+                                        <Button StyleClass="Icon" ZIndex="2"
+                                                SemanticProperties.Description="{x:Static og:Strings.AppDetails}"
                                                 Text="&#xe605;"
                                                 FontSize="16"
                                                 WidthRequest="32"
@@ -308,7 +310,7 @@
                                         </HorizontalStackLayout>
                                         <Label StyleClass="Secondary" Text="{Binding Description, Converter={StaticResource LocalizerConverter}}" FontSize="11" MaxLines="2" LineBreakMode="TailTruncation" />
                                     </VerticalStackLayout>
-                                    <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe605;" FontSize="18" Margin="-12" Padding="12" VerticalOptions="Center" Clicked="OnDetailsClicked" CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="2" StyleClass="Icon, IconSecondary" SemanticProperties.Description="{x:Static og:Strings.AppDetails}" Text="&#xe605;" FontSize="18" Margin="-12" Padding="12" VerticalOptions="Center" Clicked="OnDetailsClicked" CommandParameter="{Binding .}" />
                                 </Grid>
                                 <BoxView Grid.Row="1" Margin="72,0,0,0" HeightRequest="1" Color="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray600}}" />
                                 <Grid.GestureRecognizers>

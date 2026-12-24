@@ -1360,9 +1360,7 @@ Address: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Copy</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Connection issue. Messages may be delayed.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Mark as read</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Edit again</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Replace draft</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Replace the current draft with this message?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Resend</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>My QR code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Share your invitation so others can send you friend requests.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Valid until {0}</value></data>
@@ -1582,4 +1580,30 @@ Address: {0}</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>None</value></data>
   <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Switch to gallery layout</value></data>
   <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Switch to list layout</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Stickers and emoji</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Stickers</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Play sticker</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Sticker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Laugh</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Wave</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Celebrate</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Surprised</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>OK</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Fist-and-palm salute</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Laughing to tears</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Hurt feelings</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Hug</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applause</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Cheer on</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Watching the drama</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Switch to keyboard</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Block contact</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Unblock</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Blocked contacts</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>On this device, blocking a contact hides their conversation from the chat list and stops notifications for their new messages.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>No blocked contacts</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Report account</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Harassment</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>Could not submit the report. Try again.</value></data>
 </root>

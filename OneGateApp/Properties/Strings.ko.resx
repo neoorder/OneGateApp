@@ -1349,9 +1349,7 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="ChatCopyText" xml:space="preserve"><value>복사</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>연결에 문제가 있습니다. 메시지 송수신이 지연될 수 있습니다.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>읽음으로 표시</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>다시 편집</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>초안 바꾸기</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>현재 초안을 이 메시지로 바꿀까요?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>다시 보내기</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>내 QR 코드</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>초대를 공유하면 상대방이 나에게 친구 요청을 보낼 수 있습니다.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>유효 기한: {0}</value></data>
@@ -1574,4 +1572,30 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="GamingSpotlight" xml:space="preserve"><value>추천 게임</value></data>
   <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>갤러리 레이아웃으로 전환</value></data>
   <data name="GamingSwitchToListLayout" xml:space="preserve"><value>목록 레이아웃으로 전환</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>스티커 및 이모지</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>스티커</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>스티커 재생</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>스티커: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>웃음</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>손 흔들기</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>축하</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>놀람</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>알겠어요</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>포권 인사</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>웃다가 울기</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>서러워요</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>포옹</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>박수</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>힘내요</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>구경 중</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>키보드로 전환</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>연락처 차단</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>차단 해제</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>차단한 연락처</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>연락처를 차단하면 이 기기의 채팅 목록에서 해당 채팅이 숨겨지고, 상대방의 새 메시지 알림도 표시되지 않습니다.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>차단한 연락처가 없습니다</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>계정 신고</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>스팸</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>괴롭힘</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>신고를 제출하지 못했습니다. 다시 시도하세요.</value></data>
 </root>

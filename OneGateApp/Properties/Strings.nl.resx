@@ -1349,9 +1349,7 @@ Adres: {0}</value></data>
   <data name="ChatCopyText" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="ChatConnectionUnavailable" xml:space="preserve"><value>Verbindingsprobleem. Het versturen en ontvangen van berichten kan vertraging oplopen.</value></data>
   <data name="ChatMarkAsRead" xml:space="preserve"><value>Als gelezen markeren</value></data>
-  <data name="ChatEditFailedMessage" xml:space="preserve"><value>Opnieuw bewerken</value></data>
-  <data name="ChatReplaceDraft" xml:space="preserve"><value>Concept vervangen</value></data>
-  <data name="ChatReplaceDraftPrompt" xml:space="preserve"><value>Het huidige concept vervangen door dit bericht?</value></data>
+  <data name="ChatResendMessage" xml:space="preserve"><value>Opnieuw verzenden</value></data>
   <data name="ChatMyInvitation" xml:space="preserve"><value>Mijn QR-code</value></data>
   <data name="ChatInvitationDescription" xml:space="preserve"><value>Deel je uitnodiging zodat anderen je een vriendschapsverzoek kunnen sturen.</value></data>
   <data name="ChatInvitationExpiry" xml:space="preserve"><value>Geldig tot {0}</value></data>
@@ -1574,4 +1572,30 @@ Adres: {0}</value></data>
   <data name="GamingSpotlight" xml:space="preserve"><value>Uitgelichte game</value></data>
   <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Overschakelen naar galerijweergave</value></data>
   <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Overschakelen naar lijstweergave</value></data>
+  <data name="ChatStickers" xml:space="preserve"><value>Stickers en emoji's</value></data>
+  <data name="ChatStickerTab" xml:space="preserve"><value>Stickers</value></data>
+  <data name="ChatReplaySticker" xml:space="preserve"><value>Sticker afspelen</value></data>
+  <data name="ChatStickerDescription" xml:space="preserve"><value>Sticker: {0}</value></data>
+  <data name="ChatEmojiLaugh" xml:space="preserve"><value>Lachen</value></data>
+  <data name="ChatEmojiWave" xml:space="preserve"><value>Zwaaien</value></data>
+  <data name="ChatEmojiParty" xml:space="preserve"><value>Vieren</value></data>
+  <data name="ChatEmojiShock" xml:space="preserve"><value>Verrast</value></data>
+  <data name="ChatStickerOk" xml:space="preserve"><value>Oké</value></data>
+  <data name="ChatStickerThanks" xml:space="preserve"><value>Respectvolle groet</value></data>
+  <data name="ChatStickerLaughCry" xml:space="preserve"><value>Lachen tot de tranen komen</value></data>
+  <data name="ChatStickerSad" xml:space="preserve"><value>Gekwetst</value></data>
+  <data name="ChatStickerHug" xml:space="preserve"><value>Knuffel</value></data>
+  <data name="ChatStickerClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="ChatStickerCheer" xml:space="preserve"><value>Aanmoedigen</value></data>
+  <data name="ChatStickerChigua" xml:space="preserve"><value>Meeluisteren met de roddels</value></data>
+  <data name="ChatSwitchToKeyboard" xml:space="preserve"><value>Naar toetsenbord schakelen</value></data>
+  <data name="ChatBlockPeer" xml:space="preserve"><value>Contact blokkeren</value></data>
+  <data name="ChatUnblockPeer" xml:space="preserve"><value>Deblokkeren</value></data>
+  <data name="ChatBlockedContacts" xml:space="preserve"><value>Geblokkeerde contacten</value></data>
+  <data name="ChatBlockDetails" xml:space="preserve"><value>Op dit apparaat worden chats met geblokkeerde contacten verborgen in de chatlijst. Je krijgt ook geen meldingen meer van hun nieuwe berichten.</value></data>
+  <data name="ChatNoBlockedContacts" xml:space="preserve"><value>Geen geblokkeerde contacten</value></data>
+  <data name="ReportAccount" xml:space="preserve"><value>Account melden</value></data>
+  <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
+  <data name="ReportReasonHarassment" xml:space="preserve"><value>Intimidatie</value></data>
+  <data name="ReportAccountFailed" xml:space="preserve"><value>De melding kon niet worden ingediend. Probeer het opnieuw.</value></data>
 </root>
