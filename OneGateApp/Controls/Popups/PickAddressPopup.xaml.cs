@@ -20,7 +20,7 @@ public partial class PickAddressPopup : MyPopup<string?>
         InitializeComponent();
     }
 
-    void OnValidateAddress(object sender, CustomValidationEventArgs e)
+    void OnValidateAddress(object? sender, CustomValidationEventArgs e)
     {
         string address = (string)e.Value!;
         try
@@ -33,13 +33,13 @@ public partial class PickAddressPopup : MyPopup<string?>
         }
     }
 
-    async void OnSubmit(object sender, EventArgs e)
+    async void OnSubmit(object? sender, EventArgs e)
     {
         string address = radio1.IsChecked ? (string)pickerAddress.SelectedItem : entryAddress.Text;
         await CloseAsync(address);
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(null);
     }

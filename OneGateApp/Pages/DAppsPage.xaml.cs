@@ -49,18 +49,18 @@ public partial class DAppsPage : ContentPage
             LoadingService.BeginLoad();
     }
 
-    void FavoriteOrRecent_SelectedTabChanged(object sender, EventArgs e)
+    void FavoriteOrRecent_SelectedTabChanged(object? sender, EventArgs e)
     {
-        TabBar tabBar = (TabBar)sender;
+        if (sender is not TabBar tabBar) return;
         if (tabBar.SelectedTab == tabBar.Tabs![0])
             DAppsFavoriteOrRecent = DAppsRecent;
         else
             DAppsFavoriteOrRecent = DAppsFavorite;
     }
 
-    void OnCategoryChanged(object sender, EventArgs e)
+    void OnCategoryChanged(object? sender, EventArgs e)
     {
-        ApplyCategoryFilter((TabBar)sender);
+        if (sender is TabBar tabBar) ApplyCategoryFilter(tabBar);
     }
 
     void ApplyCategoryFilter(TabBar tabBar)
@@ -83,11 +83,12 @@ public partial class DAppsPage : ContentPage
             DAppsFiltered = DAppsRegular.Where(p => p.Tags?.Select(DApp.LocalizeTag).Contains(tabBar.SelectedTab) == true).ToArray();
     }
 
-    async void OnDetailsClicked(object sender, EventArgs e)
+    async void OnDetailsClicked(object? sender, EventArgs e)
     {
+        if (sender is not Button { CommandParameter: { } dapp }) return;
         await Shell.Current.GoToAsync("//dapps/details", new Dictionary<string, object>
         {
-            ["dapp"] = ((Button)sender).CommandParameter
+            ["dapp"] = dapp
         });
     }
 

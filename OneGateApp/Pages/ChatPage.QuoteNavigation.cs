@@ -21,18 +21,18 @@ public partial class ChatPage
         && (requestedQuote is not null || quoteNavigation is { IsCancellationRequested: false })
         && IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address);
 
-    void OnCancelQuoteNavigationClicked(object sender, EventArgs e)
+    void OnCancelQuoteNavigationClicked(object? sender, EventArgs e)
     {
         if (CanCancelQuoteNavigation) CancelQuoteNavigation();
     }
 
-    void OnQuotedMessageTapped(object sender, TappedEventArgs e)
+    void OnQuotedMessageTapped(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is ChatMessageViewModel message && Messages.Contains(message))
             RequestQuotedMessage(message.ReplyTo);
     }
 
-    void OnDraftQuoteTapped(object sender, TappedEventArgs e) => RequestQuotedMessage(replyTo);
+    void OnDraftQuoteTapped(object? sender, TappedEventArgs e) => RequestQuotedMessage(replyTo);
 
     void RequestQuotedMessage(MessageRef? reference)
     {
@@ -90,7 +90,7 @@ public partial class ChatPage
                 var original = replyMessages.GetValueOrDefault(reference).Message;
                 if (original is null)
                 {
-                    var originals = await messagingService.GetChatReplyMessagesAsync(accountId!, address, [reference], cancellation.Token);
+                    var originals = await messagingService.GetChatReplyMessagesAsync(accountId!, address, new[] { reference }, cancellation.Token);
                     cancellation.Token.ThrowIfCancellationRequested();
                     if (!IsCurrent()) return;
                     original = originals.GetValueOrDefault(reference);
@@ -222,7 +222,7 @@ public partial class ChatPage
         return new(wallet!, localAccountId, Address, Messages[index], fallback);
     }
 
-    void OnQuoteReturnClicked(object sender, EventArgs e)
+    void OnQuoteReturnClicked(object? sender, EventArgs e)
     {
         if (IsChatContentCovered) return;
         if (CanReturnToMessageSearch)

@@ -2,7 +2,7 @@
 
 `getBlock` and `getTransaction` currently expose verbose node RPC JSON. This
 regression harness links the production response mapper without loading MAUI or
-opening a wallet. It uses the application's exact Neo 3.10.0 dependency to
+opening a wallet. It uses the application's exact Neo 3.11.3 dependency to
 generate node-shaped block and transaction responses.
 
 ## Contract
@@ -41,9 +41,9 @@ configuration changes or database migration are required.
 ## Sources
 
 - [NEP-21 types](https://github.com/neo-project/proposals/blob/master/nep-21.mediawiki)
-- [Neo 3.10.0 Transaction.ToJson](https://github.com/neo-project/neo/blob/v3.10.0/src/Neo/Network/P2P/Payloads/Transaction.cs)
-- [Neo 3.10.0 Header.ToJson](https://github.com/neo-project/neo/blob/v3.10.0/src/Neo/Network/P2P/Payloads/Header.cs)
-- [Neo 3.10.0 Signer.ToJson](https://github.com/neo-project/neo/blob/v3.10.0/src/Neo/Network/P2P/Payloads/Signer.cs)
+- [Neo 3.11.3 Transaction.ToJson](https://github.com/neo-project/neo/blob/v3.11.3/src/Neo/Network/P2P/Payloads/Transaction.cs)
+- [Neo 3.11.3 Header.ToJson](https://github.com/neo-project/neo/blob/v3.11.3/src/Neo/Network/P2P/Payloads/Header.cs)
+- [Neo 3.11.3 Signer.ToJson](https://github.com/neo-project/neo/blob/v3.11.3/src/Neo/Network/P2P/Payloads/Signer.cs)
 - [RPC block/transaction metadata](https://github.com/neo-project/neo-modules/blob/master/src/RpcServer/RpcServer.Blockchain.cs)
 - [RPC fee serialization](https://github.com/neo-project/neo-modules/blob/master/src/RpcServer/Utility.cs)
 

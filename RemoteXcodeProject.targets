@@ -1,0 +1,72 @@
+<Project>
+  <!-- The iOS workload reads BundleOriginalResources before Directory.Build.targets. -->
+  <PropertyGroup Condition="'$(IsBindingProject)' == 'true' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <BundleOriginalResources>false</BundleOriginalResources>
+    <MaciOSPrepareForBuildDependsOn>$(MaciOSPrepareForBuildDependsOn);_BuildRemoteXcodeProjects</MaciOSPrepareForBuildDependsOn>
+    <_RemoteXcodeInputs>**\*.swift;**\*.pbxproj;**\*.xcscheme;**\*.xcconfig;**\*.h;**\*.m;**\*.mm;**\*.plist</_RemoteXcodeInputs>
+    <_RemoteXcodeExcludes>**\bin\**;**\obj\**;**\DerivedData\**;**\xcuserdata\**</_RemoteXcodeExcludes>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(_RemoteXcodeInputs)' != '' And '@(XcodeProject)' != ''">
+    <UpToDateCheckInput Include="$(_RemoteXcodeInputs)" Exclude="$(_RemoteXcodeExcludes)" />
+    <_RemoteXcodeProject Include="@(XcodeProject)">
+      <SourceGlobs>$(_RemoteXcodeInputs.Replace('**', '%(RootDir)%(Directory)**'))</SourceGlobs>
+      <PackageDirectory Condition="'%(OutputPath)' == ''">$(IntermediateOutputPath)xcode\</PackageDirectory>
+      <PackageDirectory Condition="'%(OutputPath)' != ''">$([MSBuild]::EnsureTrailingSlash('%(OutputPath)'))</PackageDirectory>
+      <BindingOutput Condition="'%(CreateNativeReference)' == 'true'">$(BindingResourcePath)\%(SchemeName).xcframework.zip</BindingOutput>
+    </_RemoteXcodeProject>
+    <UpToDateCheckBuilt Include="@(_RemoteXcodeProject->'%(PackageDirectory)%(SchemeName).xcframework.zip');@(_RemoteXcodeProject->'%(BindingOutput)')" />
+  </ItemGroup>
+
+  <!-- Visual Studio archives only the app and queries its references for paths and manifests.
+       Build the binding before returning its manifest so the native framework accompanies the DLL. -->
+  <Target Name="_BuildXcodeBindingForVisualStudioArchive" BeforeTargets="GetNativeManifest"
+          Condition="'$(BuildingInsideVisualStudio)' == 'true' And '$(ArchiveOnBuild)' == 'true' And '$(DesignTimeBuild)' != 'true' And '@(_RemoteXcodeProject)' != ''"
+          DependsOnTargets="Build" />
+
+  <Target Name="_CollectRemoteXcodeSources">
+    <Error Condition="'%(_RemoteXcodeProject.SchemeName)' == ''" Text="Specify SchemeName for %(_RemoteXcodeProject.Identity)." />
+    <Error Condition="!Exists('%(_RemoteXcodeProject.Identity)\project.pbxproj')" Text="Missing Xcode project at %(_RemoteXcodeProject.Identity)." />
+    <Error Condition="@(_RemoteXcodeProject->Metadata('SchemeName')->Distinct()->Count()) != @(_RemoteXcodeProject->Count())"
+           Text="Each Xcode framework in a binding project must have a unique SchemeName." />
+    <ItemGroup>
+      <_RemoteXcodeSource Include="$([MSBuild]::Unescape('%(_RemoteXcodeProject.SourceGlobs)'))"
+                          Exclude="$(_RemoteXcodeExcludes)" SchemeName="%(_RemoteXcodeProject.SchemeName)" PackageDirectory="%(_RemoteXcodeProject.PackageDirectory)" />
+      <_RemoteXcodeSource>
+        <TargetPath>xcode/%(SchemeName)/src/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)</TargetPath>
+      </_RemoteXcodeSource>
+    </ItemGroup>
+  </Target>
+
+  <!-- Batch both the project and its source files by SchemeName. -->
+  <Target Name="_BuildRemoteXcodeProjects"
+          Condition="'$(IsMacEnabled)' == 'true' And '$(DesignTimeBuild)' != 'true' And '@(_RemoteXcodeProject)' != ''"
+          DependsOnTargets="_CollectRemoteXcodeSources"
+          Inputs="@(_RemoteXcodeProject->'%(Identity)\project.pbxproj');@(_RemoteXcodeSource);$(MSBuildProjectFullPath);$(MSBuildThisFileFullPath)"
+          Outputs="%(PackageDirectory)%(SchemeName).xcframework.zip;@(_RemoteXcodeProject->'%(BindingOutput)')">
+    <PropertyGroup>
+      <_XcodeScheme>%(_RemoteXcodeProject.SchemeName)</_XcodeScheme>
+      <_XcodeRemoteDir>xcode/$(_XcodeScheme)</_XcodeRemoteDir>
+      <_XcodePackage>%(_RemoteXcodeProject.PackageDirectory)$(_XcodeScheme).xcframework.zip</_XcodePackage>
+      <_XcodeProjectFile>src/%(_RemoteXcodeProject.Filename)%(_RemoteXcodeProject.Extension)</_XcodeProjectFile>
+      <_XcodeBuild>cd '$(_XcodeRemoteDir)' &amp;&amp; xcodebuild -quiet -project '$(_XcodeProjectFile)' -scheme '$(_XcodeScheme)' -configuration '%(_RemoteXcodeProject.Configuration)' -derivedDataPath DerivedData</_XcodeBuild>
+    </PropertyGroup>
+
+    <CopyFilesToBuildServer SessionId="$(BuildSessionId)" Files="@(_RemoteXcodeSource)" />
+    <Exec SessionId="$(BuildSessionId)" Command="$(_XcodeBuild) -destination 'generic/platform=iOS' CONFIGURATION_BUILD_DIR=&quot;$PWD/device&quot;" />
+    <Exec SessionId="$(BuildSessionId)" Command="$(_XcodeBuild) -destination 'generic/platform=iOS Simulator' CONFIGURATION_BUILD_DIR=&quot;$PWD/simulator&quot;" />
+    <RemoveDir SessionId="$(BuildSessionId)" Directories="$(_XcodeRemoteDir)/$(_XcodeScheme).xcframework" />
+    <Exec SessionId="$(BuildSessionId)"
+          Command="cd '$(_XcodeRemoteDir)' &amp;&amp; xcodebuild -create-xcframework -framework 'device/$(_XcodeScheme).framework' -framework 'simulator/$(_XcodeScheme).framework' -output '$(_XcodeScheme).xcframework' &amp;&amp; ditto -c -k --keepParent '$(_XcodeScheme).xcframework' '$(_XcodeScheme).xcframework.zip'" />
+    <CopyFileFromBuildServer SessionId="$(BuildSessionId)" File="$(_XcodeRemoteDir)/$(_XcodeScheme).xcframework.zip" TargetFile="$(_XcodePackage)" />
+
+    <!-- The SDK omits zipped XCFrameworks from the binding package's incremental inputs. -->
+    <Delete Files="$(BindingResourcePath).stamp" Condition="'%(_RemoteXcodeProject.CreateNativeReference)' == 'true'" />
+    <ItemGroup>
+      <FileWrites Include="$(_XcodePackage)" />
+      <NativeReference Include="$(_XcodePackage)" Condition="'%(_RemoteXcodeProject.CreateNativeReference)' == 'true'"
+                       Kind="%(_RemoteXcodeProject.Kind)" SmartLink="%(_RemoteXcodeProject.SmartLink)"
+                       ForceLoad="%(_RemoteXcodeProject.ForceLoad)" Frameworks="%(_RemoteXcodeProject.Frameworks)" Visible="%(_RemoteXcodeProject.Visible)" />
+    </ItemGroup>
+  </Target>
+</Project>
