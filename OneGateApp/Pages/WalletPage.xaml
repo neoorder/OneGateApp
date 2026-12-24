@@ -166,7 +166,7 @@
                     </CollectionView.Footer>
                     <CollectionView.EmptyView>
                         <Grid>
-                            <Label IsVisible="{Binding LoadingService.IsLoading}">
+                            <Label IsVisible="{Binding IsLoadingNFTs}">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="{x:Static og:Strings.Loading}" />
@@ -174,11 +174,11 @@
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
-                            <VerticalStackLayout Spacing="20" IsVisible="{Binding LoadingService.IsLoading, Converter={StaticResource InvertedBoolConverter}}">
+                            <VerticalStackLayout Spacing="20" IsVisible="{Binding ShowNftEmptyState}">
                                 <Border StrokeShape="Ellipse" BackgroundColor="{toolkit:AppThemeResource TextBox}" WidthRequest="100" HeightRequest="100">
                                     <Image Source="empty.png" WidthRequest="32" HeightRequest="32" />
                                 </Border>
-                                <Label StyleClass="Secondary" Text="{x:Static og:Strings.NoNftText}" IsVisible="{Binding ShowNftEmptyState}" HorizontalOptions="Center" />
+                                <Label StyleClass="Secondary" Text="{x:Static og:Strings.NoNftText}" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Grid>
                     </CollectionView.EmptyView>

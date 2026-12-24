@@ -78,9 +78,10 @@ public class TokenManager(IServiceScopeFactory scopeFactory, IWalletProvider wal
         Wallet wallet = walletProvider.GetWallet()!;
         WalletAccount account = wallet.GetDefaultAccount()!;
         var tokens = await LoadNep11TokensAsync(includeHiddens);
+        var byHash = tokens.ToDictionary(p => p.Hash);
         await foreach (NFT[] nfts in rpcClient.GetNFTPages(account.ScriptHash, tokens.Select(p => p.Hash).ToArray(), cancellationToken))
         {
-            foreach (NFT nft in nfts) nft.TokenInfo = tokens.First(p => p.Hash == nft.CollectionId);
+            foreach (NFT nft in nfts) nft.TokenInfo = byHash[nft.CollectionId];
             yield return nfts;
         }
     }

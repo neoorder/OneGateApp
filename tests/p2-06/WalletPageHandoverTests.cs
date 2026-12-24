@@ -69,6 +69,8 @@ public class WalletPageHandoverTests
         {
             await previous.CloseEntered.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.False(refresh.IsCompleted);
+            Assert.True(page.IsLoadingNFTs);
+            Assert.False(page.ShowNftEmptyState);
             Assert.False(page.HasMoreNFTs);
             Assert.Empty(page.NFTs);
             // Invoke the real handler even though the button should be hidden:

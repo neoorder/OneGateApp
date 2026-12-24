@@ -85,18 +85,16 @@ public partial class WalletPage : ContentPage
         NftPageSession? previous = nftSession;
         var session = new NftPageSession(token => tokenManager.LoadNFTPagesAsync(cancellationToken: token));
         nftSession = session;
-        NFTs.Clear();
-        NftLoadFailed = false;
+        IsLoadingNFTs = true;
         HasMoreNFTs = false;
-        IsLoadingNFTs = false;
+        NftLoadFailed = false;
+        NFTs.Clear();
         if (previous is not null) await CloseNftSessionAsync(previous);
-        await LoadNFTPageAsync(session);
+        if (ReferenceEquals(nftSession, session)) await LoadNFTPageAsync(session);
     }
 
     async Task LoadNFTPageAsync(NftPageSession session)
     {
-        if (!ReferenceEquals(nftSession, session) || IsLoadingNFTs) return;
-        IsLoadingNFTs = true;
         try
         {
             NFT[]? page = await session.ReadNextAsync();
@@ -124,8 +122,9 @@ public partial class WalletPage : ContentPage
 
     async void OnLoadMoreNFTs(object sender, EventArgs e)
     {
-        if (!HasMoreNFTs || IsLoadingNFTs) return;
-        if (nftSession is not null) await LoadNFTPageAsync(nftSession);
+        if (!HasMoreNFTs || IsLoadingNFTs || nftSession is not { } session) return;
+        IsLoadingNFTs = true;
+        await LoadNFTPageAsync(session);
     }
 
     static async Task CloseNftSessionAsync(NftPageSession session)
