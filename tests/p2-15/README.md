@@ -1,9 +1,10 @@
 # NEP-21 RPC error mapping regression harness
 
 This independent .NET 10 console harness links the production `RpcServer`,
-`RpcException`, `RpcMethodAttribute` and `DapiException`. It requires no mobile
-workload, RPC server or wallet. Test-only serializer options and invocation data
-isolate the RPC boundary from MAUI and Neo VM dependencies.
+`RpcException`, `RpcMethodAttribute`, `DapiException` and the signer and contract
+parameter converters. It uses the app's Neo 3.10.0 package and requires no
+mobile workload, RPC server or wallet. Test-only serializer options and
+invocation data keep the harness independent of MAUI.
 
 Run from the repository root:
 
@@ -12,7 +13,10 @@ dotnet run --project tests/p2-15/P2-15.csproj
 ```
 
 The boundary keeps the JSON-RPC request ID and returns one result or one error.
-Parameter conversion errors become NEP-21 INVALID (10002). Node exceptions become
+Missing or null required positions, surplus arguments and parameter conversion
+errors become NEP-21 INVALID (10002) before dispatch. Handlers declare optional
+positions explicitly. A missing list works for `pickAddress`, and a null `from`
+in `send` still selects the default account. Node exceptions become
 RPC_ERROR (10008), with the original node code, message and data in `error.data`.
 Timeout exceptions, including the timeout nested by HttpClient inside cancellation,
 become TIMEOUT (10005); ordinary cancellation remains CANCELED (10006).

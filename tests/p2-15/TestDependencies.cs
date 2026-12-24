@@ -1,3 +1,4 @@
+using NeoOrder.OneGate.Services.RPC.Converters;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -9,7 +10,7 @@ namespace NeoOrder.OneGate.Services
     {
         public static readonly JsonSerializerOptions JsonSerializerOptions = new(JsonSerializerDefaults.Web)
         {
-            Converters = { new StrictIntegerConverter() }
+            Converters = { new StrictIntegerConverter(), new SignerConverter(), new ContractParameterConverter() }
         };
     }
 

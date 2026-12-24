@@ -17,6 +17,7 @@ using NeoOrder.OneGate.Services.RemoteDebug;
 using NeoOrder.OneGate.Services.RPC;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 
 namespace NeoOrder.OneGate.Pages;
@@ -57,7 +58,7 @@ partial class LaunchDAppPage
     }
 
     [RpcMethod]
-    async Task<string> PickAddress(string? prompt)
+    async Task<string> PickAddress(string? prompt = null)
     {
         if (IsRemoteDebugSession)
         {
@@ -92,7 +93,7 @@ partial class LaunchDAppPage
     }
 
     [RpcMethod]
-    async Task<UInt256> Send(UInt160 asset, UInt160? from, UInt160 to, BigInteger amount, ContractParameter? data)
+    async Task<UInt256> Send(UInt160 asset, [Optional] UInt160? from, UInt160 to, BigInteger amount, ContractParameter? data = null)
     {
         Wallet wallet = walletProvider.GetWallet()!;
         WalletAccount account = from is null ? wallet.GetDefaultAccount()! : wallet.GetAccount(from)
@@ -124,7 +125,7 @@ partial class LaunchDAppPage
     }
 
     [RpcMethod]
-    async Task<UInt256> Invoke(InvocationArguments[] invocations, Signer[]? signers, TransactionAttribute[]? attributes, TransactionOptions? options)
+    async Task<UInt256> Invoke(InvocationArguments[] invocations, Signer[]? signers = null, TransactionAttribute[]? attributes = null, TransactionOptions? options = null)
     {
         if (options?.SuggestedSystemFee <= 0 || options?.ExtraSystemFee < 0)
             throw new DapiException(10002, "Invalid fee");
@@ -152,7 +153,7 @@ partial class LaunchDAppPage
     }
 
     [RpcMethod]
-    async Task<ContractParametersContext> MakeTransaction(InvocationArguments[] invocations, Signer[]? signers, TransactionAttribute[]? attributes, TransactionOptions? options)
+    async Task<ContractParametersContext> MakeTransaction(InvocationArguments[] invocations, Signer[]? signers = null, TransactionAttribute[]? attributes = null, TransactionOptions? options = null)
     {
         if (options?.SuggestedSystemFee <= 0 || options?.ExtraSystemFee < 0)
             throw new DapiException(10002, "Invalid fee");
@@ -204,7 +205,7 @@ partial class LaunchDAppPage
     }
 
     [RpcMethod]
-    async Task<SignedMessage> SignMessage(string message, UInt160? account, SignOptions? options)
+    async Task<SignedMessage> SignMessage(string message, UInt160? account = null, SignOptions? options = null)
     {
         if (options?.IsTypedData == true)
             throw new DapiException(10001, "Typed data signing is not supported");

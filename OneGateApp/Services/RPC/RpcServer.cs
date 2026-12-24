@@ -101,37 +101,33 @@ class RpcServer(object host)
     {
         if (!handlers.TryGetValue(method, out var handler))
             throw new DapiException(10001, "Method not found");
-        List<object?> arguments = [];
-        if (args != null)
-            foreach (var parameter in handler.GetParameters())
+        ParameterInfo[] parameters = handler.GetParameters();
+        int count = args?.Count ?? 0;
+        if (count > parameters.Length)
+            throw new DapiException(10002, "Invalid parameter count");
+
+        object?[] arguments = new object?[parameters.Length];
+        foreach (var parameter in parameters)
+        {
+            int index = parameter.Position;
+            JsonNode? node = index < count ? args![index] : null;
+            try
             {
-                if (parameter.Position >= args.Count)
-                {
-                    if (parameter.ParameterType.IsValueType && Nullable.GetUnderlyingType(parameter.ParameterType) is null)
-                        throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
-                    arguments.Add(null);
-                }
-                else
-                {
-                    JsonNode? node = args[parameter.Position];
-                    if (node is null && parameter.ParameterType.IsValueType && Nullable.GetUnderlyingType(parameter.ParameterType) is null)
-                        throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
-                    object? argument;
-                    try
-                    {
-                        argument = node?.Deserialize(parameter.ParameterType, SharedOptions.JsonSerializerOptions);
-                    }
-                    catch (Exception ex) when (ex is JsonException or FormatException or ArgumentException or OverflowException or NotSupportedException)
-                    {
-                        throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
-                    }
-                    arguments.Add(argument);
-                }
+                arguments[index] = node?.Deserialize(parameter.ParameterType, SharedOptions.JsonSerializerOptions);
             }
+            catch (Exception ex) when (ex is JsonException or FormatException or ArgumentException or OverflowException or NotSupportedException or InvalidCastException)
+            {
+                throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
+            }
+            // Optional dAPI positions are marked on the handler, including send's nullable sender.
+            if ((arguments[index] is null && !parameter.IsOptional)
+                || (arguments[index] is object?[] items && Array.IndexOf(items, null) >= 0))
+                throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
+        }
         object result;
         try
         {
-            result = handler.Invoke(host, arguments.ToArray())!;
+            result = handler.Invoke(host, arguments)!;
         }
         catch (TargetParameterCountException)
         {

@@ -7,6 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Neo" Version="3.10.0" />
+    <Compile Include="../../OneGateApp/Services/RPC/Converters/SignerConverter.cs" Link="Production/SignerConverter.cs" />
+    <Compile Include="../../OneGateApp/Services/RPC/Converters/ContractParameterConverter.cs" Link="Production/ContractParameterConverter.cs" />
     <Compile Include="../../OneGateApp/Services/RPC/RpcServer.cs" Link="Production/RpcServer.cs" />
     <Compile Include="../../OneGateApp/Services/RPC/RpcException.cs" Link="Production/RpcException.cs" />
     <Compile Include="../../OneGateApp/Services/RPC/RpcMethodAttribute.cs" Link="Production/RpcMethodAttribute.cs" />

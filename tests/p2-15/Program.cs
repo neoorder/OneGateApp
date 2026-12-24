@@ -1,3 +1,5 @@
+using Neo.Network.P2P.Payloads;
+using Neo.SmartContract;
 using System.Net;
 using System.Reflection;
 using System.Text.Json;
@@ -30,6 +32,16 @@ Error("unsupported parameter target type", "Unsupported", [1], 10002);
 Error("null for non-nullable value type", "Number", [null], 10002);
 Error("missing non-nullable value", "Number", [], 10002);
 Error("missing parameter list", "Number", null, 10002);
+Error("missing required reference", "RequiredText", [], 10002);
+Error("null required reference", "RequiredText", [null], 10002);
+Error("extra argument", "Number", [1, 2], 10002);
+Error("extra argument on zero-parameter method", "NoArguments", [1], 10002);
+Error("missing argument after optional position", "Transfer", [null], 10002);
+Error("missing signer account", "Signers", [new JsonArray(new JsonObject { ["scopes"] = "None" })], 10002);
+Error("missing signer scopes", "Signers", [new JsonArray(new JsonObject { ["account"] = Neo.UInt160.Zero.ToString() })], 10002);
+Error("null signer array element", "Signers", [new JsonArray((JsonNode?)null)], 10002);
+Error("wrong signer shape", "Signers", [new JsonArray(new JsonArray())], 10002);
+Error("missing contract parameter type", "Argument", [new JsonObject()], 10002);
 Error("unsupported method", "DoesNotExist", [], 10001);
 Error("synchronous business error", "ThrowSync", [], 10003, new DapiException(10003, "Account not found"));
 Error("asynchronous business error", "ThrowAsync", [], 10007, new DapiException(10007, "Insufficient funds"));
@@ -82,6 +94,28 @@ tests.Add(("valid synchronous and asynchronous calls", async () =>
     Equal("ok", noArgs["result"]?.GetValue<string>(), noArgs.ToJsonString());
     JsonObject nullable = await server.HandleRequestAsync(Request("NullableArgument", [null]));
     Equal("default", nullable["result"]?.GetValue<string>(), nullable.ToJsonString());
+}));
+
+tests.Add(("optional positions and omitted lists", async () =>
+{
+    var server = new RpcServer(new TestHost());
+    foreach (JsonArray? parameters in new JsonArray?[] { null, [], [null] })
+    {
+        JsonObject response = await server.HandleRequestAsync(Request("NullableArgument", parameters));
+        Equal("default", response["result"]?.GetValue<string>(), response.ToJsonString());
+    }
+    JsonObject transfer = await server.HandleRequestAsync(Request("Transfer", [null, "recipient"]));
+    Equal("default:recipient", transfer["result"]?.GetValue<string>(), transfer.ToJsonString());
+}));
+
+tests.Add(("well-formed signer and contract parameter", async () =>
+{
+    var server = new RpcServer(new TestHost());
+    var signer = new JsonObject { ["account"] = Neo.UInt160.Zero.ToString(), ["scopes"] = "None" };
+    JsonObject result = await server.HandleRequestAsync(Request("Signers", [new JsonArray(signer)]));
+    Equal(1, result["result"]?.GetValue<int>(), result.ToJsonString());
+    result = await server.HandleRequestAsync(Request("Argument", [new JsonObject { ["type"] = "Any" }]));
+    Equal("Any", result["result"]?.GetValue<string>(), result.ToJsonString());
 }));
 
 tests.Add(("malformed request envelope remains INVALID", async () =>
@@ -149,7 +183,20 @@ public sealed class TestHost
     public string NoArguments() => "ok";
 
     [RpcMethod]
-    public string NullableArgument(string? value) => value ?? "default";
+    public string NullableArgument(string? value = null) => value ?? "default";
+
+    [RpcMethod]
+    public string RequiredText(string value) => value;
+
+    [RpcMethod]
+    public string Transfer([System.Runtime.InteropServices.Optional] string? from, string to)
+        => $"{from ?? "default"}:{to}";
+
+    [RpcMethod]
+    public int Signers(Signer[] values) => values.Length;
+
+    [RpcMethod]
+    public string Argument(ContractParameter value) => value.Type.ToString();
 
     [RpcMethod]
     public int ThrowSync() => throw Exception!;
