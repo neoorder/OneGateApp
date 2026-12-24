@@ -12,7 +12,9 @@ class SignerConverter : JsonConverter<Signer>
         if (reader.TokenType == JsonTokenType.Null) return null;
         using var doc = JsonDocument.ParseValue(ref reader);
         string text = doc.RootElement.GetRawText();
-        return Signer.FromJson((JObject)JToken.Parse(text)!);
+        if (JToken.Parse(text) is not JObject input || input["account"] is null || input["scopes"] is null)
+            throw new JsonException("Expected a signer with account and scopes.");
+        return Signer.FromJson(input);
     }
 
     public override void Write(Utf8JsonWriter writer, Signer value, JsonSerializerOptions options)

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Neo" />
+    <Compile Include="../../OneGateApp/Services/RPC/Converters/SignerConverter.cs" Link="Production/SignerConverter.cs" />
+    <Compile Include="../../OneGateApp/Services/RPC/Converters/ContractParameterConverter.cs" Link="Production/ContractParameterConverter.cs" />
+    <Compile Include="../../OneGateApp/Services/RPC/RpcServer.cs" Link="Production/RpcServer.cs" />
+    <Compile Include="../../OneGateApp/Services/RPC/RpcException.cs" Link="Production/RpcException.cs" />
+    <Compile Include="../../OneGateApp/Services/RPC/RpcMethodAttribute.cs" Link="Production/RpcMethodAttribute.cs" />
+    <Compile Include="../../OneGateApp/Models/DapiException.cs" Link="Production/DapiException.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj"
+                      Condition="'$(BuildingSolutionFile)' == 'true' Or '$(BuildingInsideVisualStudio)' == 'true'"
+                      ReferenceOutputAssembly="false" BuildReference="false"
+                      SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+</Project>

@@ -41,54 +41,102 @@ class RpcServer(object host)
         {
             response["result"] = await HandleRequestAsync(method, args);
         }
-        catch (OperationCanceledException)
+        catch (Exception ex)
         {
-            response["error"] = new JsonObject
-            {
-                ["code"] = 10006,
-                ["message"] = "Operation cancelled"
-            };
+            response["error"] = CreateError(ex);
         }
-        catch (DapiException ex)
+        return response;
+    }
+
+    static JsonObject CreateError(Exception exception)
+    {
+        // Synchronous handlers are wrapped by reflection; awaited handlers are not.
+        while (exception is TargetInvocationException { InnerException: not null } invocation)
+            exception = invocation.InnerException!;
+
+        return exception switch
         {
-            response["error"] = new JsonObject
+            DapiException ex => new JsonObject
             {
                 ["code"] = ex.Code,
                 ["message"] = ex.Message,
                 ["data"] = JsonSerializer.SerializeToNode(ex.Data, SharedOptions.JsonSerializerOptions)
-            };
-        }
-        catch (Exception ex)
-        {
-            response["error"] = new JsonObject
+            },
+            RpcException ex => new JsonObject
+            {
+                ["code"] = 10008,
+                ["message"] = ex.Message,
+                ["data"] = new JsonObject
+                {
+                    ["code"] = ex.Code,
+                    ["message"] = ex.Message,
+                    ["data"] = JsonSerializer.SerializeToNode(ex.Data, SharedOptions.JsonSerializerOptions)
+                }
+            },
+            // HttpClient identifies its own timeout with this inner exception.
+            TimeoutException or OperationCanceledException { InnerException: TimeoutException } => new JsonObject
+            {
+                ["code"] = 10005,
+                ["message"] = "Operation timed out"
+            },
+            OperationCanceledException => new JsonObject
+            {
+                ["code"] = 10006,
+                ["message"] = "Operation cancelled"
+            },
+            HttpRequestException ex => new JsonObject
+            {
+                ["code"] = 10008,
+                ["message"] = ex.Message
+            },
+            _ => new JsonObject
             {
                 ["code"] = 10000,
-                ["message"] = ex.Message
-            };
-        }
-        return response;
+                ["message"] = exception.Message
+            }
+        };
     }
 
     private async Task<JsonNode?> HandleRequestAsync(string method, JsonArray? args)
     {
         if (!handlers.TryGetValue(method, out var handler))
             throw new DapiException(10001, "Method not found");
-        List<object?> arguments = [];
-        if (args != null)
-            foreach (var parameter in handler.GetParameters())
+        ParameterInfo[] parameters = handler.GetParameters();
+        int count = args?.Count ?? 0;
+        if (count > parameters.Length)
+            throw new DapiException(10002, "Invalid parameter count");
+
+        object?[] arguments = new object?[parameters.Length];
+        foreach (var parameter in parameters)
+        {
+            int index = parameter.Position;
+            JsonNode? node = index < count ? args![index] : null;
+            try
             {
-                if (parameter.Position >= args.Count)
-                {
-                    arguments.Add(null);
-                }
-                else
-                {
-                    JsonNode? node = args[parameter.Position];
-                    object? argument = node?.Deserialize(parameter.ParameterType, SharedOptions.JsonSerializerOptions);
-                    arguments.Add(argument);
-                }
+                arguments[index] = node?.Deserialize(parameter.ParameterType, SharedOptions.JsonSerializerOptions);
             }
-        object result = handler.Invoke(host, arguments.ToArray())!;
+            catch (Exception ex) when (ex is JsonException or FormatException or ArgumentException or OverflowException or NotSupportedException or InvalidCastException)
+            {
+                throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
+            }
+            // Optional dAPI positions are marked on the handler, including send's nullable sender.
+            if ((arguments[index] is null && !parameter.IsOptional)
+                || (arguments[index] is object?[] items && Array.IndexOf(items, null) >= 0))
+                throw new DapiException(10002, $"Invalid parameter: {parameter.Name}");
+        }
+        object result;
+        try
+        {
+            result = handler.Invoke(host, arguments)!;
+        }
+        catch (TargetParameterCountException)
+        {
+            throw new DapiException(10002, "Invalid parameter count");
+        }
+        catch (ArgumentException)
+        {
+            throw new DapiException(10002, "Invalid parameter");
+        }
         if (result is Task task)
         {
             await task;
