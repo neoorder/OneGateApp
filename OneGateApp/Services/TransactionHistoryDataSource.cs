@@ -90,7 +90,7 @@ public sealed class TransactionHistoryDataSource(HttpClient httpClient)
         {
             return null;
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidOperationException)
         {
             Debug.WriteLine(ex);
             return null;
@@ -110,7 +110,7 @@ public sealed class TransactionHistoryDataSource(HttpClient httpClient)
         {
             return null;
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidOperationException)
         {
             Debug.WriteLine(ex);
             return null;

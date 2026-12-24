@@ -87,33 +87,40 @@ public partial class TransactionHistoryPage : ContentPage
         Action<IReadOnlyList<TransactionHistoryItem>> publishPartial)
     {
         TransactionHistoryDataSource.RequestSet requests = transactionHistoryDataSource.GetRequests(scriptHash.ToString(), address, forceRefresh);
+        Task<IReadOnlyList<RawAccountTransaction>?> ParseTransfersAsync(Task<JsonArray?> source) =>
+            ParseHistoryAsync(source, result => EnumerateAccountTransfers(result, scriptHash, address));
+
+        var signed = ParseHistoryAsync(requests.OneGateSigned, EnumerateAccountTransactions);
+        var nep17 = ParseTransfersAsync(requests.OneGateNep17);
+        var nep11 = ParseTransfersAsync(requests.OneGateNep11);
+        var transactions = ParseHistoryAsync(requests.N3IndexTransactions, EnumerateAccountTransactions);
+        var transfers = ParseTransfersAsync(requests.N3IndexTransfers);
         var pendingTasks = new List<Task<IReadOnlyList<RawAccountTransaction>?>>
         {
-            ParseHistoryAsync(requests.OneGateSigned, EnumerateAccountTransactions),
-            ParseHistoryAsync(requests.OneGateNep17, result => EnumerateAccountTransfers(result, scriptHash, address)),
-            ParseHistoryAsync(requests.OneGateNep11, result => EnumerateAccountTransfers(result, scriptHash, address)),
-            ParseHistoryAsync(requests.N3IndexTransactions, EnumerateAccountTransactions),
-            ParseHistoryAsync(requests.N3IndexTransfers, result => EnumerateAccountTransfers(result, scriptHash, address))
+            signed, nep17, nep11, transactions, transfers
         };
         var accumulatedTransactions = new List<RawAccountTransaction>();
-        bool hasSuccessfulSource = false;
+        IReadOnlyList<TransactionHistoryItem>? items = null;
 
         while (pendingTasks.Count > 0)
         {
             Task<IReadOnlyList<RawAccountTransaction>?> completedTask = await Task.WhenAny(pendingTasks);
             pendingTasks.Remove(completedTask);
             IReadOnlyList<RawAccountTransaction>? completedTransactions = await completedTask;
-            if (completedTransactions is null)
-                continue;
-            hasSuccessfulSource = true;
-            if (completedTransactions.Count == 0)
+            if (completedTransactions is not { Count: > 0 })
                 continue;
 
             accumulatedTransactions.AddRange(completedTransactions);
-            publishPartial(CreateTransactionItems(accumulatedTransactions));
+            items = CreateTransactionItems(accumulatedTransactions);
+            if (items.Count > 0) publishPartial(items);
         }
 
-        return hasSuccessfulSource ? CreateTransactionItems(accumulatedTransactions) : null;
+        if (items is { Count: > 0 }) return items;
+        // An empty response for just one kind of activity cannot rule out the others.
+        // Keep the previous rows and offer a retry when coverage is incomplete.
+        bool checkedTransactions = await signed is not null || await transactions is not null;
+        bool checkedTransfers = await transfers is not null || (await nep17 is not null && await nep11 is not null);
+        return checkedTransactions && checkedTransfers ? [] : null;
     }
 
     static async Task<IReadOnlyList<RawAccountTransaction>?> ParseHistoryAsync(
@@ -121,7 +128,9 @@ public partial class TransactionHistoryPage : ContentPage
         Func<JsonArray, IEnumerable<RawAccountTransaction>> parser)
     {
         JsonArray? transactions = await source;
-        return transactions is null ? null : parser(transactions).ToArray();
+        if (transactions is null) return null;
+        var rows = parser(transactions).ToArray();
+        return transactions.Count > 0 && rows.Length == 0 ? null : rows;
     }
 
     static IReadOnlyList<TransactionHistoryItem> CreateTransactionItems(IEnumerable<RawAccountTransaction> rawTransactions)
@@ -241,7 +250,7 @@ public partial class TransactionHistoryPage : ContentPage
 
         return new TransactionHistoryItem
         {
-            Title = Strings.TransactionDetails,
+            Title = feeText is null ? Strings.TransactionDetails : Strings.Fee,
             AmountText = feeText,
             DirectionText = stateText,
             CounterpartyText = string.IsNullOrWhiteSpace(transaction.Counterparty) ? null : transaction.Counterparty,
