@@ -4,8 +4,7 @@
        xmlns:og="http://schemas.neoorder.org/onegate/controls"
        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
        x:Class="NeoOrder.OneGate.AppShell"
-       Title="OneGate"
-       Shell.TabBarIsVisible="{OnIdiom Desktop=False, Tablet=False, Default=True}">
+       Title="OneGate">
     <Shell.Resources>
         <FontImageSource x:Key="HomeIconChecked" FontFamily="Icons" Glyph="&#xe64d;" Color="{toolkit:AppThemeResource Primary}" />
         <FontImageSource x:Key="HomeIconUnchecked" FontFamily="Icons" Glyph="&#xe609;" Color="{toolkit:AppThemeResource Secondary}" />
@@ -68,7 +67,7 @@
             <Image Source="splash_branding.png" HeightRequest="60" HorizontalOptions="Start" VerticalOptions="Center" />
         </Grid>
     </Shell.FlyoutHeader>
-    <FlyoutItem FlyoutDisplayOptions="AsMultipleItems">
+    <FlyoutItem x:Name="mainNavigation" FlyoutDisplayOptions="AsMultipleItems">
         <Tab x:Name="homeTab" Title="{x:Static og:Strings.Home}">
             <Tab.Icon>
                 <Binding Path="IsChecked" Source="{RelativeSource Self}">

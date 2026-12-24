@@ -156,7 +156,7 @@ public partial class NotificationSettingsPage : ContentPage
     void OnConnectivityChanged(object? sender, ConnectivityChangedEventArgs e) =>
         MainThread.BeginInvokeOnMainThread(() => { if (active) Render(); });
 
-    void OnNotificationsToggled(object sender, ToggledEventArgs e)
+    void OnNotificationsToggled(object? sender, ToggledEventArgs e)
     {
         if (rendering) return;
         if (!CanToggle) { Render(); return; }
@@ -170,7 +170,7 @@ public partial class NotificationSettingsPage : ContentPage
         Render();
     }
 
-    async void OnChatToggled(object sender, ToggledEventArgs e)
+    async void OnChatToggled(object? sender, ToggledEventArgs e)
     {
         if (rendering) return;
         if (!CanToggleChat || e.Value == messaging.ChatNotificationsEnabled) { Render(); return; }
@@ -216,7 +216,7 @@ public partial class NotificationSettingsPage : ContentPage
         if (IsCurrentAccount) await RefreshRegistrationAsync(token);
     }
 
-    async void OnCompleteSetupClicked(object sender, EventArgs e)
+    async void OnCompleteSetupClicked(object? sender, EventArgs e)
     {
         if (CanEdit && NeedsAuthorization) await RunAsync(CompleteSetupAsync);
     }
@@ -259,7 +259,7 @@ public partial class NotificationSettingsPage : ContentPage
         return Task.CompletedTask;
     }
 
-    async void OnRetryClicked(object sender, EventArgs e)
+    async void OnRetryClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || !CanRetry) return;
         if (initialized && messaging.HasPendingPushGatewayUpdate)
@@ -268,7 +268,7 @@ public partial class NotificationSettingsPage : ContentPage
             await RunAsync(InitializeAsync);
     }
 
-    async void OnAllowClicked(object sender, EventArgs e)
+    async void OnAllowClicked(object? sender, EventArgs e)
     {
         if (!CanEdit || !CanRequestPermission) return;
         await RunAsync(async token =>
@@ -279,7 +279,7 @@ public partial class NotificationSettingsPage : ContentPage
         });
     }
 
-    async void OnOpenSettingsClicked(object sender, EventArgs e)
+    async void OnOpenSettingsClicked(object? sender, EventArgs e)
     {
         if (CanEdit) await RunAsync(_ => registration.OpenNotificationSettingsAsync());
     }

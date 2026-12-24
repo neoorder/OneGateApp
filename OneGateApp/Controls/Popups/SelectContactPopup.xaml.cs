@@ -56,13 +56,13 @@ public partial class SelectContactPopup : MyPopup<Contact?>
 
     void OnProfilesChanged(object? sender, EventArgs e) => UpdateContacts();
 
-    void OnSearch(object sender, TextChangedEventArgs e)
+    void OnSearch(object? sender, TextChangedEventArgs e)
     {
         searchText = e.NewTextValue?.Trim() ?? "";
         FilterContacts();
     }
 
-    async void OnSelectContact(object sender, TappedEventArgs e)
+    async void OnSelectContact(object? sender, TappedEventArgs e)
     {
         if (closed) return;
         var selected = e.Parameter as ContactViewModel;
@@ -73,7 +73,7 @@ public partial class SelectContactPopup : MyPopup<Contact?>
         await CloseAsync(canSelect ? new Contact { Address = contact!.Address, Label = contact.Label, Note = contact.Note } : null);
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         if (closed) return;
         closed = true;

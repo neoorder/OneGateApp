@@ -24,12 +24,12 @@ public partial class CheckBoxWithLabel : ContentView
         InitializeComponent();
     }
 
-    void OnCheckedChanged(object sender, CheckedChangedEventArgs e)
+    void OnCheckedChanged(object? sender, CheckedChangedEventArgs e)
     {
         CheckedChanged?.Invoke(this, e);
     }
 
-    void OnLabelTapped(object sender, TappedEventArgs e)
+    void OnLabelTapped(object? sender, TappedEventArgs e)
     {
         IsChecked = !IsChecked;
     }

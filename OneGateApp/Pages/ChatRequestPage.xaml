@@ -12,6 +12,10 @@
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
     </ContentPage.Resources>
+    <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="reportAccountItem" Text="{x:Static og:Strings.ReportAccount}" Order="Secondary"
+                     IsEnabled="{Binding CanRespond}" Clicked="OnReportRequestClicked" />
+    </ContentPage.ToolbarItems>
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="20" MaximumWidthRequest="520" HorizontalOptions="Fill">
             <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding DisplayName}" WidthRequest="72" HeightRequest="72" StrokeShape="RoundRectangle 20" />

@@ -33,9 +33,9 @@ public partial class SendTransactionPopup : MyPopup<bool>
         InitializeComponent();
     }
 
-    async void OnContinue(object sender, EventArgs e)
+    async void OnContinue(object? sender, EventArgs e)
     {
-        SpinnerButton button = (SpinnerButton)sender;
+        if (sender is not SpinnerButton button) return;
         using (button.EnterBusyState())
         {
             if (await walletAuthorizationService.RequestAuthorizationAsync(this.FindAncestor<Page>(), Strings.SendTransaction))
@@ -43,7 +43,7 @@ public partial class SendTransactionPopup : MyPopup<bool>
         }
     }
 
-    async void OnCancel(object sender, EventArgs e)
+    async void OnCancel(object? sender, EventArgs e)
     {
         await CloseAsync(false);
     }

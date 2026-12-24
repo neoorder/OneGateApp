@@ -53,7 +53,7 @@ public partial class ChatPage
 
     void OnTranslationPreferenceChanged(object? sender, EventArgs e) => MainThread.BeginInvokeOnMainThread(ClearTranslations);
 
-    async void OnTranslateMessageClicked(object sender, EventArgs e)
+    async void OnTranslateMessageClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { } message) await TranslateMessageAsync(message);
     }
@@ -117,20 +117,20 @@ public partial class ChatPage
         return index < 0 ? null : sorted[index];
     }
 
-    async void OnCopyTranslationClicked(object sender, EventArgs e)
+    async void OnCopyTranslationClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is not { Translation: { HasResult: true } row } message || !CanCopyMessage(message)) return;
         try { await Clipboard.Default.SetTextAsync(row.Text!); }
         catch { await Toast.Show(Strings.OperationFailed); }
     }
 
-    void OnReadTranslationClicked(object sender, EventArgs e)
+    void OnReadTranslationClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { Translation: { HasResult: true } row } message && CanCopyMessage(message))
             OpenMessageReader(row.Text, ShowGoogleTranslationAttribution);
     }
 
-    void OnToggleTranslationClicked(object sender, EventArgs e)
+    void OnToggleTranslationClicked(object? sender, EventArgs e)
     {
         if (GetMessageActionParameter(sender) is { Translation: { IsBusy: false } row } message && CanCopyMessage(message))
             ChangeTranslationLayout(row.Toggle);
