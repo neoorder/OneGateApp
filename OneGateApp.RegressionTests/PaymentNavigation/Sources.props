@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Neo" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Pages/SendPage.Status.cs" Link="Production/Pages/SendPage.Status.cs" />
+  </ItemGroup>
+</Project>
