@@ -64,6 +64,9 @@ namespace NeoOrder.OneGate.Data
     {
         public int Id { get; set; }
         public string Name { get; set; } = "";
+        public ContentWarnings Warnings { get; set; }
+        public DAppPlatforms SupportedPlatforms { get; set; } = DAppPlatforms.All;
+        public bool IsHiddenFromCatalog { get; set; }
         public bool IsRegularApp { get; set; } = true;
         public bool IsInDevelopment { get; set; }
         public string Url { get; set; } = "https://example.com";
@@ -103,11 +106,6 @@ namespace NeoOrder.OneGate.Services
             try { await action(); Loaded?.Invoke(this, EventArgs.Empty); }
             finally { IsLoading = false; PropertyChanged?.Invoke(this, new(nameof(IsLoading))); }
         }
-    }
-    public static class DAppCatalogPolicy
-    {
-        public static Task<bool> GetDeveloperModeEnabledAsync(ApplicationDbContext context) => context.Settings.GetAsync<bool>("developer");
-        public static bool IsDiscoverable(DApp app, bool developerMode) => !app.IsInDevelopment || developerMode;
     }
     public static class Extensions
     {

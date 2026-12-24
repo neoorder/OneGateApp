@@ -3,6 +3,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -10,6 +11,9 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Compile Include="../../OneGateApp/Data/ContentWarnings.cs" Link="ContentWarnings.cs" />
+    <Compile Include="../../OneGateApp/Data/DAppPlatforms.cs" Link="DAppPlatforms.cs" />
+    <Compile Include="../../OneGateApp/Services/DAppCatalogPolicy.cs" Link="DAppCatalogPolicy.cs" />
     <Compile Include="../../OneGateApp/Pages/GlobalSearchPage.xaml.cs" Link="GlobalSearchPage.cs" />
   </ItemGroup>
   <ItemGroup>

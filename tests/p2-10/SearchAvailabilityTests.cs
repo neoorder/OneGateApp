@@ -9,9 +9,14 @@ public class SearchAvailabilityTests
     [Fact]
     public async Task SettingsFailureDropsOldAppIndexAndRetryRebuildsWithCurrentPolicy()
     {
-        var catalog = new CachedCollection<DApp> { new() { Name = "Find developer", IsInDevelopment = true }, new() { Name = "Find safe" } };
+        var catalog = new CachedCollection<DApp>
+        {
+            new() { Name = "Find developer", IsInDevelopment = true },
+            new() { Name = "Find safe" },
+            new() { Name = "Find hidden", IsHiddenFromCatalog = true }
+        };
         var database = new ApplicationDbContext();
-        database.Settings.Values["developer"] = true;
+        database.Settings.Values[DAppCatalogPolicy.DeveloperModeKey] = true;
         database.Contacts.Add(new() { Label = "Find contact" });
         var page = new GlobalSearchPage(new TestServices(catalog), database, new());
         page.ChangeQueryForTest("Find");
@@ -27,7 +32,7 @@ public class SearchAvailabilityTests
         await page.OpenForTestAsync(stale);
         Assert.Null(Commands.LaunchDApp.Last);
         database.Settings.Failure = null;
-        database.Settings.Values["developer"] = false;
+        database.Settings.Values[DAppCatalogPolicy.DeveloperModeKey] = false;
         await page.LoadForTestAsync();
         Assert.False(page.HasSearchErrors);
         Assert.Equal(2, page.Results.Length);
@@ -38,7 +43,7 @@ public class SearchAvailabilityTests
     public async Task ReturningWhileAnOlderCatalogRequestIsPendingNeverPublishesItsOldPolicy()
     {
         var database = new ApplicationDbContext();
-        database.Settings.Values["developer"] = true;
+        database.Settings.Values[DAppCatalogPolicy.DeveloperModeKey] = true;
         var catalog = new CachedCollection<DApp> { new() { Name = "App developing", IsInDevelopment = true } };
         var page = new GlobalSearchPage(new TestServices(catalog), database, new());
         page.ChangeQueryForTest("App");
@@ -54,7 +59,7 @@ public class SearchAvailabilityTests
         page.AppearForTest();
         Assert.True(page.LoadingService.IsLoading);
 
-        database.Settings.Values["developer"] = false;
+        database.Settings.Values[DAppCatalogPolicy.DeveloperModeKey] = false;
         page.AppearForTest();
         bool staleResultObserved = false;
         page.ResultsChangedForTest = () => staleResultObserved |= page.Results.Any(item => item.Title == "App developing");
@@ -70,7 +75,7 @@ public class SearchAvailabilityTests
     {
         var catalog = new CachedCollection<DApp> { new() { Name = "Find developer", IsInDevelopment = true } };
         var database = new ApplicationDbContext();
-        database.Settings.Values["developer"] = true;
+        database.Settings.Values[DAppCatalogPolicy.DeveloperModeKey] = true;
         var page = new GlobalSearchPage(new TestServices(catalog), database, new());
         page.ChangeQueryForTest("Find"); await page.LoadForTestAsync(); Assert.Single(page.Results);
         var blocked = new TaskCompletionSource(); database.Settings.BeforeRead = () => blocked.Task;
