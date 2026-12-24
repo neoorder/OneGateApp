@@ -173,7 +173,8 @@ partial class LaunchDAppPage
     {
         if (context.Verifiable is not Transaction tx)
             throw new DapiException(10001, "Only transaction signing is supported");
-        InvocationResult result = await rpcClient.InvokeScript(tx.Script.ToArray(), tx.Signers, true);
+        ReadOnlyMemory<byte> script = tx.Script;
+        InvocationResult result = await rpcClient.InvokeScript(script.ToArray(), tx.Signers, true);
         Invocation[] invocations = result.Diagnostics!.Traces.Calls.OfType<Invocation>().ToArray();
         List<TransactionIntent> intents = new();
         foreach (var invocation in invocations)

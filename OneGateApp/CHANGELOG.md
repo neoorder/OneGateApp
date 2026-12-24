@@ -8,18 +8,30 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Version ranges follow maintainer-approved commit boundaries, and each version
 date is the date of its final commit. Later changes are listed under Unreleased.
 
-## Unreleased
+## 2.2.0 - 2026-12-24
 
 ### Added
 
-- Added manual on-device chat translation with inline results, with target-language settings and Android language-model management grouped under the redesigned Chat settings.
-- Added opt-in encrypted remote DApp debugging with trusted LAN pairing, explicit request approval, logs, traces, JavaScript evaluation, and visible-WebView screenshots.
-- Added per-platform DApp availability for Android, iOS, Mac Catalyst, and Windows.
+- Added end-to-end encrypted private chats with replies, forwarding, and search.
+- Added Emoji and 12 animated panda stickers for chat.
+- Added on-device translation for chat messages.
+- Added contact blocking to hide conversations and silence their notifications on this device.
+- Added account reporting from contact details and chat requests.
+- Added a feedback option for sending suggestions and reporting issues in supported DApps.
+- Added remote DApp debugging over a local network.
 
 ### Changed
 
-- Redesigned the Developer Center around a top-level developer-mode switch, grouped quick DApp launching and remote debugging, and hid debug tools while developer mode is disabled.
-- Replaced the in-app email DApp submission form with the canonical GitHub issue form.
+- The DApp catalog now shows only DApps that support the current platform.
+- Grouped DApp testing tools in the redesigned Developer Center.
+- Moved DApp submissions to GitHub.
+- Improved QR code scanning and enabled scanning from photos on devices without camera support.
+
+### Fixed
+
+- Fixed an issue that could cause a DApp to reload and interrupt wallet authorization.
+- Fixed incorrect window sizes when opening DApps on Mac.
+- Fixed an issue that reset the selected category when returning to the DApp catalog or gaming hub.
 
 ## 2.1.0 - 2026-07-18
 

@@ -69,7 +69,7 @@ internal static class ChatAvatarImages
             _ => SKMatrix.Identity
         };
         canvas.SetMatrix(matrix);
-        canvas.DrawBitmap(decoded, 0, 0);
+        canvas.DrawBitmap(decoded, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
         return result;
     }
 

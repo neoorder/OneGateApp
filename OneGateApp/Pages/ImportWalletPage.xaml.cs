@@ -16,7 +16,7 @@ public partial class ImportWalletPage : ContentPage
         InitializeComponent();
     }
 
-    async void OnSubmitted(object sender, EventArgs e)
+    async void OnSubmitted(object? sender, EventArgs e)
     {
         SelectImportTypePage page = serviceProvider.GetServiceOrCreateInstance<SelectImportTypePage>();
         page.CreationContext = CreationContext;

@@ -1,8 +1,8 @@
 # NEP-21 RPC error mapping regression harness
 
-This independent .NET 10 console harness links the production `RpcServer`,
+This independent .NET 11 console harness links the production `RpcServer`,
 `RpcException`, `RpcMethodAttribute`, `DapiException` and the signer and contract
-parameter converters. It uses the app's Neo 3.10.0 package and requires no
+parameter converters. It uses the app's Neo 3.11.3 package and requires no
 mobile workload, RPC server or wallet. Test-only serializer options and
 invocation data keep the harness independent of MAUI.
 
