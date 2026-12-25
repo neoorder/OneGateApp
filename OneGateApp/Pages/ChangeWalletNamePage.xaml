@@ -10,7 +10,7 @@
     <Grid RowDefinitions="*,Auto" Margin="20">
         <VerticalStackLayout Spacing="20">
             <Label StyleClass="Secondary" Text="{x:Static og:Strings.WalletName}" />
-            <Entry x:Name="entryWalletName" Text="{Binding Wallet.Name}" Margin="0,-20,0,0" />
+            <Entry x:Name="entryWalletName" Margin="0,-20,0,0" />
             <og:ValidationMessage Title="{x:Static og:Strings.WalletName}" Margin="0,-20,0,0" Target="{x:Reference entryWalletName}">
                 <og:Required />
             </og:ValidationMessage>
