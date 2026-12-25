@@ -5,7 +5,8 @@ using NeoOrder.OneGate.Models;
 
 public class ContentPage
 {
-    protected virtual void OnAppearing() { }
+    public event EventHandler? Appearing;
+    protected virtual void OnAppearing() => Appearing?.Invoke(this, EventArgs.Empty);
     protected virtual void OnDisappearing() { }
     protected void OnPropertyChanged(string? name = null) { }
 }
@@ -27,6 +28,11 @@ namespace NeoOrder.OneGate.Pages
 {
     public partial class WalletPage
     {
+#if WALLET_HISTORY
+        // The paging tests never open the history view or use its network services.
+        public WalletPage(Data.ApplicationDbContext database, IWalletProvider wallet, Services.TokenManager tokens)
+            : this(database, wallet, tokens, new Services.TransactionHistoryDataSource()) { }
+#endif
         void InitializeComponent() { }
     }
 }
@@ -45,6 +51,11 @@ namespace NeoOrder.OneGate.Data
 }
 namespace NeoOrder.OneGate.Services
 {
+    public sealed class TransactionHistoryDataSource
+    {
+        public void PrefetchTransfers(string scriptHash, string address) { }
+    }
+
     // The paging scenarios have no fungible holdings.
     public static class AssetPrices
     {
