@@ -1590,4 +1590,10 @@ Adresse: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Belästigung</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Die Meldung konnte nicht gesendet werden. Versuche es erneut.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Frühere Einstellungen wiederherstellen</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favoriten {0}&#xA;Letzte Besuche {1}&#xA;Ausgeblendete Assets {2}&#xA;Ausgeschlossene Nachrichtenkategorien {3}&#xA;&#xA;Die aktuellen Einträge bleiben erhalten. Beim Wiederherstellen fehlender Einträge können nach dem Upgrade entfernte Einträge erneut erscheinen.</value>
+  </data>
 </root>

@@ -1590,4 +1590,10 @@
   <data name="ReportReasonSpam" xml:space="preserve"><value>Спам</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Домогательства</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Не удалось отправить жалобу. Попробуйте снова.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Восстановить прежние настройки</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Избранное — {0}&#xA;Недавние посещения — {1}&#xA;Скрытые активы — {2}&#xA;Исключённые категории новостей — {3}&#xA;&#xA;Текущие записи сохранятся. При восстановлении недостающих записей могут снова появиться элементы, удалённые после обновления.</value>
+  </data>
 </root>

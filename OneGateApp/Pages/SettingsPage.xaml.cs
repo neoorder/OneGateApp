@@ -1,3 +1,6 @@
+using CommunityToolkit.Maui.Alerts;
+using Microsoft.EntityFrameworkCore;
+using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
@@ -12,17 +15,21 @@ public partial class SettingsPage : ContentPage
     readonly WalletAuthorizationService walletAuthorizationService;
     readonly TokenManager tokenManager;
     readonly ActivityLogService activityLogService;
+    readonly IDbContextFactory<CacheDbContext> cacheDbContextFactory;
+    bool restoringPreferences;
 
     public LoadingService LoadingService { get; set { field = value; OnPropertyChanged(); } }
     public SettingEntryGroup[]? SettingEntries { get; set { field = value; OnPropertyChanged(); } }
 
-    public SettingsPage(ApplicationDbContext dbContext, WalletAuthorizationService walletAuthorizationService, TokenManager tokenManager, ActivityLogService activityLogService)
+    public SettingsPage(ApplicationDbContext dbContext, WalletAuthorizationService walletAuthorizationService, TokenManager tokenManager,
+        ActivityLogService activityLogService, IDbContextFactory<CacheDbContext> cacheDbContextFactory)
     {
         this.LoadingService = new(LoadSettingsAsync);
         this.dbContext = dbContext;
         this.walletAuthorizationService = walletAuthorizationService;
         this.tokenManager = tokenManager;
         this.activityLogService = activityLogService;
+        this.cacheDbContextFactory = cacheDbContextFactory;
         InitializeComponent();
         LoadingService.BeginLoad();
     }
@@ -77,6 +84,14 @@ public partial class SettingsPage : ContentPage
             Command = Commands.GotoPage,
             CommandParameter = "//home/settings/assets/hidden"
         });
+        if (await LegacyPreferences.ReadAsync(dbContext) is not null)
+        {
+            yield return (Strings.General, new SettingEntry(Strings.RestorePreferences)
+            {
+                CurrentValue = Strings.Review,
+                Command = new AsyncCommand(_ => RestorePreferencesAsync())
+            });
+        }
         yield return (Strings.General, new SettingEntry(Strings.ActivityHistory)
         {
             CurrentValue = await GetActivitySummaryTextAsync(),
@@ -120,6 +135,42 @@ public partial class SettingsPage : ContentPage
             Command = Commands.GotoPage,
             CommandParameter = "//home/settings/about"
         });
+    }
+
+    async Task RestorePreferencesAsync()
+    {
+        if (restoringPreferences) return;
+        restoringPreferences = true;
+        try
+        {
+            var pending = await LegacyPreferences.ReadAsync(dbContext);
+            if (pending is null) return;
+            string message = string.Format(Strings.RestorePreferencesPreview, pending.Favorites.Length,
+                pending.Recent.Length, pending.Hidden.Length, pending.Excluded.Length);
+            if (!await DisplayAlertAsync(Strings.RestorePreferences, message, Strings.RestorePreferences, Strings.Cancel))
+                return;
+
+            if (pending.Excluded.Length > 0)
+                await CachedCollection<News>.InvalidateAsync(cacheDbContextFactory);
+            await using (var transaction = await dbContext.Database.BeginTransactionAsync())
+            {
+                await pending.ImportAsync(dbContext);
+                await transaction.CommitAsync();
+            }
+            GlobalStates.Invalidate<DAppsPage>();
+            GlobalStates.Invalidate<GamingPage>();
+            GlobalStates.Invalidate<GlobalSearchPage>();
+            GlobalStates.Invalidate<WalletPage>();
+            LoadingService.BeginLoad();
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+        }
+        finally
+        {
+            restoringPreferences = false;
+        }
     }
 
     async Task<string> GetCurrentLanguageNameAsync()

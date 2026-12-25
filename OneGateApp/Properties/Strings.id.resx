@@ -1590,4 +1590,10 @@ Alamat: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Pelecehan</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Laporan gagal dikirim. Coba lagi.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Pulihkan preferensi sebelumnya</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favorit {0}&#xA;Kunjungan terbaru {1}&#xA;Aset tersembunyi {2}&#xA;Kategori berita yang dikecualikan {3}&#xA;&#xA;Entri saat ini akan dipertahankan. Pemulihan entri yang hilang dapat memunculkan kembali item yang Anda hapus setelah pembaruan.</value>
+  </data>
 </root>

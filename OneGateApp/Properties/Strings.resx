@@ -1592,4 +1592,10 @@ Address: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Harassment</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Could not submit the report. Try again.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Restore previous preferences</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favorites {0}&#xA;Recent visits {1}&#xA;Hidden assets {2}&#xA;Excluded news categories {3}&#xA;&#xA;Your current entries will be kept. Restoring missing entries may bring back items you removed after upgrading.</value>
+  </data>
 </root>

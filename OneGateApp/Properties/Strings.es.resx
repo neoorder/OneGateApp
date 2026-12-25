@@ -1590,4 +1590,10 @@ Dirección: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Acoso</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>No se pudo enviar la denuncia. Inténtalo de nuevo.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Restaurar preferencias anteriores</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favoritos {0}&#xA;Visitas recientes {1}&#xA;Activos ocultos {2}&#xA;Categorías de noticias excluidas {3}&#xA;&#xA;Se conservarán los elementos actuales. Al restaurar los que faltan, podrían reaparecer elementos que eliminaste tras la actualización.</value>
+  </data>
 </root>

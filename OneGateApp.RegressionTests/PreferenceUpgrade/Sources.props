@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Neo" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Data/DatabaseSchemaExtensions.cs" Link="Production/Data/DatabaseSchemaExtensions.cs" />
+    <Compile Include="../OneGateApp/Data/LegacyPreferences.cs" Link="Production/Data/LegacyPreferences.cs" />
+    <Compile Include="../OneGateApp/Services/DAppUsageService.cs" Link="Production/Services/DAppUsageService.cs" />
+    <Compile Include="../OneGateApp/Services/Extensions.cs" Link="Production/Services/Extensions.cs" />
+  </ItemGroup>
+</Project>

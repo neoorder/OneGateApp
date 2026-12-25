@@ -1590,4 +1590,10 @@ Indirizzo: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Molestie</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Impossibile inviare la segnalazione. Riprova.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Ripristina le preferenze precedenti</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Preferiti {0}&#xA;Visite recenti {1}&#xA;Risorse nascoste {2}&#xA;Categorie di notizie escluse {3}&#xA;&#xA;Le voci attuali verranno mantenute. Il ripristino delle voci mancanti può far ricomparire elementi rimossi dopo l’aggiornamento.</value>
+  </data>
 </root>

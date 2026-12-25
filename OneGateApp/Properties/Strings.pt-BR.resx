@@ -1590,4 +1590,10 @@ Endereço: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Assédio</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Não foi possível enviar a denúncia. Tente novamente.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Restaurar preferências anteriores</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favoritos {0}&#xA;Visitas recentes {1}&#xA;Ativos ocultos {2}&#xA;Categorias de notícias excluídas {3}&#xA;&#xA;Os itens atuais serão mantidos. A restauração de itens ausentes pode trazer de volta itens que você removeu após a atualização.</value>
+  </data>
 </root>

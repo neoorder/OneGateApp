@@ -1590,4 +1590,10 @@ Adres: {0}</value></data>
   <data name="ReportReasonSpam" xml:space="preserve"><value>Spam</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>Taciz</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>Bildirim gönderilemedi. Tekrar deneyin.</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>Önceki tercihleri geri yükle</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>Favoriler {0}&#xA;Son ziyaretler {1}&#xA;Gizli varlıklar {2}&#xA;Hariç tutulan haber kategorileri {3}&#xA;&#xA;Mevcut kayıtlar korunur. Eksik kayıtlar geri yüklendiğinde güncellemeden sonra kaldırdığınız öğeler yeniden görünebilir.</value>
+  </data>
 </root>

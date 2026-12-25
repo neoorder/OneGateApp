@@ -9,5 +9,6 @@ public class DAppRecentVisit
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int DAppId { get; set; }
     public bool IsGame { get; set; }
+    public bool NeedsClassification { get; set; }
     public DateTime LastOpenedAt { get; set; }
 }

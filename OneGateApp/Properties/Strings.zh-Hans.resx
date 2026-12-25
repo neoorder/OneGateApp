@@ -1592,4 +1592,10 @@
   <data name="ReportReasonSpam" xml:space="preserve"><value>垃圾消息</value></data>
   <data name="ReportReasonHarassment" xml:space="preserve"><value>骚扰</value></data>
   <data name="ReportAccountFailed" xml:space="preserve"><value>举报提交失败，请重试。</value></data>
+  <data name="RestorePreferences" xml:space="preserve">
+    <value>恢复旧版偏好</value>
+  </data>
+  <data name="RestorePreferencesPreview" xml:space="preserve">
+    <value>收藏应用 {0} 个&#xA;最近访问 {1} 条&#xA;隐藏资产 {2} 种&#xA;已排除的新闻分类 {3} 个&#xA;&#xA;会保留当前记录。补回旧版缺失的项目可能会恢复你在升级后主动移除的内容。</value>
+  </data>
 </root>
