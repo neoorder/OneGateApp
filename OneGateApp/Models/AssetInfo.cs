@@ -1,10 +1,13 @@
 ﻿using Neo;
+using System.ComponentModel;
 using System.Numerics;
 
 namespace NeoOrder.OneGate.Models;
 
-public class AssetInfo
+public class AssetInfo : INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     public required TokenInfo Token { get; init; }
     public required BigInteger Balance { get; init; }
 
@@ -14,9 +17,25 @@ public class AssetInfo
     {
         get
         {
-            if (!Token.Price.HasValue) return null;
-            return (decimal)Balance / (decimal)BigInteger.Pow(10, Token.Decimals) * Token.Price;
+            if (Token.Price is not decimal price) return null;
+            try
+            {
+                return (decimal)Balance / (decimal)BigInteger.Pow(10, Token.Decimals) * price;
+            }
+            catch (OverflowException)
+            {
+                return null;
+            }
         }
     }
-    public string DisplayValuation => Token.Price.HasValue ? $"≈ $ {Valuation:N2}" : "N/A";
+    public string DisplayValuation => Valuation is decimal value ? $"≈ $ {value:N2}" : "N/A";
+
+    internal void SetPrice(decimal? price)
+    {
+        if (Token.Price == price) return;
+        Token.Price = price;
+        PropertyChanged?.Invoke(this, new(nameof(Token)));
+        PropertyChanged?.Invoke(this, new(nameof(Valuation)));
+        PropertyChanged?.Invoke(this, new(nameof(DisplayValuation)));
+    }
 }

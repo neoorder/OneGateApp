@@ -4,9 +4,9 @@ using Neo.SmartContract.Native;
 using Neo.Wallets;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Resources;
 using NeoOrder.OneGate.Services.RPC;
-using System.Net.Http.Json;
 using System.Numerics;
 
 namespace NeoOrder.OneGate.Services;
@@ -31,33 +31,25 @@ public class TokenManager(IServiceScopeFactory scopeFactory, IWalletProvider wal
         var tokens = await LoadTokensAsync(true);
         TokenInfo token = tokens.FirstOrDefault(p => p.Hash == assetId) ?? await rpcClient.GetTokenInfo(assetId);
         BigInteger balance = await rpcClient.BalanceOf(assetId, account.ScriptHash);
-        Ticker[] tickers = (await httpClient.GetFromJsonAsync<Ticker[]>($"/api/ticker/price?symbol={token.Symbol}USDT"))!;
-        token.Price = tickers.FirstOrDefault()?.Price;
-        return new AssetInfo
-        {
-            Token = token,
-            Balance = balance
-        };
+        var asset = new AssetInfo { Token = token, Balance = balance };
+        await AssetPrices.LoadAsync(httpClient, [asset]);
+        return asset;
     }
 
-    public async Task<IReadOnlyList<AssetInfo>> LoadAssetsAsync(bool includeHiddens = false)
+    public async Task<IReadOnlyList<AssetInfo>> LoadAssetsAsync(bool includeHiddens = false,
+        Action<IReadOnlyList<AssetInfo>>? onBalancesLoaded = null)
     {
         Wallet wallet = walletProvider.GetWallet()!;
         WalletAccount account = wallet.GetDefaultAccount()!;
         var tokens = await LoadTokensAsync(includeHiddens);
         BigInteger[] balance = await rpcClient.BalanceOf(account.ScriptHash, tokens.Select(p => p.Hash).ToArray());
+        if (balance.Length != tokens.Count) throw new InvalidDataException(Strings.OperationFailed);
         AssetInfo[] assets = tokens
             .Zip(balance, (x, y) => new AssetInfo { Token = x, Balance = y })
             .Where(p => p.Balance > 0 || p.Token.Hash == NativeContract.NEO.Hash || p.Token.Hash == NativeContract.GAS.Hash)
             .ToArray();
-        string query = string.Join('&', assets.Select(p => $"symbol={p.Token.Symbol}USDT"));
-        string url = $"/api/ticker/price?{query}";
-        Ticker[] tickers = (await httpClient.GetFromJsonAsync<Ticker[]>(url))!;
-        foreach (Ticker ticker in tickers)
-        {
-            var asset = assets.First(p => p.Token.Symbol == ticker.Symbol[0..^4]);
-            asset.Token.Price = ticker.Price;
-        }
+        onBalancesLoaded?.Invoke(assets);
+        await AssetPrices.LoadAsync(httpClient, assets);
         return assets;
     }
 

@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Neo" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Models/AssetInfo.cs" Link="Production/Models/AssetInfo.cs" />
+    <Compile Include="../OneGateApp/Models/TokenInfo.cs" Link="Production/Models/TokenInfo.cs" />
+    <Compile Include="../OneGateApp/Models/ITokenInfo.cs" Link="Production/Models/ITokenInfo.cs" />
+    <Compile Include="../OneGateApp/Models/Ticker.cs" Link="Production/Models/Ticker.cs" />
+    <Compile Include="../OneGateApp/Services/AssetPrices.cs" Link="Production/Services/AssetPrices.cs" />
+  </ItemGroup>
+</Project>
