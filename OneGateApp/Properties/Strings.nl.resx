@@ -639,6 +639,12 @@ Na het uitschakelen moet u handmatig uw walletwachtwoord invoeren om toegang te 
   <data name="Loading" xml:space="preserve">
     <value>Laden</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Meer NFT's laden</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Sommige NFT's konden niet worden geladen. Trek omlaag om het opnieuw te proberen.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Geen NFT's in uw wallet</value>
   </data>

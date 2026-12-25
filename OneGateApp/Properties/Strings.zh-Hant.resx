@@ -617,6 +617,12 @@
   <data name="Loading" xml:space="preserve">
     <value>載入中</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>載入更多 NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>部分 NFT 未能載入，請下拉重試。</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>您的錢包中暫無 NFT</value>
   </data>

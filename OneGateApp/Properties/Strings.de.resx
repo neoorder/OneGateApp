@@ -639,6 +639,12 @@ Nach der Deaktivierung müssen Sie Ihr Wallet-Passwort manuell eingeben, um den 
   <data name="Loading" xml:space="preserve">
     <value>Wird geladen</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Mehr NFTs laden</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>Einige NFTs konnten nicht geladen werden. Zum erneuten Versuch nach unten ziehen.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>Keine NFTs in Ihrem Wallet</value>
   </data>

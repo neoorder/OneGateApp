@@ -639,6 +639,12 @@ Después de desactivarla, deberá introducir manualmente la contraseña de la bi
   <data name="Loading" xml:space="preserve">
     <value>Cargando</value>
   </data>
+  <data name="LoadMoreNFTs" xml:space="preserve">
+    <value>Cargar más NFT</value>
+  </data>
+  <data name="NFTLoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar algunos NFT. Desliza hacia abajo para volver a intentarlo.</value>
+  </data>
   <data name="NoNftText" xml:space="preserve">
     <value>No hay NFT en su billetera</value>
   </data>
