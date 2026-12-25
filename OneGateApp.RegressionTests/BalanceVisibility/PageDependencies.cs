@@ -1,3 +1,5 @@
+global using Toast = CommunityToolkit.Maui.Alerts.TestToast;
+
 namespace NeoOrder.OneGate.Pages
 {
     public partial class SecurityCenterPage
@@ -48,7 +50,7 @@ namespace NeoOrder.OneGate.Services.RPC
 
 namespace CommunityToolkit.Maui.Alerts
 {
-    static class Toast
+    static class TestToast
     {
         public static Task Show(string text) => Task.CompletedTask;
     }
