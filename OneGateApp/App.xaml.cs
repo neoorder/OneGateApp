@@ -102,11 +102,7 @@ public partial class App : Application
         {
             Title = "OneGate",
 #if WINDOWS
-            TitleBar = new TitleBar
-            {
-                Title = "OneGate",
-                BackgroundColor = Color.FromArgb("#e8e8e8")
-            }
+            TitleBar = new TitleBar { Title = "OneGate" }
 #endif
         };
         // Independent DApp, news, payment and authentication windows do not own chat.
