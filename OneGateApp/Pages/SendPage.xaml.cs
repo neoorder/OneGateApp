@@ -31,6 +31,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
     readonly ApplicationDbContext dbContext;
     Contact[]? contacts;
     int addressInsightVersion;
+    bool submitted;
 
     public IReadOnlyList<AssetInfo>? Assets { get; set { field = value; OnPropertyChanged(); } }
     public required AssetInfo SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
@@ -241,6 +242,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (sender is not Submit submit) return;
         using (submit.EnterBusyState())
         {
+            if (submitted) return;
             WalletAccount account = wallet.GetDefaultAccount()!;
             UInt160 from = account.ScriptHash;
             if (!TryReadAddress(ToAddress, out string toAddress)) return;
@@ -274,7 +276,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
             popup.Transaction = tx;
             popup.Intents = intents;
             var result = await this.ShowPopupAsync<bool>(popup);
-            if (!result.Result) return;
+            if (!result.Result || submitted) return;
             var context = new ContractParametersContext(null!, tx, protocolSettings.Network);
             if (!wallet.Sign(context) || !context.Completed)
             {
@@ -282,21 +284,19 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 return;
             }
             tx.Witnesses = context.GetWitnesses();
+            submitted = true;
             try
             {
                 await rpcClient.SendRawTransaction(tx);
             }
             catch (Exception ex)
             {
+                submitted = false;
                 await Toast.Show(ex.Message);
                 return;
             }
             GlobalStates.Invalidate<WalletPage>();
-            await Shell.Current.GoToAsync("//wallet/sending", new Dictionary<string, object>
-            {
-                ["tx"] = tx,
-                ["intents"] = intents
-            });
+            await ShowSubmittedTransactionAsync(tx, intents);
         }
     }
 }

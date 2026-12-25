@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Exclude="@(PackageReference)" ExcludeAssets="build;buildTransitive" />
+    <Using Include="Microsoft.Maui" />
+    <Using Include="Microsoft.Maui.Controls" />
+    <Compile Include="../OneGateApp/Properties/Strings.Designer.cs" Link="Production/Strings.Designer.cs" />
+    <EmbeddedResource Include="../OneGateApp/Properties/Strings.resx" LogicalName="NeoOrder.OneGate.Properties.Strings.resources" />
+  </ItemGroup>
+</Project>

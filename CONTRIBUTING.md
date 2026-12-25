@@ -107,6 +107,13 @@ recovery after restart, account switching, offline cache reuse, and removal.
 
 ## Validation
 
+Run the portable application regression tests with the .NET 11 SDK.
+
+```sh
+dotnet test OneGateApp.RegressionTests/OneGateApp.RegressionTests.csproj
+```
+
+The test project links production sources and substitutes platform services where needed.
 Build each affected target and test UI and platform integrations on a device or emulator.
 
 - **Notifications** — Check permissions, both preference levels, foreground and background delivery,
