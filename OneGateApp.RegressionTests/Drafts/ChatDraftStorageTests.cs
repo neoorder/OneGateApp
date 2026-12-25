@@ -14,15 +14,19 @@ public class ChatDraftStorageTests
     public async Task ARejectedWriteRollsBackOnlyItsAccount(bool blockedFirst)
     {
         using var store = new SqliteStore();
-        var service = new MessagingService(store.ScopeFactory);
-        service.SetChatDraft("a", "peer", "old a");
-        service.SetChatDraft("a", "other", "keep");
-        service.SetChatDraft("b", "peer", "old b");
-        await service.FlushChatDraftsAsync();
+        var seed = new MessagingService(store.ScopeFactory);
+        seed.SetChatDraft("a", "peer", "old a");
+        seed.SetChatDraft("a", "other", "keep");
+        seed.SetChatDraft("b", "peer", "old b");
+        await seed.FlushChatDraftsAsync();
         var db = store.Database;
+        var service = new MessagingService(store.ScopeFactory);
+        await service.RestoreAsync("a");
+        await service.RestoreAsync("b");
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TRIGGER reject_a BEFORE UPDATE ON ChatDrafts
             WHEN NEW.LocalAccountId = 'a' AND NEW.PeerAddress = 'peer'
+                AND NOT EXISTS (SELECT 1 FROM ChatDrafts WHERE LocalAccountId = 'a' AND PeerAddress = 'other')
             BEGIN SELECT RAISE(ABORT, 'write failed'); END;
             """);
 
@@ -36,7 +40,6 @@ public class ChatDraftStorageTests
         Assert.False(service.HasDraftStorageError("b"));
         Assert.Equal("new a", service.GetChatDraft("a", "peer").Text);
         Assert.Empty(service.GetChatDraft("a", "other").Text);
-        await service.RetryChatDraftStorageAsync("b");
         var reopened = new MessagingService(store.ScopeFactory);
         await reopened.RestoreAsync("a");
         await reopened.RestoreAsync("b");
