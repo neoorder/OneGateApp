@@ -15,11 +15,11 @@ public partial class SecurityCenterPage : ContentPage
     readonly ApplicationDbContext dbContext;
     readonly WalletAuthorizationService walletAuthorizationService;
     readonly RpcClient rpcClient;
-    bool suppressToggleUpdates;
 
     public Command RefreshCommand { get; }
     public bool IsRefreshing { get; set { field = value; OnPropertyChanged(); } }
-    public bool IsPrivacyModeEnabled { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(PrivacyModeStatus)); } }
+    public bool CanChangePrivacyMode { get; private set { field = value; OnPropertyChanged(); } } = true;
+    public bool IsPrivacyModeEnabled { get; private set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(PrivacyModeStatus)); } }
     public bool IsBiometricAvailable { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(BiometricStatus)); OnPropertyChanged(nameof(BiometricStatusText)); OnPropertyChanged(nameof(BiometricActionText)); } }
     public bool IsBiometricEnabled { get; set { field = value; OnPropertyChanged(); OnPropertyChanged(nameof(BiometricStatus)); OnPropertyChanged(nameof(BiometricStatusText)); OnPropertyChanged(nameof(BiometricActionText)); } }
     public string RpcStatus { get; set { field = value; OnPropertyChanged(); } } = Strings.Checking;
@@ -51,10 +51,9 @@ public partial class SecurityCenterPage : ContentPage
 
     async Task RefreshAsync()
     {
-        suppressToggleUpdates = true;
         try
         {
-            IsPrivacyModeEnabled = !await dbContext.Settings.GetAsync<bool>(ShowBalanceKey);
+            await RefreshPrivacyModeAsync();
             IsBiometricAvailable = await DataProtectionService.CheckAvailabilityAsync();
             IsBiometricEnabled = await walletAuthorizationService.IsBiometricEnabledAsync();
             await RefreshRpcStatusAsync();
@@ -62,8 +61,21 @@ public partial class SecurityCenterPage : ContentPage
         finally
         {
             LastCheckedText = string.Format(Strings.LastCheckedAt, DateTimeOffset.Now.ToString("g", CultureInfo.CurrentCulture));
-            suppressToggleUpdates = false;
             IsRefreshing = false;
+        }
+    }
+
+    async Task RefreshPrivacyModeAsync()
+    {
+        if (!CanChangePrivacyMode) return;
+        CanChangePrivacyMode = false;
+        try
+        {
+            IsPrivacyModeEnabled = !await dbContext.Settings.GetAsync<bool>(ShowBalanceKey);
+        }
+        finally
+        {
+            CanChangePrivacyMode = true;
         }
     }
 
@@ -84,31 +96,21 @@ public partial class SecurityCenterPage : ContentPage
 
     async void OnPrivacyModeToggled(object? sender, ToggledEventArgs e)
     {
-        if (suppressToggleUpdates) return;
+        if (!CanChangePrivacyMode || e.Value == IsPrivacyModeEnabled) return;
+        CanChangePrivacyMode = false;
         IsPrivacyModeEnabled = e.Value;
         try
         {
             await dbContext.Settings.PutAsync(ShowBalanceKey, !e.Value);
-            GlobalStates.Invalidate<WalletPage>();
-            GlobalStates.Invalidate<AssetDetailsPage>();
         }
-        catch (Exception ex)
+        catch
         {
-            RevertToggleState(() => IsPrivacyModeEnabled = !e.Value);
-            await Toast.Show(ex.Message);
-        }
-    }
-
-    void RevertToggleState(Action revert)
-    {
-        suppressToggleUpdates = true;
-        try
-        {
-            revert();
+            IsPrivacyModeEnabled = !e.Value;
+            await Toast.Show(Strings.OperationFailed);
         }
         finally
         {
-            suppressToggleUpdates = false;
+            CanChangePrivacyMode = true;
         }
     }
 

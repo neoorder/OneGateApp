@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="../OneGateApp/Pages/SecurityCenterPage.xaml.cs" Link="Production/Pages/SecurityCenterPage.xaml.cs" />
+    <Compile Include="../OneGateApp/Data/SettingsExtensions.cs" Link="Production/Data/SettingsExtensions.cs" />
+  </ItemGroup>
+</Project>
