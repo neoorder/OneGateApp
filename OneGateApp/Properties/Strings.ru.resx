@@ -833,6 +833,9 @@
   <data name="Gaming" xml:space="preserve">
     <value>Игры</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>Сыграть в случайную игру</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>Потяните вниз, чтобы обновить каталог игр.</value>
   </data>
@@ -1564,6 +1567,11 @@
   <data name="ChatDiscardBio" xml:space="preserve"><value>Отменить изменения</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Языковые модели</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Не указано</value></data>
+  <data name="GamingQuickPicks" xml:space="preserve"><value>Быстрый выбор</value></data>
+  <data name="GamingAllGames" xml:space="preserve"><value>Все игры</value></data>
+  <data name="GamingSpotlight" xml:space="preserve"><value>Игра в центре внимания</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Переключиться на вид галереи</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Переключиться на вид списка</value></data>
   <data name="ChatStickers" xml:space="preserve"><value>Стикеры и эмодзи</value></data>
   <data name="ChatStickerTab" xml:space="preserve"><value>Стикеры</value></data>
   <data name="ChatReplaySticker" xml:space="preserve"><value>Воспроизвести стикер</value></data>

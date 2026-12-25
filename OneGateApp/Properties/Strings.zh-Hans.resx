@@ -835,11 +835,23 @@
   <data name="Gaming" xml:space="preserve">
     <value>游戏</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>随机玩一个游戏</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>下拉刷新游戏目录。</value>
   </data>
   <data name="GamingRecentPlayed" xml:space="preserve">
     <value>最近玩过</value>
+  </data>
+  <data name="GamingQuickPicks" xml:space="preserve">
+    <value>精选速览</value>
+  </data>
+  <data name="GamingAllGames" xml:space="preserve">
+    <value>全部游戏</value>
+  </data>
+  <data name="GamingSpotlight" xml:space="preserve">
+    <value>游戏推荐</value>
   </data>
   <data name="GameType" xml:space="preserve">
     <value>游戏类型</value>
@@ -1566,6 +1578,8 @@
   <data name="ChatDiscardBio" xml:space="preserve"><value>放弃修改</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>语言模型</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>无</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>切换到画廊布局</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>切换到列表布局</value></data>
   <data name="ChatStickers" xml:space="preserve"><value>表情包</value></data>
   <data name="ChatStickerTab" xml:space="preserve"><value>贴纸</value></data>
   <data name="ChatReplaySticker" xml:space="preserve"><value>播放贴纸</value></data>

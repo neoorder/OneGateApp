@@ -833,6 +833,9 @@ Ao continuar, você reconhece que compreende totalmente e aceita todos os riscos
   <data name="Gaming" xml:space="preserve">
     <value>Jogos</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>Jogar um jogo aleatório</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>Puxe para baixo para atualizar o catálogo de jogos.</value>
   </data>
@@ -1564,6 +1567,11 @@ Endereço: {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Descartar alterações</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Modelos de idiomas</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Não definido</value></data>
+  <data name="GamingQuickPicks" xml:space="preserve"><value>Seleção rápida</value></data>
+  <data name="GamingAllGames" xml:space="preserve"><value>Todos os jogos</value></data>
+  <data name="GamingSpotlight" xml:space="preserve"><value>Jogo em destaque</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Mudar para o layout de galeria</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Mudar para o layout de lista</value></data>
   <data name="ChatStickers" xml:space="preserve"><value>Figurinhas e emojis</value></data>
   <data name="ChatStickerTab" xml:space="preserve"><value>Figurinhas</value></data>
   <data name="ChatReplaySticker" xml:space="preserve"><value>Reproduzir figurinha</value></data>

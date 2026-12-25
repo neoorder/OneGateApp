@@ -833,6 +833,9 @@ En continuant, vous reconnaissez comprendre pleinement et accepter tous les risq
   <data name="Gaming" xml:space="preserve">
     <value>Jeux</value>
   </data>
+  <data name="GamingRandomPlay" xml:space="preserve">
+    <value>Jouer à un jeu au hasard</value>
+  </data>
   <data name="GamingEmptyState" xml:space="preserve">
     <value>Tirez vers le bas pour actualiser le catalogue de jeux.</value>
   </data>
@@ -1564,6 +1567,11 @@ Adresse : {0}</value></data>
   <data name="ChatDiscardBio" xml:space="preserve"><value>Abandonner les modifications</value></data>
   <data name="TranslationLanguageModels" xml:space="preserve"><value>Modèles de langue</value></data>
   <data name="ChatProfileEmpty" xml:space="preserve"><value>Non renseigné</value></data>
+  <data name="GamingQuickPicks" xml:space="preserve"><value>Sélection rapide</value></data>
+  <data name="GamingAllGames" xml:space="preserve"><value>Tous les jeux</value></data>
+  <data name="GamingSpotlight" xml:space="preserve"><value>Jeu à la une</value></data>
+  <data name="GamingSwitchToGalleryLayout" xml:space="preserve"><value>Passer à l’affichage en galerie</value></data>
+  <data name="GamingSwitchToListLayout" xml:space="preserve"><value>Passer à l’affichage en liste</value></data>
   <data name="ChatStickers" xml:space="preserve"><value>Autocollants et émojis</value></data>
   <data name="ChatStickerTab" xml:space="preserve"><value>Autocollants</value></data>
   <data name="ChatReplaySticker" xml:space="preserve"><value>Lire l’autocollant</value></data>
