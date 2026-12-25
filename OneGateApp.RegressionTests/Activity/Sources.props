@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Neo" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Services/ActivityLogService.cs" Link="Production/Services/ActivityLogService.cs" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" Exclude="@(Using)" />
+  </ItemGroup>
+</Project>
