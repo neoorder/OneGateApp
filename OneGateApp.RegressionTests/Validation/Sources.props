@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Maui" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Controls/Views/ValidationMessage.cs" Link="Production/Controls/Views/ValidationMessage.cs" />
+    <Compile Include="../OneGateApp/Controls/Views/Validation/Required.cs" Link="Production/Controls/Views/Validation/Required.cs" />
+    <Compile Include="../OneGateApp/Controls/Views/Validation/Validator.cs" Link="Production/Controls/Views/Validation/Validator.cs" />
+    <Compile Include="../OneGateApp/Controls/Views/Validation/Custom.cs" Link="Production/Controls/Views/Validation/Custom.cs" />
+    <Compile Include="../OneGateApp/Controls/Views/Validation/CustomValidationEventArgs.cs" Link="Production/Controls/Views/Validation/CustomValidationEventArgs.cs" />
+    <Compile Include="../OneGateApp/Controls/Views/CheckBoxWithLabel.xaml.cs" Link="Production/Controls/Views/CheckBoxWithLabel.xaml.cs" />
+  </ItemGroup>
+</Project>
