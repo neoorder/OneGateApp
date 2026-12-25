@@ -1,8 +1,7 @@
 namespace NeoOrder.OneGate.Data
 {
-    public class DApp
+    public partial class DApp
     {
-        public int Id { get; init; }
         public bool IsGamingApp { get; init; }
     }
 }
