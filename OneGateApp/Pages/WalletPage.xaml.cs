@@ -13,7 +13,6 @@ public partial class WalletPage : ContentPage
 {
     readonly ApplicationDbContext dbContext;
     readonly TokenManager tokenManager;
-    readonly TransactionHistoryDataSource transactionHistoryDataSource;
 
     public LoadingService LoadingService { get; set { field = value; OnPropertyChanged(); } }
     public Wallet Wallet { get; set { field = value; OnPropertyChanged(); } }
@@ -29,17 +28,16 @@ public partial class WalletPage : ContentPage
         this.LoadingService = new(RefreshWallet, LoadAssetsAsync, LoadNFTsAsync);
         this.dbContext = dbContext;
         this.tokenManager = tokenManager;
-        this.transactionHistoryDataSource = transactionHistoryDataSource;
         Wallet = walletProvider.GetWallet()!;
         ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
+        Appearing += (_, _) => transactionHistoryDataSource.PrefetchTransfers(ScriptHash.ToString(), DefaultAccount.Address);
         LoadingService.BeginLoad();
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        transactionHistoryDataSource.PrefetchTransfers(ScriptHash.ToString(), DefaultAccount.Address);
         if (this.ShouldRefresh())
             LoadingService.BeginLoad();
     }
