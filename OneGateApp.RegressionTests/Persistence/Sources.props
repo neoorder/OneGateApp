@@ -1,0 +1,19 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Exclude="@(PackageReference)" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Data/ActivityRecord.cs" Link="Production/Data/ActivityRecord.cs" />
+    <Compile Include="../OneGateApp/Data/AppUpdateState.cs" Link="Production/Data/AppUpdateState.cs" />
+    <Compile Include="../OneGateApp/Data/ApplicationDbContext.cs" Link="Production/Data/ApplicationDbContext.cs" />
+    <Compile Include="../OneGateApp/Data/BiometricCredential.cs" Link="Production/Data/BiometricCredential.cs" />
+    <Compile Include="../OneGateApp/Data/ChatDraft.cs" Link="Production/Data/ChatDraft.cs" />
+    <Compile Include="../OneGateApp/Data/ChatPin.cs" Link="Production/Data/ChatPin.cs" />
+    <Compile Include="../OneGateApp/Data/Contact.cs" Link="Production/Data/Contact.cs" />
+    <Compile Include="../OneGateApp/Data/DAppFavorite.cs" Link="Production/Data/DAppFavorite.cs" />
+    <Compile Include="../OneGateApp/Data/DAppRecentVisit.cs" Link="Production/Data/DAppRecentVisit.cs" />
+    <Compile Include="../OneGateApp/Data/ExcludedNewsCategory.cs" Link="Production/Data/ExcludedNewsCategory.cs" />
+    <Compile Include="../OneGateApp/Data/HiddenToken.cs" Link="Production/Data/HiddenToken.cs" />
+    <Compile Include="../OneGateApp/Data/Setting.cs" Link="Production/Data/Setting.cs" />
+    <Compile Include="../OneGateApp/Data/UnsentChatMessage.cs" Link="Production/Data/UnsentChatMessage.cs" />
+  </ItemGroup>
+</Project>

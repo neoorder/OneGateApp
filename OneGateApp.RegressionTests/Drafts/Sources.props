@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Meshline.Sdk" Exclude="@(PackageReference)" />
+    <Compile Include="../OneGateApp/Services/Messaging/MessagingService.Drafts.cs" Link="Production/Services/Messaging/MessagingService.Drafts.cs" />
+    <Compile Include="../OneGateApp/Models/ChatMessageContent.cs" Link="Production/Models/ChatMessageContent.cs" />
+    <Compile Include="../OneGateApp/Models/ChatEmojiCatalog.cs" Link="Production/Models/ChatEmojiCatalog.cs" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" Exclude="@(Using)" />
+  </ItemGroup>
+</Project>
