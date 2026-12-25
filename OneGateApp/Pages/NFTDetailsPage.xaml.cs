@@ -25,7 +25,16 @@ public partial class NFTDetailsPage : ContentPage, IQueryAttributable
 
     async void OnHideClicked(object? sender, EventArgs e)
     {
-        await tokenManager.HideTokenAsync(NFT.TokenInfo!.Hash);
+        try
+        {
+            await tokenManager.HideTokenAsync(NFT.TokenInfo!.Hash);
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+            return;
+        }
+        GlobalStates.Invalidate<SettingsPage>();
         GlobalStates.Invalidate<WalletPage>();
         await Shell.Current.GoToAsync("..");
         await Toast.Show(Strings.AssetHidden);
