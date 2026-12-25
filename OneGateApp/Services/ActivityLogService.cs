@@ -64,14 +64,11 @@ public class ActivityLogService(IServiceScopeFactory scopeFactory)
             });
             await dbContext.SaveChangesAsync();
 
-            int[] staleIds = await dbContext.ActivityRecords
-                .OrderByDescending(p => p.CreatedAt)
-                .ThenByDescending(p => p.Id)
+            // Match GetRecentAsync. SQLite cannot order by DateTimeOffset.
+            await dbContext.ActivityRecords
+                .OrderByDescending(p => p.Id)
                 .Skip(MaxRecords)
-                .Select(p => p.Id)
-                .ToArrayAsync();
-            if (staleIds.Length > 0)
-                await dbContext.ActivityRecords.Where(p => staleIds.Contains(p.Id)).ExecuteDeleteAsync();
+                .ExecuteDeleteAsync();
         }
         catch
         {
