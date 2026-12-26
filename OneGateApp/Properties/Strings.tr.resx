@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Genel arama</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>{0} için arama sonuçları yüklenemedi. Tekrar arayın.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Son kullanılan</value>
   </data>

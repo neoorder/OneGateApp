@@ -1,10 +1,13 @@
+using CommunityToolkit.Maui.Alerts;
 using Microsoft.EntityFrameworkCore;
 using Neo.Wallets;
+using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.Messaging;
+using System.Globalization;
 using Contact = NeoOrder.OneGate.Data.Contact;
 
 namespace NeoOrder.OneGate.Pages;
@@ -29,7 +32,6 @@ public partial class GlobalSearchPage : ContentPage
 
     public LoadingService LoadingService { get; }
     public CachedCollection<DApp> DApps { get; }
-    public string? ErrorText { get; private set { field = value; OnPropertyChanged(); } }
     public GlobalSearchResult[] Results
     {
         get;
@@ -44,9 +46,7 @@ public partial class GlobalSearchPage : ContentPage
     public bool HasResults => Results.Length > 0;
     public bool ShowLoading => LoadingService.IsLoading;
     public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && !HasSearchErrors && !HasResults;
-    public bool HasSearchErrors => failedGroups.Count > 0;
-    public string SearchErrorText => string.Join(Environment.NewLine,
-        failedGroups.Select(group => $"{GlobalSearchResult.GetTypeText(group)}: {Strings.Unavailable}"));
+    bool HasSearchErrors => failedGroups.Count > 0 || chatContactSearchFailed;
 
     public GlobalSearchPage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, TokenManager tokenManager,
         MessagingService messagingService, IWalletProvider walletProvider, DAppUsageService dappUsage)
@@ -91,27 +91,26 @@ public partial class GlobalSearchPage : ContentPage
     {
         do
         {
-            // On return refresh contact names. A manual retry only reloads failed groups.
+            // Refresh contact names on return. Submitting the search again only retries failed groups.
             bool loadContacts = reloadPending || refreshAll || failedGroups.Contains(GlobalSearchResultType.Contact);
             bool loadAssets = refreshAll || failedGroups.Contains(GlobalSearchResultType.Asset);
             bool loadDApps = refreshAll || failedGroups.Contains(GlobalSearchResultType.DApp);
             reloadPending = refreshAll = false;
             failedGroups.Clear();
-            NotifySearchErrorsChanged();
 
             if (loadContacts)
                 await LoadSearchGroupAsync(GlobalSearchResultType.Contact, LoadSearchContactsAsync);
             await Task.WhenAll(
                 loadAssets ? LoadSearchGroupAsync(GlobalSearchResultType.Asset, LoadSearchAssetsAsync) : Task.CompletedTask,
                 loadDApps ? LoadSearchGroupAsync(GlobalSearchResultType.DApp, LoadSearchDAppsAsync) : Task.CompletedTask);
-        } while (reloadPending && ReferenceEquals(Shell.Current.CurrentPage, this));
-    }
 
-    void NotifySearchErrorsChanged()
-    {
-        OnPropertyChanged(nameof(SearchErrorText));
-        OnPropertyChanged(nameof(HasSearchErrors));
-        OnPropertyChanged(nameof(IsEmpty));
+            if (failedGroups.Count > 0 && searchPageVisible && !reloadPending)
+            {
+                string separator = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "zh" or "ja" ? "、" : ", ";
+                string groups = string.Join(separator, failedGroups.Select(GlobalSearchResult.GetTypeText));
+                await Toast.Show(string.Format(Strings.GlobalSearchLoadFailed, groups));
+            }
+        } while (reloadPending && ReferenceEquals(Shell.Current.CurrentPage, this));
     }
 
     async Task LoadSearchGroupAsync(GlobalSearchResultType group, Func<Task> load)
@@ -124,7 +123,6 @@ public partial class GlobalSearchPage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine(ex);
             failedGroups.Add(group);
-            NotifySearchErrorsChanged();
         }
     }
 
@@ -183,7 +181,6 @@ public partial class GlobalSearchPage : ContentPage
     void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
         query = e.NewTextValue ?? "";
-        ErrorText = null;
         OnPropertyChanged(nameof(IsEmpty));
         if (string.IsNullOrWhiteSpace(query))
         {
@@ -201,10 +198,15 @@ public partial class GlobalSearchPage : ContentPage
 
     async void OnSearchButtonPressed(object? sender, EventArgs e)
     {
-        if (openingResult) return;
+        if (openingResult || !searchPageVisible || string.IsNullOrWhiteSpace(query)) return;
         UpdateResults();
-        if (Results.Length == 1 && !ShowLoading && !HasSearchErrors
-            && chatContactSearchCancellation is null && ChatContactSearchError is null)
+        if (HasSearchErrors)
+        {
+            if (failedGroups.Count > 0) LoadingService.BeginLoad();
+            if (chatContactSearchFailed && chatContactSearchCancellation is null) RefreshChatContactSearch();
+            return;
+        }
+        if (Results.Length == 1 && !ShowLoading && chatContactSearchCancellation is null)
             await OpenResultAsync(Results[0]);
     }
 
@@ -252,7 +254,6 @@ public partial class GlobalSearchPage : ContentPage
         if (openingResult || !ReferenceEquals(Shell.Current.CurrentPage, this) || !Results.Contains(result)) return;
         openingResult = true;
         int version = searchVersion;
-        ErrorText = null;
         try
         {
             searchBar.Unfocus();
@@ -289,7 +290,7 @@ public partial class GlobalSearchPage : ContentPage
         catch (Exception ex)
         {
             if (ReferenceEquals(Shell.Current.CurrentPage, this) && version == searchVersion)
-                ErrorText = ex.Message;
+                await Toast.Show(ex.Message);
         }
         finally { openingResult = false; }
     }
