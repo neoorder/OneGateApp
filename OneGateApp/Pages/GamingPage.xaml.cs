@@ -39,7 +39,7 @@ public partial class GamingPage : ContentPage
         // Disable the search handler on Windows because it can cause layout issues there.
         Shell.SetSearchHandler(this, null);
 #endif
-        LoadingService.Loaded += OnDataLoaded;
+        LoadingService.Loaded += (_, _) => UpdateGames();
         LoadingService.BeginLoad();
     }
 
@@ -48,8 +48,8 @@ public partial class GamingPage : ContentPage
         base.OnAppearing();
         if (this.ShouldRefresh())
             LoadingService.BeginLoad();
-        else
-            LoadRecentGames();
+        else if (!LoadingService.IsLoading)
+            UpdateGames();
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -67,7 +67,7 @@ public partial class GamingPage : ContentPage
 
     async Task LoadDAppsAsync()
     {
-        await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
+        await DApps.LoadAsync("/api/dapps", LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromDays(1));
     }
 
     void OnGameTypeChanged(object? sender, EventArgs e)
@@ -84,7 +84,7 @@ public partial class GamingPage : ContentPage
             GamesItemsLayout.Span = span;
     }
 
-    void OnDataLoaded(object? sender, EventArgs e)
+    void UpdateGames()
     {
         Games = DApps
             .Where(p => p.IsGamingApp
@@ -101,11 +101,7 @@ public partial class GamingPage : ContentPage
             .ToArray();
         HasGameTypeFilters = GameTypes.Length > 2;
         ApplyGameTypeFilter(gameTypeTabBar);
-        LoadRecentGames();
-    }
 
-    void LoadRecentGames()
-    {
         GamesRecent = new(GamesIdRecent
             .Select(id => Games.FirstOrDefault(p => p.Id == id))
             .OfType<DApp>());
