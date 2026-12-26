@@ -37,6 +37,23 @@ public partial class WalletPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        RefreshWhenIdle(this, EventArgs.Empty);
+    }
+
+    void OnPageDisappearing(object? sender, EventArgs e)
+    {
+        LoadingService.CanExecuteChanged -= RefreshWhenIdle;
+    }
+
+    void RefreshWhenIdle(object? sender, EventArgs e)
+    {
+        // ShouldRefresh consumes the flag. Leave it intact until a load can actually start.
+        LoadingService.CanExecuteChanged -= RefreshWhenIdle;
+        if (LoadingService.IsLoading)
+        {
+            LoadingService.CanExecuteChanged += RefreshWhenIdle;
+            return;
+        }
         if (this.ShouldRefresh())
             LoadingService.BeginLoad();
     }
