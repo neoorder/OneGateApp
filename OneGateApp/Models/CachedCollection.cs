@@ -70,7 +70,19 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
                 if (!forceRefresh && state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
-                var items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
+
+                T[] items_new;
+                try
+                {
+                    items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
+                }
+                catch (Exception ex) when (Count > 0
+                    && ex is HttpRequestException or IOException or OperationCanceledException { InnerException: TimeoutException })
+                {
+                    // Let the page use the cached items and retry the refresh on the next load.
+                    return;
+                }
+
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
                 foreach (T item in cachedItems)
                 {
