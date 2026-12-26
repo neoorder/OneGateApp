@@ -23,7 +23,6 @@ public sealed class RemoteDebugService : IAsyncDisposable
     readonly SemaphoreSlim connectLock = new(1, 1);
     readonly object sessionStartLock = new();
     readonly ConcurrentDictionary<string, RemoteDebugSession> sessions = new(StringComparer.Ordinal);
-    readonly ConcurrentDictionary<string, Task<JsonNode?>> operations = new(StringComparer.Ordinal);
     DebugIdentity? debugTargetIdentity;
     List<TrustedRemoteDebugger> debuggers = [];
     RemoteDebuggerDiscovery? discovery;
@@ -122,7 +121,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
         if (!sessions.TryGetValue(sessionId, out RemoteDebugSession? session) || !ReferenceEquals(session.Host, host))
             return;
         if (!sessions.TryRemove(sessionId, out _)) return;
-        session.RejectAll();
+        session.Close();
         _ = connection?.SendEventAsync("session.closed", new JsonObject { ["sessionId"] = sessionId });
     }
 
@@ -330,7 +329,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
         return method switch
         {
             "session.start" => await StartSessionAsync(parameters),
-            "session.status" => await RequireHost(parameters).GetRemoteStatusAsync(),
+            "session.status" => await GetSession(parameters).RequireHost().GetRemoteStatusAsync(),
             "session.logs" => Logs(parameters),
             "session.trace" => Trace(parameters),
             "session.screenshot" => await ScreenshotAsync(parameters),
@@ -390,13 +389,8 @@ public sealed class RemoteDebugService : IAsyncDisposable
     {
         string id = parameters["sessionId"]?.GetValue<string>()
             ?? throw new RemoteDebugCommandException("INVALID_ARGUMENT", "sessionId is required.");
-        return sessions.GetValueOrDefault(id)
-            ?? throw new RemoteDebugCommandException("SESSION_NOT_FOUND", $"Remote debug session was not found: {id}");
+        return sessions.GetValueOrDefault(id) ?? throw RemoteDebugCommandException.SessionNotFound(id);
     }
-
-    IRemoteDebugSessionHost RequireHost(JsonObject parameters)
-        => GetSession(parameters).Host
-            ?? throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp window is not ready.");
 
     JsonNode Logs(JsonObject parameters)
     {
@@ -420,7 +414,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
 
     async Task<JsonNode?> ScreenshotAsync(JsonObject parameters)
     {
-        byte[] data = await RequireHost(parameters).CaptureRemoteScreenshotAsync();
+        byte[] data = await GetSession(parameters).RequireHost().CaptureRemoteScreenshotAsync();
         return new JsonObject { ["mimeType"] = "image/png", ["data"] = Convert.ToBase64String(data) };
     }
 
@@ -428,18 +422,20 @@ public sealed class RemoteDebugService : IAsyncDisposable
     {
         string expression = parameters["expression"]?.GetValue<string>()
             ?? throw new RemoteDebugCommandException("INVALID_ARGUMENT", "expression is required.");
-        Task<JsonNode?> task = RequireHost(parameters).EvaluateRemoteAsync(expression);
+        RemoteDebugSession session = GetSession(parameters);
+        IRemoteDebugSessionHost host = session.RequireHost();
         if (parameters["defer"]?.GetValue<bool>() != true)
-            return new JsonObject { ["value"] = await task };
-        string operationId = Guid.NewGuid().ToString("N");
-        operations[operationId] = task;
+            return new JsonObject { ["value"] = await host.EvaluateRemoteAsync(expression) };
+
+        string operationId = session.StartOperation(() => host.EvaluateRemoteAsync(expression));
+        if (!sessions.ContainsKey(session.Id)) throw RemoteDebugCommandException.SessionNotFound(session.Id);
         return new JsonObject { ["deferred"] = true, ["operationId"] = operationId };
     }
 
     async Task<JsonNode?> ReloadAsync(JsonObject parameters)
     {
-        await RequireHost(parameters).ReloadRemoteAsync(parameters["ignoreCache"]?.GetValue<bool>() == true);
-        return await RequireHost(parameters).GetRemoteStatusAsync();
+        await GetSession(parameters).RequireHost().ReloadRemoteAsync(parameters["ignoreCache"]?.GetValue<bool>() == true);
+        return await GetSession(parameters).RequireHost().GetRemoteStatusAsync();
     }
 
     async Task<JsonNode?> StopSessionAsync(JsonObject parameters)
@@ -452,7 +448,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
     async Task CloseSessionAsync(RemoteDebugSession session)
     {
         if (!sessions.TryRemove(session.Id, out _)) return;
-        session.RejectAll();
+        session.Close();
         if (session.Host is { } host) await host.StopRemoteAsync();
     }
 
@@ -483,11 +479,9 @@ public sealed class RemoteDebugService : IAsyncDisposable
     {
         string operationId = parameters["operationId"]?.GetValue<string>()
             ?? throw new RemoteDebugCommandException("INVALID_ARGUMENT", "operationId is required.");
-        if (!operations.TryGetValue(operationId, out Task<JsonNode?>? operation))
-            throw new RemoteDebugCommandException("OPERATION_NOT_FOUND", $"Deferred operation was not found: {operationId}");
-        if (!operation.IsCompleted)
+        Task<JsonNode?>? operation = GetSession(parameters).PollOperation(operationId);
+        if (operation is null)
             return new JsonObject { ["operationId"] = operationId, ["state"] = "pending" };
-        operations.TryRemove(operationId, out _);
         return new JsonObject { ["operationId"] = operationId, ["state"] = "completed", ["value"] = await operation };
     }
 
@@ -505,9 +499,13 @@ public sealed class RemoteDebugService : IAsyncDisposable
 
     async Task StopAllSessionsAsync()
     {
-        RemoteDebugSession[] active = sessions.Values.ToArray();
-        sessions.Clear();
-        foreach (RemoteDebugSession session in active) session.RejectAll();
+        RemoteDebugSession[] active;
+        lock (sessionStartLock)
+        {
+            active = sessions.Values.ToArray();
+            sessions.Clear();
+        }
+        foreach (RemoteDebugSession session in active) session.Close();
         await MainThread.InvokeOnMainThreadAsync(async () =>
         {
             foreach (IRemoteDebugSessionHost host in active.Select(p => p.Host).OfType<IRemoteDebugSessionHost>())
@@ -729,6 +727,9 @@ sealed class RemoteDebugConnection : IAsyncDisposable
 sealed class RemoteDebugCommandException(string code, string message) : Exception(message)
 {
     public string Code { get; } = code;
+
+    public static RemoteDebugCommandException SessionNotFound(string id)
+        => new("SESSION_NOT_FOUND", $"Remote debug session was not found: {id}");
 }
 
 static class RemoteDebugJsonExtensions
