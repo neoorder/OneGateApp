@@ -17,8 +17,7 @@ public partial class GlobalSearchPage : ContentPage
     readonly TokenManager tokenManager;
     readonly DAppUsageService dappUsage;
 
-    readonly object searchErrorLock = new();
-    bool hasLoaded;
+    readonly HashSet<GlobalSearchResultType> failedGroups = [];
     bool refreshAll = true;
     bool reloadPending;
     bool openingResult;
@@ -43,20 +42,11 @@ public partial class GlobalSearchPage : ContentPage
         }
     } = [];
     public bool HasResults => Results.Length > 0;
-    public bool ShowLoading => LoadingService.IsLoading && !hasLoaded;
-    public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && !HasSearchErrors && Results.Length == 0;
-    public bool HasSearchErrors => !string.IsNullOrEmpty(SearchErrorText);
-    public string SearchErrorText
-    {
-        get;
-        private set
-        {
-            field = value;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(HasSearchErrors));
-            OnPropertyChanged(nameof(IsEmpty));
-        }
-    } = "";
+    public bool ShowLoading => LoadingService.IsLoading;
+    public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && !HasSearchErrors && !HasResults;
+    public bool HasSearchErrors => failedGroups.Count > 0;
+    public string SearchErrorText => string.Join(Environment.NewLine,
+        failedGroups.Select(group => $"{GlobalSearchResult.GetTypeText(group)}: {Strings.Unavailable}"));
 
     public GlobalSearchPage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, TokenManager tokenManager,
         MessagingService messagingService, IWalletProvider walletProvider, DAppUsageService dappUsage)
@@ -83,7 +73,11 @@ public partial class GlobalSearchPage : ContentPage
     {
         base.OnAppearing();
         refreshAll |= this.ShouldRefresh();
-        if (refreshAll) ResetRemoteResults();
+        if (refreshAll)
+        {
+            assetIndex = [];
+            dappIndex = [];
+        }
         StartChatContactSearch();
         reloadPending = true;
         LoadingService.BeginLoad();
@@ -97,77 +91,47 @@ public partial class GlobalSearchPage : ContentPage
     {
         do
         {
-            reloadPending = false;
-            await ReadSearchDataAsync();
-            hasLoaded = true;
-            OnPropertyChanged(nameof(ShowLoading));
-            UpdateResults();
+            // On return refresh contact names. A manual retry only reloads failed groups.
+            bool loadContacts = reloadPending || refreshAll || failedGroups.Contains(GlobalSearchResultType.Contact);
+            bool loadAssets = refreshAll || failedGroups.Contains(GlobalSearchResultType.Asset);
+            bool loadDApps = refreshAll || failedGroups.Contains(GlobalSearchResultType.DApp);
+            reloadPending = refreshAll = false;
+            failedGroups.Clear();
+            NotifySearchErrorsChanged();
+
+            if (loadContacts)
+                await LoadSearchGroupAsync(GlobalSearchResultType.Contact, LoadSearchContactsAsync);
+            await Task.WhenAll(
+                loadAssets ? LoadSearchGroupAsync(GlobalSearchResultType.Asset, LoadSearchAssetsAsync) : Task.CompletedTask,
+                loadDApps ? LoadSearchGroupAsync(GlobalSearchResultType.DApp, LoadSearchDAppsAsync) : Task.CompletedTask);
         } while (reloadPending && ReferenceEquals(Shell.Current.CurrentPage, this));
     }
 
-    async Task ReadSearchDataAsync()
+    void NotifySearchErrorsChanged()
     {
-        bool loadAll = refreshAll || !hasLoaded || HasSearchErrors;
-        refreshAll = false;
-        SearchErrorText = "";
-        if (loadAll) ResetRemoteResults();
-
-        await LoadSearchGroupAsync(async () =>
-        {
-            savedSearchContacts = await dbContext.Contacts.AsNoTracking().ToArrayAsync();
-            RebuildContactSearchIndex();
-        }, Strings.HomeContacts);
-        if (!loadAll) return;
-
-        // Read settings before starting network work: TokenManager also uses the
-        // application DbContext, which must not run concurrent database queries.
-        List<int> recentDAppIds = [];
-        bool developerModeEnabled = false;
-        bool catalogSettingsLoaded = false;
-        await LoadSearchGroupAsync(async () =>
-        {
-            developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
-            catalogSettingsLoaded = true;
-            // Ranking is optional. A read failure must not hide the current catalog.
-            try { recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false); }
-            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
-        }, Strings.Apps);
-
-        await Task.WhenAll(
-            LoadSearchGroupAsync(LoadSearchAssetsAsync, Strings.Asset),
-            catalogSettingsLoaded
-                ? LoadSearchGroupAsync(() => LoadSearchDAppsAsync(recentDAppIds, developerModeEnabled), Strings.Apps)
-                : Task.CompletedTask);
+        OnPropertyChanged(nameof(SearchErrorText));
+        OnPropertyChanged(nameof(HasSearchErrors));
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
-    void ResetRemoteResults()
-    {
-        if (assetIndex.Count == 0 && dappIndex.Count == 0) return;
-        assetIndex = [];
-        dappIndex = [];
-        UpdateResults();
-    }
-
-    async Task LoadSearchGroupAsync(Func<Task> load, string group)
+    async Task LoadSearchGroupAsync(GlobalSearchResultType group, Func<Task> load)
     {
         try
         {
             await load();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            lock (searchErrorLock)
-            {
-                string message = $"{group}: {Strings.Unavailable}";
-                SearchErrorText = string.IsNullOrEmpty(SearchErrorText)
-                    ? message
-                    : $"{SearchErrorText}{Environment.NewLine}{message}";
-            }
+            System.Diagnostics.Debug.WriteLine(ex);
+            failedGroups.Add(group);
+            NotifySearchErrorsChanged();
         }
-        finally
-        {
-            UpdateResults();
-        }
+    }
+
+    async Task LoadSearchContactsAsync()
+    {
+        savedSearchContacts = await dbContext.Contacts.AsNoTracking().ToArrayAsync();
+        RebuildContactSearchIndex();
     }
 
     async Task LoadSearchAssetsAsync()
@@ -177,22 +141,28 @@ public partial class GlobalSearchPage : ContentPage
         assetIndex = assets
             .Select(p => new GlobalSearchIndex<AssetInfo>(p, p.Token.Symbol, p.Token.Name, p.Token.Hash.ToString()))
             .ToArray();
+        UpdateResults();
     }
 
-    async Task LoadSearchDAppsAsync(List<int> recentDAppIds, bool developerModeEnabled)
+    async Task LoadSearchDAppsAsync()
     {
+        bool developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
         Dictionary<int, int> recentDAppRanks = [];
-        for (int i = 0; i < recentDAppIds.Count; i++)
-            recentDAppRanks.TryAdd(recentDAppIds[i], i);
+        try
+        {
+            var recentDAppIds = await dappUsage.GetRecentIdsAsync(isGame: false);
+            for (int i = 0; i < recentDAppIds.Count; i++)
+                recentDAppRanks.TryAdd(recentDAppIds[i], i);
+        }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
+
         try
         {
             await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
         }
         finally
         {
-            // CachedCollection has already loaded disk data even when refreshing
-            // the network fails. Keep those usable results alongside the error.
-            // An intervening invalidation supersedes the settings read before this request.
+            // Keep cached results unless the catalog settings changed while loading.
             if (!refreshAll)
             {
                 dappIndex = DApps
@@ -205,6 +175,7 @@ public partial class GlobalSearchPage : ContentPage
                         p.Url,
                         p.Tags is null ? null : string.Join(' ', p.Tags.Select(DApp.LocalizeTag))))
                     .ToArray();
+                UpdateResults();
             }
         }
     }
@@ -232,7 +203,8 @@ public partial class GlobalSearchPage : ContentPage
     {
         if (openingResult) return;
         UpdateResults();
-        if (Results.Length == 1)
+        if (Results.Length == 1 && !ShowLoading && !HasSearchErrors
+            && chatContactSearchCancellation is null && ChatContactSearchError is null)
             await OpenResultAsync(Results[0]);
     }
 
@@ -378,7 +350,9 @@ public sealed class GlobalSearchResult
     public string? ChatAccountId { get; init; }
     public string? ChatAddress { get; init; }
     public DApp? DApp { get; init; }
-    public string TypeText => Type switch
+    public string TypeText => GetTypeText(Type);
+
+    internal static string GetTypeText(GlobalSearchResultType type) => type switch
     {
         GlobalSearchResultType.Asset => Strings.Asset,
         GlobalSearchResultType.Contact => Strings.HomeContacts,
