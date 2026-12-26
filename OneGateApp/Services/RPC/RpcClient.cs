@@ -21,8 +21,8 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
 {
     readonly HttpClient http = new();
 
-    public async Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
-        => await RpcSendAsync<T>(method, CancellationToken.None, args);
+    public Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
+        => RpcSendAsync<T>(method, CancellationToken.None, args);
 
     public async Task<T> RpcSendAsync<T>(string method, CancellationToken cancellationToken, params object?[] args) where T : notnull
     {

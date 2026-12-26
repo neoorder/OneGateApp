@@ -1,8 +1,10 @@
 using Neo;
 using Neo.Network.P2P.Payloads;
 using Neo.SmartContract.Native;
+using Neo.VM;
 using NeoOrder.OneGate.Models.Intents;
 using NeoOrder.OneGate.Services.RPC;
+using System.Diagnostics;
 using System.Numerics;
 using System.Text.Json.Nodes;
 
@@ -84,19 +86,22 @@ public partial class SendingPage : ContentPage, IQueryAttributable
 
         using var cancellation = new CancellationTokenSource();
         pollingCancellation = cancellation;
+        CancellationToken token = cancellation.Token;
         try
         {
             TimedOut = false;
-            var poller = new TransactionConfirmation((method, token) => method == "getrawtransaction"
-                ? rpcClient.RpcSendAsync<JsonObject>(method, token, Transaction.Hash, true)
-                : rpcClient.RpcSendAsync<JsonObject>(method, token, Transaction.Hash));
-            ConfirmationResult result = await poller.PollAsync(cancellation.Token);
-            cancellation.Token.ThrowIfCancellationRequested();
-            BlockTime = result.BlockTime;
-            Succeeded = result.Succeeded;
-            TimedOut = !Succeeded.HasValue;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(15), token);
+                bool? succeeded = await QueryExecutionSucceededAsync(token);
+                token.ThrowIfCancellationRequested();
+                if (!succeeded.HasValue) continue;
+                Succeeded = succeeded;
+                return;
+            }
+            TimedOut = true;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
         finally
@@ -109,5 +114,37 @@ public partial class SendingPage : ContentPage, IQueryAttributable
     void OnRetry(object? sender, EventArgs e)
     {
         _ = QueryTransactionStatusAsync();
+    }
+
+    async Task<bool?> QueryExecutionSucceededAsync(CancellationToken token)
+    {
+        try
+        {
+            if (BlockTime is null)
+            {
+                JsonObject? tx = await rpcClient.RpcSendAsync<JsonObject>("getrawtransaction", token, Transaction.Hash, true);
+                token.ThrowIfCancellationRequested();
+                if (tx?["blocktime"]?.GetValue<ulong>() is not { } time
+                    || time > (ulong)DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()) return null;
+                BlockTime = time;
+            }
+
+            // Block inclusion alone does not tell us whether execution succeeded.
+            JsonObject? log = await rpcClient.RpcSendAsync<JsonObject>("getapplicationlog", token, Transaction.Hash);
+            if (log?["executions"] is not JsonArray { Count: > 0 } executions) return null;
+            return executions[0]?["vmstate"]?.GetValue<string>() switch
+            {
+                nameof(VMState.HALT) => true,
+                nameof(VMState.FAULT) => false,
+                _ => null
+            };
+        }
+        catch (Exception ex)
+        {
+            // A failed status read leaves the broadcast transaction pending.
+            token.ThrowIfCancellationRequested();
+            Debug.WriteLine(ex);
+            return null;
+        }
     }
 }

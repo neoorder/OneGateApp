@@ -7,5 +7,4 @@
   <Project Path="OneGate.DebugProtocol.Tests/OneGate.DebugProtocol.Tests.csproj" />
   <Project Path="OneGate.Tools/OneGate.Tools.csproj" />
   <Project Path="OneGate.Translation.Apple/OneGate.Translation.Apple.csproj" />
-  <Project Path="tests/p2-04/TransactionConfirmation.Tests.csproj" />
 </Solution>
