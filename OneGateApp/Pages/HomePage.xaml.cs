@@ -420,7 +420,7 @@ public partial class HomePage : ContentPage
 
     async Task LoadBannersAsync()
     {
-        await Banners.LoadAsync("/api/banners", TimeSpan.FromDays(1));
+        await Banners.LoadAsync("/api/banners", LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromDays(1));
     }
 
     async Task LoadNewsAsync()
@@ -429,6 +429,6 @@ public partial class HomePage : ContentPage
         string[] excluded = await dbContext.ExcludedNewsCategories.Select(p => p.Category).ToArrayAsync();
         if (excluded.Length > 0)
             url += "?" + string.Join('&', excluded.Select(p => "x=" + WebUtility.UrlEncode(p)));
-        await News.LoadAsync(url, TimeSpan.FromMinutes(15));
+        await News.LoadAsync(url, LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromMinutes(15));
     }
 }

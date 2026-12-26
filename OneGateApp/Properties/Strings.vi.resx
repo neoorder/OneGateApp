@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Tim kiem toan cuc</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Không tải được kết quả tìm kiếm cho {0}. Vui lòng tìm lại.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Mới sử dụng</value>
   </data>
