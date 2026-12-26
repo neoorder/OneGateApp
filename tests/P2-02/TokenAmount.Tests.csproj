@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../OneGateApp/OneGateApp.csproj"
+                      Condition="'$(BuildingSolutionFile)' == 'true' Or '$(BuildingInsideVisualStudio)' == 'true'"
+                      ReferenceOutputAssembly="false" BuildReference="false" SkipGetTargetFrameworkProperties="true" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Neo" />
+    <Compile Include="../../OneGateApp/Models/AppLinks/PaymentAction.cs" Link="PaymentAction.cs" />
+    <Compile Include="../../OneGateApp/Models/AppLinks/AppLinkAction.cs" Link="AppLinkAction.cs" />
+    <Compile Include="../../OneGateApp/Services/TokenAmount.cs" Link="TokenAmount.cs" Condition="Exists('../../OneGateApp/Services/TokenAmount.cs')" />
+  </ItemGroup>
+</Project>
