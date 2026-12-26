@@ -168,6 +168,7 @@ public partial class GlobalSearchPage : ContentPage
 
     async Task LoadSearchDAppsAsync()
     {
+        bool allowRestrictedContent = await DAppCatalogPolicy.GetAllowRestrictedContentAsync(dbContext);
         bool developerModeEnabled = await DAppCatalogPolicy.GetDeveloperModeEnabledAsync(dbContext);
         Dictionary<int, int> recentDAppRanks = [];
         try
@@ -188,7 +189,8 @@ public partial class GlobalSearchPage : ContentPage
             if (!refreshDApps)
             {
                 dappIndex = DApps
-                    .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
+                    .Where(p => p.IsRegularApp
+                        && DAppCatalogPolicy.IsVisible(p, allowRestrictedContent, developerModeEnabled))
                     .Select(p => new GlobalSearchIndex<DApp>(
                         p,
                         recentDAppRanks.GetValueOrDefault(p.Id, -1),
