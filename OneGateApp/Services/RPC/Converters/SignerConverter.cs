@@ -11,8 +11,13 @@ class SignerConverter : JsonConverter<Signer>
     {
         if (reader.TokenType == JsonTokenType.Null) return null;
         using var doc = JsonDocument.ParseValue(ref reader);
-        string text = doc.RootElement.GetRawText();
-        return Signer.FromJson((JObject)JToken.Parse(text)!);
+        var json = (JObject)JToken.Parse(doc.RootElement.GetRawText())!;
+        // NEP-21 uses camel case, while Neo RPC and Signer.FromJson use lowercase.
+        if (json["allowedContracts"] is { } contracts)
+            json.Properties.Add("allowedcontracts", contracts);
+        if (json["allowedGroups"] is { } groups)
+            json.Properties.Add("allowedgroups", groups);
+        return Signer.FromJson(json);
     }
 
     public override void Write(Utf8JsonWriter writer, Signer value, JsonSerializerOptions options)

@@ -347,6 +347,8 @@ namespace NeoOrder.OneGate.Properties {
             }
         }
 
+        internal static string GlobalSearchLoadFailed => ResourceManager.GetString("GlobalSearchLoadFailed", resourceCulture);
+
         /// <summary>
         ///   查找类似 Recently used 的本地化字符串。
         /// </summary>
