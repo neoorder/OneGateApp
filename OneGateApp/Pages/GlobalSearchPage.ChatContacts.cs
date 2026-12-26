@@ -14,27 +14,10 @@ public partial class GlobalSearchPage
     WalletAccount? chatSearchAccount;
     string? chatSearchAccountId;
     CancellationTokenSource? chatContactSearchCancellation;
+    bool chatContactSearchFailed;
     bool searchPageVisible;
     long chatSearchNamesRevision = -1;
     long chatSearchContactsRevision = -1;
-
-    public string? ChatContactSearchError
-    {
-        get;
-        private set
-        {
-            field = value;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(CanRetryChatContactSearch));
-        }
-    }
-    public bool CanRetryChatContactSearch => searchPageVisible && HasCurrentChatSearchAccount()
-        && chatContactSearchCancellation is null && ChatContactSearchError is not null;
-
-    void OnRetryChatContactSearchClicked(object? sender, EventArgs e)
-    {
-        if (CanRetryChatContactSearch && ReferenceEquals(Shell.Current.CurrentPage, this)) RefreshChatContactSearch();
-    }
 
     bool HasCurrentChatSearchAccount() => messagingService.IsEnabled && chatSearchAccountId is not null
         && chatSearchAccountId == messagingService.AccountId
@@ -57,7 +40,7 @@ public partial class GlobalSearchPage
         walletProvider.WalletChanged -= OnSearchWalletChanged;
         chatContactSearchCancellation?.Cancel();
         chatContactSearchCancellation = null;
-        OnPropertyChanged(nameof(CanRetryChatContactSearch));
+        NotifySearchState();
         base.OnDisappearing();
     }
 
@@ -83,17 +66,21 @@ public partial class GlobalSearchPage
         if (!HasCurrentChatSearchAccount())
         {
             chatSearchContacts = [];
-            ChatContactSearchError = null;
+            chatContactSearchFailed = false;
         }
         chatSearchWallet = walletProvider.GetWallet();
         chatSearchAccount = chatSearchWallet?.GetDefaultAccount();
         chatSearchAccountId = messagingService.AccountId;
         if (!HasCurrentChatSearchAccount()) chatSearchAccountId = null;
         RebuildContactSearchIndex();
-        if (chatSearchAccountId is null) return;
+        if (chatSearchAccountId is null)
+        {
+            NotifySearchState();
+            return;
+        }
         var cancellation = new CancellationTokenSource();
         chatContactSearchCancellation = cancellation;
-        OnPropertyChanged(nameof(CanRetryChatContactSearch));
+        NotifySearchState();
         _ = ReadChatSearchContactsAsync(cancellation);
     }
 
@@ -109,20 +96,25 @@ public partial class GlobalSearchPage
             var snapshot = await messagingService.GetContactStatusesAsync(cancellation.Token);
             if (!IsCurrent()) return;
             chatSearchContacts = snapshot;
-            ChatContactSearchError = null;
+            chatContactSearchFailed = false;
             RebuildContactSearchIndex();
         }
         catch (Exception) when (!IsCurrent()) { }
-        catch (Exception ex) { ChatContactSearchError = ex.Message; }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            chatContactSearchFailed = searchErrorPending = true;
+        }
         finally
         {
             if (ReferenceEquals(chatContactSearchCancellation, cancellation))
             {
                 chatContactSearchCancellation = null;
-                OnPropertyChanged(nameof(CanRetryChatContactSearch));
                 if (searchPageVisible && HasCurrentChatSearchAccount()
                     && chatSearchContactsRevision != messagingService.ChatContactsRevision)
                     RefreshChatContactSearch();
+                else
+                    NotifySearchState();
             }
             cancellation.Dispose();
         }

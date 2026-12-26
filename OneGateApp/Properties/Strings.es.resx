@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Busqueda global</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar los resultados de {0}. Vuelve a buscar.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Usado recientemente</value>
   </data>
