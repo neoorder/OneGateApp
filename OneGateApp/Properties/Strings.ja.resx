@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>グローバル検索</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>{0}の一覧を読み込めませんでした。もう一度検索してください。</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>最近使用</value>
   </data>

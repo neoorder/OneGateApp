@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>全局搜索</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>{0}列表加载失败，请重新搜索。</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>最近使用</value>
   </data>
