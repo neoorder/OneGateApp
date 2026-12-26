@@ -12,9 +12,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
 
     static readonly string cache_name = typeof(T).Name.ToLowerInvariant();
     static readonly SemaphoreSlim sync_lock = new(1, 1);
-    bool loaded;
-
-    internal DateTime? LastUpdatedAt { get; private set; }
+    bool loaded = false;
 
     public new void Add(T item)
     {
@@ -57,18 +55,15 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
             var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
             using (dbContext)
             {
-                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 T[]? cachedItems = null;
-                // Reload from SQLite if another page has refreshed this collection.
-                if (!loaded || (state is not null && LastUpdatedAt != state.LastUpdatedAt))
+                if (!loaded)
                 {
                     cachedItems = await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
-                    if (loaded) Clear();
                     AddRange(cachedItems);
-                    LastUpdatedAt = state?.LastUpdatedAt;
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 if (duration > TimeSpan.Zero && state is not null
                     && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
 
@@ -128,7 +123,6 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                         base.InsertItem(~index, item);
                     }
                 }
-                LastUpdatedAt = state.LastUpdatedAt;
                 CollectionLoaded?.Invoke(this, EventArgs.Empty);
             }
         }
