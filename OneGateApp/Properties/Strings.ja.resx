@@ -277,13 +277,10 @@
     <value>WebView の更新が必要です</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>この端末の WebView には、この dApp を OneGate に接続するための機能がありません。WebView または Chrome を更新してから、OneGate を再起動してください。</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>WebView を更新</value>
+    <value>この端末の WebView には、この DApp を OneGate に接続するための機能がありません。WebView または Chrome を更新してから、OneGate を再起動してください。</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
-    <value>dApp を閉じる</value>
+    <value>DApp を閉じる</value>
   </data>
   <data name="WebViewUpdateOpenFailed" xml:space="preserve">
     <value>Google Play または端末のアプリストアを開き、WebView プロバイダ（Android System WebView または Chrome）を更新してから、OneGate を再起動してください。</value>

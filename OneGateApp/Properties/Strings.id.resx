@@ -277,13 +277,10 @@
     <value>WebView perlu diperbarui</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>WebView perangkat Anda belum memiliki fitur yang diperlukan untuk menghubungkan dApp ini ke OneGate. Perbarui WebView atau Chrome, lalu mulai ulang OneGate.</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>Perbarui WebView</value>
+    <value>WebView perangkat Anda belum memiliki fitur yang diperlukan untuk menghubungkan DApp ini ke OneGate. Perbarui WebView atau Chrome, lalu mulai ulang OneGate.</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
-    <value>Tutup dApp</value>
+    <value>Tutup DApp</value>
   </data>
   <data name="WebViewUpdateOpenFailed" xml:space="preserve">
     <value>Buka Google Play atau toko aplikasi perangkat Anda, perbarui penyedia WebView (Android System WebView atau Chrome), lalu mulai ulang OneGate.</value>

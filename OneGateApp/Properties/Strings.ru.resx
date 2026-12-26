@@ -277,13 +277,10 @@
     <value>Требуется обновление WebView</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>В WebView вашего устройства нет функции, необходимой для подключения этого dApp к OneGate. Обновите WebView или Chrome, затем перезапустите OneGate.</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>Обновить WebView</value>
+    <value>В WebView вашего устройства нет функции, необходимой для подключения этого DApp к OneGate. Обновите WebView или Chrome, затем перезапустите OneGate.</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
-    <value>Закрыть dApp</value>
+    <value>Закрыть DApp</value>
   </data>
   <data name="WebViewUpdateOpenFailed" xml:space="preserve">
     <value>Откройте Google Play или магазин приложений устройства, обновите провайдер WebView (Android System WebView или Chrome), затем перезапустите OneGate.</value>

@@ -330,16 +330,7 @@ namespace NeoOrder.OneGate.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Update WebView.
-        /// </summary>
-        internal static string UpdateWebView {
-            get {
-                return ResourceManager.GetString("UpdateWebView", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Close dApp.
+        ///   Looks up a localized string similar to Close DApp.
         /// </summary>
         internal static string CloseDApp {
             get {

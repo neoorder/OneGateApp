@@ -32,7 +32,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
     Window? remoteDebugWindow;
     string? remoteDebugSessionId;
     bool remoteDebugClosed;
-    bool hasLaunchParameters;
+    bool launchHandled;
 
     public required DApp DApp { get; set { field = value; OnPropertyChanged(); } }
     public required string Url { get; set { field = value; OnPropertyChanged(); } }
@@ -52,10 +52,15 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         this.rpcServer = new(this);
         this.rpcClient = rpcClient;
         IsDeveloperToolsEnabled = dbContext.Settings.Get<bool>(DAppCatalogPolicy.DeveloperModeKey);
-        InitializeComponent();
 #if ANDROID
-        if (ShowWebViewUpdatePageIfRequired()) return;
+        if (!IsWebViewSupported(out string? packageName))
+        {
+            launchHandled = true;
+            PromptForWebViewUpdate(packageName);
+            return;
+        }
 #endif
+        InitializeComponent();
         webView.DocumentStartScript = CreateDocumentStartScript();
         if (!homeShortcutService.IsSupported)
             ToolbarItems.Remove(addToHomeScreenButton);
@@ -187,16 +192,13 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     public async void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-#if ANDROID
-        if (androidWebViewLaunchSupport?.CanLaunchDApp == false) return;
-#endif
-        if (hasLaunchParameters || (!query.ContainsKey("dapp") && !query.ContainsKey("uri")))
+        if (launchHandled || (!query.ContainsKey("dapp") && !query.ContainsKey("uri")))
             return;
 
         // Shell reapplies launch parameters when a popup closes. Reassigning Url
         // reloads the WebView and loses the pending wallet authorization request.
         // Claim the parameters before awaiting so initialization cannot reenter.
-        hasLaunchParameters = true;
+        launchHandled = true;
 
         if (query.TryGetValue("dapp", out var value))
         {

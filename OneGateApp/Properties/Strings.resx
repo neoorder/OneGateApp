@@ -277,13 +277,10 @@
     <value>WebView update required</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>Your device’s WebView is missing a feature needed to connect this dApp to OneGate. Update WebView or Chrome, then restart OneGate.</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>Update WebView</value>
+    <value>This DApp needs a newer WebView to connect to your wallet. Update Android System WebView or Chrome, then restart OneGate.</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
-    <value>Close dApp</value>
+    <value>Close DApp</value>
   </data>
   <data name="WebViewUpdateOpenFailed" xml:space="preserve">
     <value>Open Google Play or your device’s app store and update your WebView provider (Android System WebView or Chrome), then restart OneGate.</value>

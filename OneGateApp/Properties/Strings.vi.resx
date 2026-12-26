@@ -277,13 +277,10 @@
     <value>Cần cập nhật WebView</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>WebView trên thiết bị của bạn thiếu tính năng cần thiết để kết nối dApp này với OneGate. Hãy cập nhật WebView hoặc Chrome, rồi khởi động lại OneGate.</value>
-  </data>
-  <data name="UpdateWebView" xml:space="preserve">
-    <value>Cập nhật WebView</value>
+    <value>WebView trên thiết bị của bạn thiếu tính năng cần thiết để kết nối DApp này với OneGate. Hãy cập nhật WebView hoặc Chrome, rồi khởi động lại OneGate.</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
-    <value>Đóng dApp</value>
+    <value>Đóng DApp</value>
   </data>
   <data name="WebViewUpdateOpenFailed" xml:space="preserve">
     <value>Mở Google Play hoặc cửa hàng ứng dụng trên thiết bị, cập nhật trình cung cấp WebView (Android System WebView hoặc Chrome), rồi khởi động lại OneGate.</value>
