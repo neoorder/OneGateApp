@@ -31,8 +31,8 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
     RemoteDebugService? remoteDebugService;
     Window? remoteDebugWindow;
     string? remoteDebugSessionId;
-    bool remoteDebugClosed;
-    bool launchHandled;
+    enum LaunchState { Pending, Started, ShowingUpdate, Closed }
+    LaunchState launchState;
 
     public required DApp DApp { get; set { field = value; OnPropertyChanged(); } }
     public required string Url { get; set { field = value; OnPropertyChanged(); } }
@@ -53,10 +53,10 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         this.rpcClient = rpcClient;
         IsDeveloperToolsEnabled = dbContext.Settings.Get<bool>(DAppCatalogPolicy.DeveloperModeKey);
 #if ANDROID
-        if (!IsWebViewSupported(out string? packageName))
+        var support = GetWebViewSupport();
+        if (!support.CanLaunch)
         {
-            launchHandled = true;
-            PromptForWebViewUpdate(packageName);
+            PromptForWebViewUpdate(support.PackageName, support.CanPreview);
             return;
         }
 #endif
@@ -104,8 +104,8 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     void CleanupRemoteDebug()
     {
-        if (remoteDebugClosed) return;
-        remoteDebugClosed = true;
+        if (launchState == LaunchState.Closed) return;
+        launchState = LaunchState.Closed;
         PropertyChanged -= OnRemoteDebugPagePropertyChanged;
         SetRemoteDebugWindow(null);
         webView.CancelRemoteEvaluations();
@@ -192,13 +192,13 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
 
     public async void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (launchHandled || (!query.ContainsKey("dapp") && !query.ContainsKey("uri")))
+        if (launchState != LaunchState.Pending || (!query.ContainsKey("dapp") && !query.ContainsKey("uri")))
             return;
 
         // Shell reapplies launch parameters when a popup closes. Reassigning Url
         // reloads the WebView and loses the pending wallet authorization request.
         // Claim the parameters before awaiting so initialization cannot reenter.
-        launchHandled = true;
+        launchState = LaunchState.Started;
 
         if (query.TryGetValue("dapp", out var value))
         {
@@ -208,7 +208,7 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         else
         {
             Uri uri = query["uri"] as Uri ?? new(WebUtility.UrlDecode((string)query["uri"]));
-            TryBindRemoteDebug(uri);
+            if (webView is not null) TryBindRemoteDebug(uri);
             if (LaunchDAppAction.TryCreate(uri) is LaunchDAppAction action)
             {
                 DApp? dapp;
@@ -221,10 +221,10 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
                     dapp = null;
                 }
 
-                if (remoteDebugClosed) return;
+                if (launchState == LaunchState.Closed) return;
                 if (dapp is null)
                 {
-                    await CloseDAppAsync();
+                    if (webView is not null) await CloseDAppAsync();
                     return;
                 }
                 DApp = dapp;
@@ -248,8 +248,19 @@ public partial class LaunchDAppPage : ContentPage, IQueryAttributable, IRemoteDe
         }
         if (DApp.Id > 0 && !DAppCatalogPolicy.IsSupportedOnCurrentPlatform(DApp))
         {
+            if (launchState == LaunchState.ShowingUpdate) return;
+            if (webView is null) launchState = LaunchState.Closed;
             await Toast.Show(Strings.DAppUnavailableOnCurrentPlatform);
             await CloseDAppAsync();
+            return;
+        }
+        if (webView is null)
+        {
+            if (Content is WebView preview)
+            {
+                Title = DApp.NameLocalizer.Localize();
+                preview.Source = Url;
+            }
             return;
         }
         UpdateFeedbackAndReportButtons();

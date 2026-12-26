@@ -277,7 +277,7 @@
     <value>需要更新 WebView</value>
   </data>
   <data name="WebViewUpdateRequiredText" xml:space="preserve">
-    <value>DApp 無法連接錢包。請更新 Android System WebView 或 Chrome，然後重新啟動 OneGate。</value>
+    <value>目前的 WebView 不支援錢包連線。請更新 Android System WebView 或 Chrome，然後重新啟動 OneGate。</value>
   </data>
   <data name="CloseDApp" xml:space="preserve">
     <value>關閉 DApp</value>
