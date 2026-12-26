@@ -92,7 +92,7 @@ public partial class SendingPage : ContentPage, IQueryAttributable
             TimedOut = false;
             for (int attempt = 0; attempt < 10; attempt++)
             {
-                await Task.Delay(TimeSpan.FromSeconds(15), token);
+                await Task.Delay(TimeSpan.FromSeconds(5), token);
                 bool? succeeded = await QueryExecutionSucceededAsync(token);
                 token.ThrowIfCancellationRequested();
                 if (!succeeded.HasValue) continue;
