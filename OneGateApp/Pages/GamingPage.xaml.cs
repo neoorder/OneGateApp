@@ -67,7 +67,10 @@ public partial class GamingPage : ContentPage
 
     async Task LoadDAppsAsync()
     {
-        await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1), forceRefresh: LoadingService.IsReloading);
+        var previousUpdate = DApps.LastUpdatedAt;
+        await DApps.LoadAsync("/api/dapps", LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromDays(1));
+        if (LoadingService.IsReloading && DApps.LastUpdatedAt != previousUpdate)
+            GlobalStates.Invalidate<DAppsPage>();
     }
 
     void OnGameTypeChanged(object? sender, EventArgs e)

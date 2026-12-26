@@ -8,6 +8,7 @@ using NeoOrder.OneGate.Models.AppLinks;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.Messaging;
+using System.Net;
 using Contact = NeoOrder.OneGate.Data.Contact;
 
 namespace NeoOrder.OneGate.Pages;
@@ -415,5 +416,19 @@ public partial class HomePage : ContentPage
         if (!double.IsFinite(width) || width <= 0) return;
         int span = Math.Max(1, (int)(width / 400));
         if (newsItemsLayout.Span != span) newsItemsLayout.Span = span;
+    }
+
+    async Task LoadBannersAsync()
+    {
+        await Banners.LoadAsync("/api/banners", LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromDays(1));
+    }
+
+    async Task LoadNewsAsync()
+    {
+        string url = "/api/news";
+        string[] excluded = await dbContext.ExcludedNewsCategories.Select(p => p.Category).ToArrayAsync();
+        if (excluded.Length > 0)
+            url += "?" + string.Join('&', excluded.Select(p => "x=" + WebUtility.UrlEncode(p)));
+        await News.LoadAsync(url, LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromMinutes(15));
     }
 }
