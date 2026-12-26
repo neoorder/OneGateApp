@@ -8,7 +8,6 @@ using Neo.VM;
 using Neo.VM.Types;
 using Neo.Wallets;
 using NeoOrder.OneGate.Models;
-using System.Net.Http.Json;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -22,9 +21,9 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
     readonly HttpClient http = new();
 
     public Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
-        => RpcSendAsync<T>(method, CancellationToken.None, args);
+        => RpcSendAsync<T>(method, args, CancellationToken.None);
 
-    public async Task<T> RpcSendAsync<T>(string method, CancellationToken cancellationToken, params object?[] args) where T : notnull
+    public async Task<T> RpcSendAsync<T>(string method, object?[] args, CancellationToken cancellationToken) where T : notnull
     {
         var request = new JsonObject
         {

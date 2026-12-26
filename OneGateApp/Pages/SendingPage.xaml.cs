@@ -122,7 +122,7 @@ public partial class SendingPage : ContentPage, IQueryAttributable
         {
             if (BlockTime is null)
             {
-                JsonObject? tx = await rpcClient.RpcSendAsync<JsonObject>("getrawtransaction", token, Transaction.Hash, true);
+                JsonObject? tx = await rpcClient.RpcSendAsync<JsonObject>("getrawtransaction", [Transaction.Hash, true], token);
                 token.ThrowIfCancellationRequested();
                 if (tx?["blocktime"]?.GetValue<ulong>() is not { } time
                     || time > (ulong)DateTimeOffset.MaxValue.ToUnixTimeMilliseconds()) return null;
@@ -130,7 +130,7 @@ public partial class SendingPage : ContentPage, IQueryAttributable
             }
 
             // Block inclusion alone does not tell us whether execution succeeded.
-            JsonObject? log = await rpcClient.RpcSendAsync<JsonObject>("getapplicationlog", token, Transaction.Hash);
+            JsonObject? log = await rpcClient.RpcSendAsync<JsonObject>("getapplicationlog", [Transaction.Hash], token);
             if (log?["executions"] is not JsonArray { Count: > 0 } executions) return null;
             return executions[0]?["vmstate"]?.GetValue<string>() switch
             {
