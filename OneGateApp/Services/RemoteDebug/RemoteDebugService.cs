@@ -364,6 +364,10 @@ public sealed class RemoteDebugService : IAsyncDisposable
             {
                 if (!sessions.ContainsKey(sessionId))
                     throw new RemoteDebugCommandException("SESSION_NOT_FOUND", "The pending remote debug session has closed.");
+#if ANDROID
+                if (!LaunchDAppPage.GetWebViewSupport().CanLaunch)
+                    throw new RemoteDebugCommandException("WEBVIEW_UPDATE_REQUIRED", "Update Android System WebView or Chrome and restart OneGate to debug DApps.");
+#endif
                 return session.Host is null ? Commands.LaunchDAppUrlAsync(url) : Task.CompletedTask;
             });
             if (session.Host is null || !sessions.ContainsKey(sessionId))

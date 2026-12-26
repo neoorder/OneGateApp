@@ -273,6 +273,18 @@
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Aperta di recente su questo dispositivo</value>
   </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>Aggiornamento WebView necessario</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>Il WebView del dispositivo non dispone di una funzione necessaria per collegare questa DApp a OneGate. Aggiorna WebView o Chrome, quindi riavvia OneGate.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Chiudi DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Apri Google Play o lo store del dispositivo, aggiorna il provider WebView (Android System WebView o Chrome), quindi riavvia OneGate.</value>
+  </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Questa DApp non è disponibile sulla piattaforma attuale.</value>
   </data>
