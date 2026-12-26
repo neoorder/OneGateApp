@@ -63,8 +63,9 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                var state = await dbContext.CacheStates.FindAsync(cache_name);
-                if (state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
+                if (duration > TimeSpan.Zero && state is not null
+                    && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
 
                 T[] items_new;
                 try
