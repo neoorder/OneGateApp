@@ -1,6 +1,4 @@
-using CommunityToolkit.Maui.Alerts;
 using Neo.Wallets;
-using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Services.Messaging;
 using Contact = NeoOrder.OneGate.Data.Contact;
 
@@ -42,6 +40,7 @@ public partial class GlobalSearchPage
         walletProvider.WalletChanged -= OnSearchWalletChanged;
         chatContactSearchCancellation?.Cancel();
         chatContactSearchCancellation = null;
+        NotifySearchState();
         base.OnDisappearing();
     }
 
@@ -74,9 +73,14 @@ public partial class GlobalSearchPage
         chatSearchAccountId = messagingService.AccountId;
         if (!HasCurrentChatSearchAccount()) chatSearchAccountId = null;
         RebuildContactSearchIndex();
-        if (chatSearchAccountId is null) return;
+        if (chatSearchAccountId is null)
+        {
+            NotifySearchState();
+            return;
+        }
         var cancellation = new CancellationTokenSource();
         chatContactSearchCancellation = cancellation;
+        NotifySearchState();
         _ = ReadChatSearchContactsAsync(cancellation);
     }
 
@@ -98,9 +102,8 @@ public partial class GlobalSearchPage
         catch (Exception) when (!IsCurrent()) { }
         catch (Exception ex)
         {
-            chatContactSearchFailed = true;
-            OnPropertyChanged(nameof(IsEmpty));
-            await Toast.Show(ex.Message);
+            System.Diagnostics.Debug.WriteLine(ex);
+            chatContactSearchFailed = searchErrorPending = true;
         }
         finally
         {
@@ -110,6 +113,8 @@ public partial class GlobalSearchPage
                 if (searchPageVisible && HasCurrentChatSearchAccount()
                     && chatSearchContactsRevision != messagingService.ChatContactsRevision)
                     RefreshChatContactSearch();
+                else
+                    NotifySearchState();
             }
             cancellation.Dispose();
         }

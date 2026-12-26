@@ -7,6 +7,7 @@ using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.Messaging;
+using System.ComponentModel;
 using System.Globalization;
 using Contact = NeoOrder.OneGate.Data.Contact;
 
@@ -20,9 +21,12 @@ public partial class GlobalSearchPage : ContentPage
     readonly TokenManager tokenManager;
     readonly DAppUsageService dappUsage;
 
+    readonly LoadingService assetLoadingService;
     readonly HashSet<GlobalSearchResultType> failedGroups = [];
-    bool refreshAll = true;
+    bool refreshAssets = true;
+    bool refreshDApps = true;
     bool reloadPending;
+    bool searchErrorPending;
     bool openingResult;
     int searchVersion;
     string query = "";
@@ -44,7 +48,8 @@ public partial class GlobalSearchPage : ContentPage
         }
     } = [];
     public bool HasResults => Results.Length > 0;
-    public bool ShowLoading => LoadingService.IsLoading;
+    public bool ShowLoading => LoadingService.IsLoading || assetLoadingService.IsLoading
+        || (chatContactSearchFailed && chatContactSearchCancellation is not null);
     public bool IsEmpty => !string.IsNullOrWhiteSpace(query) && !ShowLoading && !HasSearchErrors && !HasResults;
     bool HasSearchErrors => failedGroups.Count > 0 || chatContactSearchFailed;
 
@@ -58,28 +63,42 @@ public partial class GlobalSearchPage : ContentPage
         this.walletProvider = walletProvider;
         DApps = serviceProvider.GetServiceOrCreateInstance<CachedCollection<DApp>>();
         LoadingService = new(LoadSearchDataAsync);
-        LoadingService.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(LoadingService.IsLoading))
-            {
-                OnPropertyChanged(nameof(ShowLoading));
-                OnPropertyChanged(nameof(IsEmpty));
-            }
-        };
+        assetLoadingService = new(RefreshAssetsAsync);
+        LoadingService.PropertyChanged += OnLoadingChanged;
+        assetLoadingService.PropertyChanged += OnLoadingChanged;
         InitializeComponent();
+    }
+
+    void OnLoadingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LoadingService.IsLoading)) NotifySearchState();
+    }
+
+    void NotifySearchState()
+    {
+        OnPropertyChanged(nameof(ShowLoading));
+        OnPropertyChanged(nameof(IsEmpty));
+        if (!searchErrorPending || !searchPageVisible || reloadPending || ShowLoading || chatContactSearchCancellation is not null) return;
+
+        searchErrorPending = false;
+        if (!HasSearchErrors) return;
+        var groups = failedGroups.Select(GlobalSearchResult.GetTypeText).ToList();
+        if (chatContactSearchFailed) groups.Add(Strings.ChatContactConnected);
+        string separator = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "zh" or "ja" ? "、" : ", ";
+        _ = Toast.Show(string.Format(Strings.GlobalSearchLoadFailed, string.Join(separator, groups)));
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        refreshAll |= this.ShouldRefresh();
-        if (refreshAll)
+        if (this.ShouldRefresh())
         {
+            refreshAssets = refreshDApps = true;
             assetIndex = [];
             dappIndex = [];
         }
-        StartChatContactSearch();
         reloadPending = true;
+        StartChatContactSearch();
         LoadingService.BeginLoad();
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
         {
@@ -89,32 +108,27 @@ public partial class GlobalSearchPage : ContentPage
 
     async Task LoadSearchDataAsync()
     {
+        if (LoadingService.IsReloading && chatContactSearchFailed && chatContactSearchCancellation is null)
+            RefreshChatContactSearch();
         do
         {
-            // Refresh contact names on return. Submitting the search again only retries failed groups.
-            bool loadContacts = reloadPending || refreshAll || failedGroups.Contains(GlobalSearchResultType.Contact);
-            bool loadAssets = refreshAll || failedGroups.Contains(GlobalSearchResultType.Asset);
-            bool loadDApps = refreshAll || failedGroups.Contains(GlobalSearchResultType.DApp);
-            reloadPending = refreshAll = false;
-            failedGroups.Clear();
+            bool loadContacts = reloadPending || failedGroups.Contains(GlobalSearchResultType.Contact);
+            bool loadDApps = refreshDApps || failedGroups.Contains(GlobalSearchResultType.DApp);
+            reloadPending = refreshDApps = false;
 
             if (loadContacts)
                 await LoadSearchGroupAsync(GlobalSearchResultType.Contact, LoadSearchContactsAsync);
-            await Task.WhenAll(
-                loadAssets ? LoadSearchGroupAsync(GlobalSearchResultType.Asset, LoadSearchAssetsAsync) : Task.CompletedTask,
-                loadDApps ? LoadSearchGroupAsync(GlobalSearchResultType.DApp, LoadSearchDAppsAsync) : Task.CompletedTask);
-
-            if (failedGroups.Count > 0 && searchPageVisible && !reloadPending)
-            {
-                string separator = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "zh" or "ja" ? "、" : ", ";
-                string groups = string.Join(separator, failedGroups.Select(GlobalSearchResult.GetTypeText));
-                await Toast.Show(string.Format(Strings.GlobalSearchLoadFailed, groups));
-            }
+            // Returning to search can refresh contacts and apps while an asset RPC is still pending.
+            if (refreshAssets || failedGroups.Contains(GlobalSearchResultType.Asset))
+                assetLoadingService.BeginLoad();
+            if (loadDApps)
+                await LoadSearchGroupAsync(GlobalSearchResultType.DApp, LoadSearchDAppsAsync);
         } while (reloadPending && ReferenceEquals(Shell.Current.CurrentPage, this));
     }
 
     async Task LoadSearchGroupAsync(GlobalSearchResultType group, Func<Task> load)
     {
+        failedGroups.Remove(group);
         try
         {
             await load();
@@ -123,6 +137,7 @@ public partial class GlobalSearchPage : ContentPage
         {
             System.Diagnostics.Debug.WriteLine(ex);
             failedGroups.Add(group);
+            searchErrorPending = true;
         }
     }
 
@@ -132,10 +147,19 @@ public partial class GlobalSearchPage : ContentPage
         RebuildContactSearchIndex();
     }
 
+    async Task RefreshAssetsAsync()
+    {
+        do
+        {
+            refreshAssets = false;
+            await LoadSearchGroupAsync(GlobalSearchResultType.Asset, LoadSearchAssetsAsync);
+        } while (refreshAssets && searchPageVisible);
+    }
+
     async Task LoadSearchAssetsAsync()
     {
         IReadOnlyList<AssetInfo> assets = await tokenManager.LoadAssetsAsync();
-        if (refreshAll) return;
+        if (refreshAssets) return;
         assetIndex = assets
             .Select(p => new GlobalSearchIndex<AssetInfo>(p, p.Token.Symbol, p.Token.Name, p.Token.Hash.ToString()))
             .ToArray();
@@ -161,7 +185,7 @@ public partial class GlobalSearchPage : ContentPage
         finally
         {
             // Keep cached results unless the catalog settings changed while loading.
-            if (!refreshAll)
+            if (!refreshDApps)
             {
                 dappIndex = DApps
                     .Where(p => p.IsRegularApp && DAppCatalogPolicy.IsDiscoverable(p, developerModeEnabled))
@@ -202,8 +226,7 @@ public partial class GlobalSearchPage : ContentPage
         UpdateResults();
         if (HasSearchErrors)
         {
-            if (failedGroups.Count > 0) LoadingService.BeginLoad();
-            if (chatContactSearchFailed && chatContactSearchCancellation is null) RefreshChatContactSearch();
+            if (!ShowLoading) LoadingService.BeginLoad(true);
             return;
         }
         if (Results.Length == 1 && !ShowLoading && chatContactSearchCancellation is null)
