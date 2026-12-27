@@ -206,10 +206,14 @@ public partial class ChatAvatarView : Border
             float hue = hash[0] / 256f;
             canvas.FillColor = Color.FromHsla(hue, .65f, .91f);
             canvas.FillRectangle(dirtyRect);
-            canvas.FillColor = Color.FromHsla(hue, .65f, .34f);
+            var primary = Color.FromHsla(hue, .65f, .34f);
+            // Keep the second hue at least a quarter turn away from the first.
+            var accent = Color.FromHsla((hue + .25f + hash[6] / 512f) % 1, .75f, .28f);
+            int accentRow = hash[7] % 4;
             float cell = Math.Min(dirtyRect.Width, dirtyRect.Height) / 7;
             for (int y = 0; y < 5; y++)
             {
+                canvas.FillColor = y == accentRow || y == accentRow + 1 ? accent : primary;
                 int row = 1 + hash[y + 1] % 7;
                 for (int x = 0; x < 5; x++)
                     if ((row & (1 << Math.Min(x, 4 - x))) != 0)
