@@ -193,15 +193,16 @@ public sealed partial class MessagingService
     async Task SaveChatDraftsAsync()
     {
         await draftStorageLock.WaitAsync();
-        Dictionary<(string AccountId, string Address), StoredChatDraft?> snapshot;
-        lock (draftsLock) snapshot = new(pendingDraftWrites);
+        Dictionary<(string AccountId, string Address), (StoredChatDraft? Draft, Guid MoveId)> snapshot;
+        lock (draftsLock)
+            snapshot = pendingDraftWrites.ToDictionary(p => p.Key, p => (p.Value, draftMoves.GetValueOrDefault(p.Key)));
         try
         {
             if (snapshot.Count == 0) return;
             using var scope = scopeFactory.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             await using var transaction = await database.Database.BeginTransactionAsync();
-            foreach (var (key, draft) in snapshot)
+            foreach (var (key, (draft, _)) in snapshot)
             {
                 if (draft is null)
                     await database.ChatDrafts.Where(p => p.LocalAccountId == key.AccountId && p.PeerAddress == key.Address)
@@ -218,12 +219,14 @@ public sealed partial class MessagingService
             }
             await transaction.CommitAsync();
             lock (draftsLock)
-                foreach (var (key, draft) in snapshot)
+                foreach (var (key, (draft, moveId)) in snapshot)
+                {
                     if (pendingDraftWrites.TryGetValue(key, out var current) && current == draft)
-                    {
                         pendingDraftWrites.Remove(key);
+                    // A newer edit may still be pending, but this commit supersedes the captured move.
+                    if (draftMoves.TryGetValue(key, out var owner) && owner == moveId)
                         draftMoves.Remove(key);
-                    }
+                }
             foreach (string accountId in snapshot.Keys.Select(p => p.AccountId).Distinct())
                 SetDraftStorageError(accountId, loading: false, failed: false);
         }
