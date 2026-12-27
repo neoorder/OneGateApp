@@ -347,7 +347,7 @@
             </Grid>
         </RefreshView>
 
-        <ImageButton Source="gaming_random.svg"
+        <ImageButton Source="gaming_random.png"
                      WidthRequest="58"
                      HeightRequest="58"
                      CornerRadius="29"
