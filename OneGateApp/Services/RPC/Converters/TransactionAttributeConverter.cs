@@ -25,7 +25,7 @@ class TransactionAttributeConverter : JsonConverter<TransactionAttribute>
             {
                 Id = json["id"].Deserialize<ulong>(options),
                 Code = json["code"].Deserialize<OracleResponseCode>(options),
-                Result = json["result"].Deserialize<byte[]>(options)
+                Result = json["result"].Deserialize<byte[]>(options) ?? throw new JsonException("Missing oracle result.")
             },
             TransactionAttributeType.NotValidBefore => new NotValidBefore()
             {
@@ -33,11 +33,11 @@ class TransactionAttributeConverter : JsonConverter<TransactionAttribute>
             },
             TransactionAttributeType.Conflicts => new Conflicts()
             {
-                Hash = json["hash"].Deserialize<UInt256>(options)!
+                Hash = json["hash"].Deserialize<UInt256>(options) ?? throw new JsonException("Missing conflict hash.")
             },
             TransactionAttributeType.NotaryAssisted => new NotaryAssisted()
             {
-                NKeys = json["nkeys"]!.GetValue<byte>()
+                NKeys = json["nkeys"]?.GetValue<byte>() ?? throw new JsonException("Missing key count.")
             },
             _ => throw new FormatException()
         };
