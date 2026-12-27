@@ -30,10 +30,11 @@ public partial class SendPage : ContentPage, IQueryAttributable
     readonly TokenManager tokenManager;
     readonly ApplicationDbContext dbContext;
     Contact[]? contacts;
+    bool assetLoadStarted;
     int addressInsightVersion;
 
     public IReadOnlyList<AssetInfo>? Assets { get; set { field = value; OnPropertyChanged(); } }
-    public required AssetInfo SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
+    public AssetInfo? SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
     public string? ToAddress
     {
         get;
@@ -97,83 +98,59 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 _ => 0
             };
         }
-        if (Assets is null && query.TryGetValue("assets", out var obj_assets) && obj_assets is IReadOnlyList<AssetInfo> assets)
+        if (SelectedAsset is not null) return;
+        if (query.TryGetValue("asset", out var asset) && asset is AssetInfo info)
         {
-            Assets = assets;
-        }
-        else if (SelectedAsset is null && query.TryGetValue("asset", out var obj_asset))
-        {
-            switch (obj_asset)
-            {
-                case AssetInfo assetInfo:
-                    SelectedAsset = assetInfo;
-                    break;
-                case UInt160 assetId:
-                    try
-                    {
-                        SelectedAsset = await tokenManager.LoadAssetAsync(assetId);
-                    }
-                    catch (Exception ex)
-                    {
-                        await Toast.Show(ex.Message);
-                        return;
-                    }
-                    break;
-                case string s_assetId:
-                    try
-                    {
-                        SelectedAsset = await tokenManager.LoadAssetAsync(UInt160.Parse(s_assetId));
-                    }
-                    catch (Exception ex)
-                    {
-                        await Toast.Show(ex.Message);
-                        return;
-                    }
-                    break;
-            }
-        }
-        if (Assets is null && SelectedAsset is null)
-        {
-            try
-            {
-                Assets = await tokenManager.LoadAssetsAsync();
-            }
-            catch (Exception ex)
-            {
-                await Toast.Show(ex.Message);
-                return;
-            }
-        }
-        if (SelectedAsset is not null || Assets is null) return;
-        if (Assets.Count == 0)
-        {
-            // App links can supply the query before the payment window is attached.
-            Loaded -= OnEmptyAssetsLoaded;
-            if (IsLoaded) await LeaveEmptyPageAsync();
-            else Loaded += OnEmptyAssetsLoaded;
+            SelectedAsset = info;
             return;
         }
-        SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
-    }
+        if (assetLoadStarted) return;
+        assetLoadStarted = true;
 
-    async void OnEmptyAssetsLoaded(object? sender, EventArgs e)
-    {
-        Loaded -= OnEmptyAssetsLoaded;
-        await LeaveEmptyPageAsync();
-    }
-
-    async Task LeaveEmptyPageAsync()
-    {
-        bool IsCurrentPage() => Window?.Page switch
+        string message;
+        try
         {
-            AppShell shell => shell.CurrentPage == this,
-            NavigationPage navigation => navigation.CurrentPage == this,
-            _ => false
-        };
+            if (asset is string hash) asset = UInt160.Parse(hash);
+            if (asset is UInt160 assetId)
+            {
+                var loaded = await tokenManager.LoadAssetAsync(assetId);
+                SelectedAsset ??= loaded;
+                return;
+            }
 
-        if (!IsCurrentPage() || SelectedAsset is not null) return;
-        await Toast.Show(Strings.NoAssetText);
-        if (IsCurrentPage() && SelectedAsset is null) await this.GoBackOrCloseAsync();
+            Assets = query.TryGetValue("assets", out var value) && value is IReadOnlyList<AssetInfo> assets
+                ? assets
+                : await tokenManager.LoadAssetsAsync();
+            if (Assets.Count > 0)
+            {
+                SelectedAsset ??= Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+                return;
+            }
+            message = Strings.NoAssetText;
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+
+        // Payment links can supply the query before the window is attached.
+        if (IsLoaded) await LeaveWithoutAssetAsync(message);
+        else Loaded += OnLoaded;
+
+        async void OnLoaded(object? sender, EventArgs e)
+        {
+            Loaded -= OnLoaded;
+            await LeaveWithoutAssetAsync(message);
+        }
+    }
+
+    async Task LeaveWithoutAssetAsync(string message)
+    {
+        bool ShouldLeave() => SelectedAsset is null && Window?.Page is IPageContainer<Page> container && container.CurrentPage == this;
+
+        if (!ShouldLeave()) return;
+        await Toast.Show(message);
+        if (ShouldLeave()) await this.GoBackOrCloseAsync();
     }
 
     protected override async void OnAppearing()
