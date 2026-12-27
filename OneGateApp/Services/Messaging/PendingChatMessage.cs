@@ -11,6 +11,7 @@ public sealed record PendingChatMessage(Guid Id, string LocalAccountId, string A
     public MessageSendStatus? SendStatus { get; init; }
     public string? ErrorMessage { get; init; }
     public bool HasSubmissionStarted { get; init; }
-    public bool IsSubmitting => SendStatus is null && ErrorMessage is null;
+    internal bool IsUnconfirmed { get; init; }
+    public bool IsSubmitting => SendStatus is null && ErrorMessage is null && !IsUnconfirmed;
     public bool CanStartSubmission => IsSubmitting && !HasSubmissionStarted;
 }

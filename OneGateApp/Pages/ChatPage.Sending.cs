@@ -132,9 +132,9 @@ public partial class ChatPage
         {
             var content = ChatMessageContent.FromEditor(Draft);
             bool scrollToEnd = QueueMessageForCurrentChat(() =>
-                messagingService.QueueChatMessage(accountId, Address, content, replyTo));
+                messagingService.QueueChatMessage(accountId, Address, content, replyTo, clearDraft: true));
             CloseStickerPicker();
-            SetReplyDraft(null);
+            SetReplyDraft(null, save: false);
             Draft = "";
             SendErrorText = null;
             UpdateAfterSend(scrollToEnd);

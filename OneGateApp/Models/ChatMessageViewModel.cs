@@ -103,7 +103,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public bool CanRetry => pending is { ErrorMessage: not null, SendStatus: null };
     public bool CanResend => HasSendError && !CanRetry && !HasAttachments
         && (Content.IsText || HasSticker) && !string.IsNullOrWhiteSpace(Content.Text);
-    public string? SendStatusText => pending?.IsSubmitting == true ? Strings.ChatMessageQueued
+    public string? SendStatusText => pending?.IsUnconfirmed == true ? Strings.ChatMessageUnconfirmed
+        : pending?.IsSubmitting == true ? Strings.ChatMessageQueued
         : CanRetry ? Strings.ChatMessageFailed : !IsOutgoing ? null : sendState switch
     {
         MessageSendState.Queued => Strings.ChatMessageQueued,

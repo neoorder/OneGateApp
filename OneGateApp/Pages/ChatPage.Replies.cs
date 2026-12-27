@@ -84,11 +84,11 @@ public partial class ChatPage
         SetReplyDraft(null);
     }
 
-    void SetReplyDraft(MessageRef? reference)
+    void SetReplyDraft(MessageRef? reference, bool save = true)
     {
         if (replyTo == reference) return;
         replyTo = reference;
-        SaveDraft();
+        if (save) SaveDraft();
         UpdateReplyPreviews();
         OnPropertyChanged(nameof(HasReplyDraft));
     }

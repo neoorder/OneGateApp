@@ -58,12 +58,18 @@ public sealed partial class MessagingService
                 operation.Token.ThrowIfCancellationRequested();
                 EnsureCurrentAccount(wallet, account);
                 if (!ReferenceEquals(current, client)) throw new OperationCanceledException(operation.Token);
-                // Hand each local send attempt to the SDK only once.
+                // Persist the uncertain boundary before the SDK can commit a local message.
+                Task started;
                 lock (pendingLock)
                 {
                     if (!pendingMessages.TryGetValue(message.Id, out var queued) || !queued.CanStartSubmission) return;
                     pendingMessages[message.Id] = queued with { HasSubmissionStarted = true };
+                    started = QueuePendingMessageStorage(queued);
                 }
+                await started;
+                operation.Token.ThrowIfCancellationRequested();
+                EnsureCurrentAccount(wallet, account);
+                if (!ReferenceEquals(current, client)) throw new OperationCanceledException(operation.Token);
                 NotifyChanged();
                 // Preparing a send can use the network. Only this conversation waits for its correlation.
                 var status = await current.MessageManager.SendMessageAsync(recipient,
@@ -74,7 +80,10 @@ public sealed partial class MessagingService
                     }, operation.Token);
                 lock (pendingLock)
                     if (pendingMessages.TryGetValue(message.Id, out var queued))
+                    {
                         pendingMessages[message.Id] = queued with { SendStatus = status };
+                        _ = QueuePendingMessageStorage(queued, remove: true);
+                    }
             }
             finally { walletProvider.WalletChanged -= OnWalletChanged; }
         }

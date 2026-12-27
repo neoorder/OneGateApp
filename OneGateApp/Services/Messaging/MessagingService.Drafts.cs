@@ -67,6 +67,20 @@ public sealed partial class MessagingService
     readonly Dictionary<(string AccountId, string Address), StoredChatDraft?> pendingDraftWrites = [];
     CancellationTokenSource? draftSaveDelay;
 
+    // A draft belongs to its queued message until the transfer or a newer edit commits.
+    readonly Dictionary<(string AccountId, string Address), Guid> draftMoves = [];
+
+    void TakeChatDraft(PendingChatMessage message)
+    {
+        lock (draftsLock)
+        {
+            var key = (message.LocalAccountId, message.Address);
+            draftMoves[key] = message.Id;
+            chatDrafts.Remove(key);
+            pendingDraftWrites.Remove(key);
+        }
+    }
+
     public event EventHandler? DraftStorageChanged;
 
     public bool HasDraftStorageError(string localAccountId)
@@ -129,7 +143,7 @@ public sealed partial class MessagingService
                 {
                     var key = (accountId, address);
                     // An edit or deletion made while reading always wins over the stored snapshot.
-                    if (!chatDrafts.ContainsKey(key) && !pendingDraftWrites.ContainsKey(key))
+                    if (!chatDrafts.ContainsKey(key) && !pendingDraftWrites.ContainsKey(key) && !draftMoves.ContainsKey(key))
                         chatDrafts[key] = draft;
                 }
             // Keep valid drafts usable without repeatedly reading a damaged row on every chat operation.
@@ -206,7 +220,10 @@ public sealed partial class MessagingService
             lock (draftsLock)
                 foreach (var (key, draft) in snapshot)
                     if (pendingDraftWrites.TryGetValue(key, out var current) && current == draft)
+                    {
                         pendingDraftWrites.Remove(key);
+                        draftMoves.Remove(key);
+                    }
             foreach (string accountId in snapshot.Keys.Select(p => p.AccountId).Distinct())
                 SetDraftStorageError(accountId, loading: false, failed: false);
         }

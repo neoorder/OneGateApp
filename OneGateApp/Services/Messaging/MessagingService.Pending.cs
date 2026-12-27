@@ -23,7 +23,8 @@ public sealed partial class MessagingService
         }
     }
 
-    internal Guid QueueChatMessage(string localAccountId, string address, ChatMessageContent content, MessageRef? replyTo = null)
+    internal Guid QueueChatMessage(string localAccountId, string address, ChatMessageContent content,
+        MessageRef? replyTo = null, bool clearDraft = false)
     {
         if (string.IsNullOrWhiteSpace(content.Text)) throw new ArgumentException(Strings.ChatMessageEmpty, nameof(content));
         ValidatePendingAccount(localAccountId);
@@ -38,7 +39,10 @@ public sealed partial class MessagingService
         lock (pendingLock)
         {
             pendingMessages.Add(message.Id, message);
-            SubmitPendingMessage(message);
+            // Persist immediately, even while an earlier send holds the conversation queue.
+            if (clearDraft) TakeChatDraft(message);
+            var stored = QueuePendingMessageStorage(message with { ErrorMessage = Strings.OperationCancelled });
+            SubmitPendingMessage(message, stored);
         }
         NotifyChanged();
         return message.Id;
@@ -53,8 +57,8 @@ public sealed partial class MessagingService
             ValidatePendingAccount(message.LocalAccountId);
             message = message with { ErrorMessage = null, HasSubmissionStarted = false };
             pendingMessages[id] = message;
-            // Remove the old failure durably before a retry can enter the SDK outbox.
-            SubmitPendingMessage(message, QueuePendingMessageStorage(message, remove: true));
+            // The old failure stays retryable on disk until the new attempt reaches the SDK.
+            SubmitPendingMessage(message);
         }
         NotifyChanged();
     }
@@ -143,7 +147,7 @@ public sealed partial class MessagingService
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (stored.Id == Guid.Empty || string.IsNullOrWhiteSpace(stored.PeerAddress)
-                || string.IsNullOrWhiteSpace(stored.Text) || stored.CreatedAt == default || stored.ErrorMessage is null
+                || string.IsNullOrWhiteSpace(stored.Text) || stored.CreatedAt == default
                 || (stored.ReplyToSenderAccountId is null) != (stored.ReplyToMessageId is null)) continue;
             try
             {
@@ -151,10 +155,11 @@ public sealed partial class MessagingService
                 var createdAt = new DateTimeOffset(DateTime.SpecifyKind(stored.CreatedAt, DateTimeKind.Utc));
                 MessageRef? replyTo = stored.ReplyToSenderAccountId is null ? null
                     : new() { Sender = stored.ReplyToSenderAccountId, MessageId = stored.ReplyToMessageId! };
-                // Restore completed local failures for display and manual retry, without submitting them.
+                // An interrupted SDK call may already have committed. Never retry it on restart.
                 var message = new PendingChatMessage(stored.Id, accountId, stored.PeerAddress, stored.Text, createdAt)
                 {
-                    ContentType = stored.ContentType, ReplyTo = replyTo, ErrorMessage = stored.ErrorMessage
+                    ContentType = stored.ContentType, ReplyTo = replyTo, ErrorMessage = stored.ErrorMessage,
+                    IsUnconfirmed = stored.ErrorMessage is null
                 };
                 lock (pendingLock) pendingMessages.TryAdd(message.Id, message);
             }
@@ -178,9 +183,24 @@ public sealed partial class MessagingService
             using var scope = scopeFactory.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             if (remove)
+            {
                 await database.UnsentChatMessages.Where(p => p.Id == message.Id && p.LocalAccountId == message.LocalAccountId)
                     .ExecuteDeleteAsync();
-            else
+                return;
+            }
+
+            var key = (message.LocalAccountId, message.Address);
+            bool MovingDraft()
+            {
+                lock (draftsLock) return draftMoves.GetValueOrDefault(key) == message.Id;
+            }
+
+            bool transfer = MovingDraft();
+            if (transfer) await draftStorageLock.WaitAsync();
+            try
+            {
+                // A newer draft may have committed while waiting for the writer.
+                await using var transaction = transfer && MovingDraft() ? await database.Database.BeginTransactionAsync() : null;
                 await database.Database.ExecuteSqlAsync($"""
                     INSERT INTO [UnsentChatMessages]([Id], [LocalAccountId], [PeerAddress], [Text], [ContentType], [CreatedAt],
                         [ReplyToSenderAccountId], [ReplyToMessageId], [ErrorMessage])
@@ -192,6 +212,16 @@ public sealed partial class MessagingService
                         [ReplyToSenderAccountId] = excluded.[ReplyToSenderAccountId], [ReplyToMessageId] = excluded.[ReplyToMessageId],
                         [ErrorMessage] = excluded.[ErrorMessage]
                     """);
+                if (transaction is not null)
+                {
+                    await database.ChatDrafts.Where(p => p.LocalAccountId == message.LocalAccountId && p.PeerAddress == message.Address)
+                        .ExecuteDeleteAsync();
+                    await transaction.CommitAsync();
+                    lock (draftsLock)
+                        if (draftMoves.GetValueOrDefault(key) == message.Id) draftMoves.Remove(key);
+                }
+            }
+            finally { if (transfer) draftStorageLock.Release(); }
         });
         pendingStorageWrites = write;
         _ = ObservePendingStorageAsync(write);
