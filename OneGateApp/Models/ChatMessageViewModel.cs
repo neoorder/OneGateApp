@@ -11,6 +11,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     MessageInfo? message;
     PendingChatMessage? pending;
     MessageSendState? sendState;
+    bool awaitingSendStatus;
     string? sendError;
 
     public ChatMessageViewModel(MessageInfo message, string localAccountId)
@@ -18,6 +19,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         this.message = message;
         SetContent(FromSavedBody(message));
         IsOutgoing = message.Key.Sender == localAccountId;
+        // A missing outbox entry is meaningful only after the first successful lookup.
+        awaitingSendStatus = IsOutgoing;
     }
 
     public ChatMessageViewModel(PendingChatMessage pending)
@@ -37,7 +40,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public long LocalSequence => message?.LocalSequence ?? 0;
     internal MessageInfo? SavedMessage => message;
     public MessageRef? ReplyTo => message?.ReplyTo ?? pending?.ReplyTo;
-    public bool CanReply => message is not null && (!IsOutgoing
+    public bool CanReply => message is not null && !awaitingSendStatus && (!IsOutgoing
         || sendState is null or MessageSendState.RelayAccepted or MessageSendState.TargetAccepted);
     public bool CanShowActions => CanCopyText || CanReply;
     public bool HasReply => ReplyTo is not null;
@@ -219,7 +222,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     {
         MessageSendState? state = status?.State;
         string? error = status?.ErrorMessage;
-        if (!pendingChanged && sendState == state && sendError == error) return;
+        if (!awaitingSendStatus && !pendingChanged && sendState == state && sendError == error) return;
+        awaitingSendStatus = false;
         sendState = state;
         sendError = error;
         PropertyChanged?.Invoke(this, new(nameof(SendStatusText)));
