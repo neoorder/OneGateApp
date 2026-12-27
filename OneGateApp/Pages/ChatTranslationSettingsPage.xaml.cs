@@ -50,7 +50,7 @@ public partial class ChatTranslationSettingsPage : ContentPage
         if (CanManageModels)
         {
             service.ModelDownloaded += OnModelRefreshRequested;
-            observedWindow = Window;
+            observedWindow = GetParentWindow();
             if (observedWindow is not null) observedWindow.Resumed += OnModelRefreshRequested;
         }
         await LoadAsync(lifetime.Token);
