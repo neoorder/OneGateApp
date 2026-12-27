@@ -107,7 +107,6 @@ public partial class SendPage : ContentPage, IQueryAttributable
         if (assetLoadStarted) return;
         assetLoadStarted = true;
 
-        string message;
         try
         {
             if (asset is string hash) asset = UInt160.Parse(hash);
@@ -121,26 +120,19 @@ public partial class SendPage : ContentPage, IQueryAttributable
             Assets = query.TryGetValue("assets", out var value) && value is IReadOnlyList<AssetInfo> assets
                 ? assets
                 : await tokenManager.LoadAssetsAsync();
-            if (Assets.Count > 0)
-            {
-                SelectedAsset ??= Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
-                return;
-            }
-            message = Strings.NoAssetText;
+            SelectedAsset ??= Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
         }
         catch (Exception ex)
         {
-            message = ex.Message;
-        }
+            // Payment links can supply the query before the window is attached.
+            if (IsLoaded) await LeaveWithoutAssetAsync(ex.Message);
+            else Loaded += OnLoaded;
 
-        // Payment links can supply the query before the window is attached.
-        if (IsLoaded) await LeaveWithoutAssetAsync(message);
-        else Loaded += OnLoaded;
-
-        async void OnLoaded(object? sender, EventArgs e)
-        {
-            Loaded -= OnLoaded;
-            await LeaveWithoutAssetAsync(message);
+            async void OnLoaded(object? sender, EventArgs e)
+            {
+                Loaded -= OnLoaded;
+                await LeaveWithoutAssetAsync(ex.Message);
+            }
         }
     }
 
@@ -210,7 +202,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
-        if (Assets is not { Count: > 0 } || SelectedAsset is null) return;
+        if (Assets is null || SelectedAsset is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
         popup.Assets = Assets;
         popup.SelectedHash = SelectedAsset.Token.Hash;
