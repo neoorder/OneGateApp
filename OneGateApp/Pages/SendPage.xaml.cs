@@ -30,10 +30,12 @@ public partial class SendPage : ContentPage, IQueryAttributable
     readonly TokenManager tokenManager;
     readonly ApplicationDbContext dbContext;
     Contact[]? contacts;
+    bool assetLoadStarted;
+    bool submitted;
     int addressInsightVersion;
 
     public IReadOnlyList<AssetInfo>? Assets { get; set { field = value; OnPropertyChanged(); } }
-    public required AssetInfo SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
+    public AssetInfo? SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
     public string? ToAddress
     {
         get;
@@ -97,55 +99,51 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 _ => 0
             };
         }
-        if (Assets is null && query.TryGetValue("assets", out var obj_assets))
+        if (SelectedAsset is not null) return;
+        if (query.TryGetValue("asset", out var asset) && asset is AssetInfo info)
         {
-            Assets = (AssetInfo[])obj_assets;
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+            SelectedAsset = info;
+            return;
         }
-        else if (SelectedAsset is null && query.TryGetValue("asset", out var obj_asset))
+        if (assetLoadStarted) return;
+        assetLoadStarted = true;
+
+        try
         {
-            switch (obj_asset)
+            if (asset is string hash) asset = UInt160.Parse(hash);
+            if (asset is UInt160 assetId)
             {
-                case AssetInfo assetInfo:
-                    SelectedAsset = assetInfo;
-                    break;
-                case UInt160 assetId:
-                    try
-                    {
-                        SelectedAsset = await tokenManager.LoadAssetAsync(assetId);
-                    }
-                    catch (Exception ex)
-                    {
-                        await Toast.Show(ex.Message);
-                        return;
-                    }
-                    break;
-                case string s_assetId:
-                    try
-                    {
-                        SelectedAsset = await tokenManager.LoadAssetAsync(UInt160.Parse(s_assetId));
-                    }
-                    catch (Exception ex)
-                    {
-                        await Toast.Show(ex.Message);
-                        return;
-                    }
-                    break;
-            }
-        }
-        if (Assets is null && SelectedAsset is null)
-        {
-            try
-            {
-                Assets = await tokenManager.LoadAssetsAsync();
-            }
-            catch (Exception ex)
-            {
-                await Toast.Show(ex.Message);
+                var loaded = await tokenManager.LoadAssetAsync(assetId);
+                SelectedAsset ??= loaded;
                 return;
             }
-            SelectedAsset = Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
+
+            Assets = query.TryGetValue("assets", out var value) && value is IReadOnlyList<AssetInfo> assets
+                ? assets
+                : await tokenManager.LoadAssetsAsync();
+            SelectedAsset ??= Assets.FirstOrDefault(p => p.Token.Hash == NativeContract.NEO.Hash) ?? Assets[0];
         }
+        catch (Exception ex)
+        {
+            // Payment links can supply the query before the window is attached.
+            if (IsLoaded) await LeaveWithoutAssetAsync(ex.Message);
+            else Loaded += OnLoaded;
+
+            async void OnLoaded(object? sender, EventArgs e)
+            {
+                Loaded -= OnLoaded;
+                await LeaveWithoutAssetAsync(ex.Message);
+            }
+        }
+    }
+
+    async Task LeaveWithoutAssetAsync(string message)
+    {
+        bool ShouldLeave() => SelectedAsset is null && Window?.Page is IPageContainer<Page> container && container.CurrentPage == this;
+
+        if (!ShouldLeave()) return;
+        await Toast.Show(message);
+        if (ShouldLeave()) await this.GoBackOrCloseAsync();
     }
 
     protected override async void OnAppearing()
@@ -205,7 +203,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSelectAsset(object? sender, TappedEventArgs e)
     {
-        if (Assets is null) return;
+        if (Assets is null || SelectedAsset is null) return;
         var popup = serviceProvider.GetServiceOrCreateInstance<SelectAssetPopup>();
         popup.Assets = Assets;
         popup.SelectedHash = SelectedAsset.Token.Hash;
@@ -227,18 +225,19 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     void OnSelectAllBalance(object? sender, EventArgs e)
     {
+        if (SelectedAsset is null) return;
         Amount = decimal.Parse(SelectedAsset.DecimalBalance.ToString());
     }
 
     void OnValidateAmount(object? sender, CustomValidationEventArgs e)
     {
         string text = (string)e.Value!;
-        e.IsValid = BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
+        e.IsValid = SelectedAsset is not null && BigDecimal.TryParse(text, SelectedAsset.Token.Decimals, out _);
     }
 
     async void OnSubmitted(object? sender, EventArgs e)
     {
-        if (sender is not Submit submit) return;
+        if (SelectedAsset is null || submitted || sender is not Submit { IsBusy: false } submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;
@@ -291,12 +290,36 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 await Toast.Show(ex.Message);
                 return;
             }
+            submitted = true;
             GlobalStates.Invalidate<WalletPage>();
-            await Shell.Current.GoToAsync("//wallet/sending", new Dictionary<string, object>
+            await ShowSubmittedTransactionAsync(tx, intents);
+        }
+    }
+
+    async Task ShowSubmittedTransactionAsync(Transaction tx, TransactionIntent[] intents)
+    {
+        var window = Window;
+        if (window is null) return;
+        try
+        {
+            if (window.Page is Shell shell && shell.CurrentPage == this)
             {
-                ["tx"] = tx,
-                ["intents"] = intents
-            });
+                await shell.GoToAsync("//wallet/sending", new Dictionary<string, object>
+                {
+                    ["tx"] = tx,
+                    ["intents"] = intents
+                });
+            }
+            else if (window.Page is NavigationPage navigation &&
+                navigation.RootPage == this && navigation.CurrentPage == this)
+            {
+                var status = new SendingPage(rpcClient) { Transaction = tx, Intents = intents };
+                window.Page = new NavigationPage(status);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
         }
     }
 }
