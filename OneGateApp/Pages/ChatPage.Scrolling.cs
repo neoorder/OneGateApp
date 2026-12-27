@@ -520,7 +520,12 @@ public partial class ChatPage
         IsMessageListPresented = true;
         ScheduleAnimationRefresh();
         if (Messages.Count > 0 && IsAtLatestMessage(last)) ConfirmLatestMessagesDisplayed(first);
-        else NotifyScrollState();
+        else
+        {
+            NotifyScrollState();
+            // Revealing the list can request another layout before the viewport is confirmed.
+            if (anchor is null && followLatest) QueueLatestMessageScroll();
+        }
     }
 
     void StopInitialMessagePresentation()

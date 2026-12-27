@@ -167,7 +167,8 @@ public partial class ChatPage
     bool QueueMessageForCurrentChat(Action queue)
     {
         // Queueing can synchronously refresh the list. Use the viewport from before the insertion.
-        bool scrollToEnd = Messages.Count == 0 || IsLastMessageVisible();
+        bool scrollToEnd = Messages.Count == 0 || (IsMessageListPresented ? IsLastMessageVisible()
+            : followLatest && initialScrollAnchor is null && requestedQuote is null && quoteNavigation is null);
         bool wasFollowing = followLatest;
         followLatest = false;
         try { queue(); }
