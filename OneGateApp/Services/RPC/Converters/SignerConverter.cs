@@ -11,7 +11,8 @@ class SignerConverter : JsonConverter<Signer>
     {
         if (reader.TokenType == JsonTokenType.Null) return null;
         using var doc = JsonDocument.ParseValue(ref reader);
-        var json = (JObject)JToken.Parse(doc.RootElement.GetRawText())!;
+        if (JToken.Parse(doc.RootElement.GetRawText()) is not JObject json || json["account"] is null || json["scopes"] is null)
+            throw new JsonException("Expected a signer with account and scopes.");
         // NEP-21 uses camel case, while Neo RPC and Signer.FromJson use lowercase.
         if (json["allowedContracts"] is { } contracts)
             json.Properties.Add("allowedcontracts", contracts);
