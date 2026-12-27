@@ -633,12 +633,6 @@ Después de desactivarla, deberá introducir manualmente la contraseña de la bi
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transacción en espera de confirmación</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>Se envió la transacción, pero no se pudo abrir la página de estado.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>Ver estado de la transacción</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Transaktionsdetails</value>
   </data>

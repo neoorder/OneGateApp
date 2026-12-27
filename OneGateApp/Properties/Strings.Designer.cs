@@ -2987,9 +2987,6 @@ namespace NeoOrder.OneGate.Properties {
             }
         }
 
-        internal static string TransactionStatusUnavailable => ResourceManager.GetString("TransactionStatusUnavailable", resourceCulture);
-        internal static string ViewTransactionStatus => ResourceManager.GetString("ViewTransactionStatus", resourceCulture);
-
         /// <summary>
         ///   查找类似 Transaction details 的本地化字符串。
         /// </summary>

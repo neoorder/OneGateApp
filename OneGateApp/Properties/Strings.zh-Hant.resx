@@ -611,12 +611,6 @@
   <data name="TransactionConfirming" xml:space="preserve">
     <value>交易確認中</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>交易已提交，但無法開啟交易狀態頁面。</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>查看交易狀態</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>交易詳情</value>
   </data>

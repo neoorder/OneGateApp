@@ -633,12 +633,6 @@ Dopo la disattivazione, dovrai inserire manualmente la password del wallet per a
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transazione in attesa di conferma</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>Transazione inviata, ma non è stato possibile aprire la pagina di stato.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>Vedi stato della transazione</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Dettagli transazione</value>
   </data>

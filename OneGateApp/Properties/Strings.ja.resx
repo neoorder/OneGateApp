@@ -633,12 +633,6 @@
   <data name="TransactionConfirming" xml:space="preserve">
     <value>トランザクション確認中</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>トランザクションを送信しましたが、ステータス画面を開けませんでした。</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>トランザクションの状態を確認</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>トランザクション詳細</value>
   </data>

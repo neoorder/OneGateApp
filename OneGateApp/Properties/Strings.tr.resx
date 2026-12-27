@@ -633,12 +633,6 @@ Devre dışı bıraktıktan sonra erişimi yetkilendirmek için cüzdan şifreni
   <data name="TransactionConfirming" xml:space="preserve">
     <value>İşlem onay bekliyor</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>İşlem gönderildi ancak durum sayfası açılamadı.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>İşlem durumunu görüntüle</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>İşlem ayrıntıları</value>
   </data>

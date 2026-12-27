@@ -309,43 +309,17 @@ public partial class SendPage : ContentPage, IQueryAttributable
                     ["tx"] = tx,
                     ["intents"] = intents
                 });
-                // Shell can cancel navigation without throwing.
-                if (shell.CurrentPage is SendingPage) return;
             }
-            else if (window.Page is NavigationPage navigation && navigation.RootPage == this && navigation.CurrentPage == this)
+            else if (window.Page is NavigationPage navigation &&
+                navigation.RootPage == this && navigation.CurrentPage == this)
             {
                 var status = new SendingPage(rpcClient) { Transaction = tx, Intents = intents };
                 window.Page = new NavigationPage(status);
-                return;
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine(ex);
         }
-
-        if (Window != window) return;
-        Title = Strings.TransactionDetails;
-        var retry = new Button { Text = Strings.ViewTransactionStatus };
-        retry.Clicked += async (_, _) =>
-        {
-            retry.IsEnabled = false;
-            await ShowSubmittedTransactionAsync(tx, intents);
-        };
-        Content = new ScrollView
-        {
-            Content = new VerticalStackLayout
-            {
-                Padding = 20,
-                Spacing = 16,
-                Children =
-                {
-                    new Label { Text = Strings.TransactionStatusUnavailable },
-                    new Label { Text = Strings.TxID },
-                    new Label { Text = tx.Hash.ToString(), LineBreakMode = LineBreakMode.CharacterWrap },
-                    retry
-                }
-            }
-        };
     }
 }

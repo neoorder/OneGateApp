@@ -633,12 +633,6 @@ Sau khi tắt, bạn sẽ cần nhập mật khẩu ví thủ công để cấp 
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Giao dịch đang chờ xác nhận</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>Đã gửi giao dịch nhưng không thể mở trang trạng thái.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>Xem trạng thái giao dịch</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Chi tiết giao dịch</value>
   </data>

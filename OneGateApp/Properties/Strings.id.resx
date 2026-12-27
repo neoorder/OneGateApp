@@ -633,12 +633,6 @@ Setelah dinonaktifkan, Anda harus memasukkan kata sandi wallet secara manual unt
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transaksi menunggu konfirmasi</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>Transaksi telah dikirim, tetapi halaman status tidak dapat dibuka.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>Lihat status transaksi</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Detail transaksi</value>
   </data>

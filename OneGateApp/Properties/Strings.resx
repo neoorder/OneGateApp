@@ -635,12 +635,6 @@ After disabling, you will need to manually enter your wallet password to authori
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transaction pending confirmation</value>
   </data>
-  <data name="TransactionStatusUnavailable" xml:space="preserve">
-    <value>Transaction submitted, but the status page could not be opened.</value>
-  </data>
-  <data name="ViewTransactionStatus" xml:space="preserve">
-    <value>View transaction status</value>
-  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Transaction details</value>
   </data>
