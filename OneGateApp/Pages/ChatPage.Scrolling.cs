@@ -40,6 +40,7 @@ public partial class ChatPage
             if (field == value) return;
             field = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowLoading));
         }
     }
 
@@ -61,9 +62,21 @@ public partial class ChatPage
         else QueueLatestMessageScroll();
     }
 
+    bool CanPresentInitialMessages()
+    {
+        if (!HasLoaded) return false;
+#if ANDROID
+        // Local history can be positioned before send states and reply previews finish loading.
+        // Keep the full layout pass for a restored position or an explicit quote.
+        if (Messages.Count > 0 && followLatest && initialScrollAnchor is null
+            && requestedQuote is null && quoteNavigation is null) return true;
+#endif
+        return !IsLoading;
+    }
+
     void EnsureInitialMessagePresentation()
     {
-        if (!IsMessageListPresented && !initialPresentationQueued && isVisible && HasLoaded && !IsLoading
+        if (!IsMessageListPresented && !initialPresentationQueued && isVisible && CanPresentInitialMessages()
             && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0)
             StartInitialMessagePresentation();
     }
@@ -429,8 +442,7 @@ public partial class ChatPage
             StopInitialMessagePresentation();
             return;
         }
-        // The initial load also supplies reply previews and send states that affect row heights.
-        if (IsLoading || !HasLoaded) return;
+        if (!CanPresentInitialMessages()) return;
         if (!messageList.IsLoaded || messageList.Width <= 0 || messageList.Height <= 0)
         {
             StopInitialMessagePresentation();
