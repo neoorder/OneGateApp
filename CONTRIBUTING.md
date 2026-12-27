@@ -109,6 +109,10 @@ recovery after restart, account switching, offline cache reuse, and removal.
 
 Build each affected target and test UI and platform integrations on a device or emulator.
 
+- **Chat** — Verify that the first outgoing message appears immediately and stays visible after sending.
+  In a short conversation, visible replies should be marked read without scrolling. Replies received
+  behind an overlay should stay unread until visible. Check badges and reopen the chat to verify its history.
+  Scroll until the latest message is fully off screen and verify that sending preserves your position.
 - **Notifications** — Check permissions, both preference levels, foreground and background delivery,
   blocked contacts, duplicate delivery, and taps after switching accounts. Test system-delivered APNs
   alerts separately from local notifications. On Windows, verify activation with the installed MSIX.

@@ -265,6 +265,14 @@ public partial class ChatPage
             observer.PreDraw += OnLatestMessageScrollPreDraw;
             nativeList.PostInvalidateOnAnimation();
         }
+#elif IOS || MACCATALYST
+        // UIKit may skip Scrolled when a new bubble already fits in the viewport.
+        if (scrollToEnd && messageList.NativeList is { } list && IsMessageCollectionReady(list))
+        {
+            list.LayoutIfNeeded();
+            var (first, last) = GetVisibleMessageRange();
+            if (IsAtLatestMessage(last)) ConfirmLatestMessagesDisplayed(first);
+        }
 #endif
     }
 
