@@ -153,6 +153,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             reloadPending = 0;
             ClearHistory(keepConversationList: true);
             Address = value;
+            OnPropertyChanged(nameof(Address));
             ErrorText = null;
             SendErrorText = null;
             NotifyState();

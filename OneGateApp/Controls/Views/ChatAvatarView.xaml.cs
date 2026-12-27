@@ -1,6 +1,8 @@
 using NeoOrder.OneGate.Services.Messaging;
 using System.Globalization;
 using System.ComponentModel;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace NeoOrder.OneGate.Controls.Views;
 
@@ -132,12 +134,16 @@ public partial class ChatAvatarView : Border
         string? account = messaging?.AccountId;
         string? address = IsSelf ? messaging?.Address : Address?.Split(':').Last();
         string key = account + "\n" + address;
-        if (identity != key) { identity = key; ResetImage(); }
+        if (identity != key)
+        {
+            identity = key;
+            Pattern.Drawable = string.IsNullOrWhiteSpace(address) ? null : new AvatarPattern(address);
+            ResetImage();
+        }
         var profile = account is not null && address is not null ? messaging?.GetChatDisplayProfile(account, address) : null;
         name = string.IsNullOrWhiteSpace(name) ? profile?.Nickname : name;
         Initial.Text = string.IsNullOrWhiteSpace(name) ? null : StringInfo.GetNextTextElement(name).ToUpperInvariant();
-        DefaultIcon.IsVisible = !AvatarImage.IsVisible && Initial.Text is null;
-        Initial.IsVisible = !AvatarImage.IsVisible;
+        UpdateFallback();
         if (!IsShown() || messaging?.IsEnabled != true || account is null || string.IsNullOrEmpty(address)) return;
         _ = messaging.RefreshChatDisplayProfileAsync(account, address, force);
         var reference = profile?.Avatar;
@@ -159,8 +165,7 @@ public partial class ChatAvatarView : Border
             if (cancellation.IsCancellationRequested || identity != key || !ReferenceEquals(imageLoad, cancellation) || !IsShown()) return;
             AvatarImage.Source = path;
             AvatarImage.IsVisible = path is not null;
-            Initial.IsVisible = path is null;
-            DefaultIcon.IsVisible = path is null && Initial.Text is null;
+            UpdateFallback();
             if (path is null) imageKey = null; // Retry on later demand, subject to the shared cooldown.
         }
         catch (OperationCanceledException) { }
@@ -179,7 +184,37 @@ public partial class ChatAvatarView : Border
         if (AvatarImage is not null)
         {
             AvatarImage.Source = null; AvatarImage.IsVisible = false;
-            Initial.IsVisible = true; DefaultIcon.IsVisible = Initial.Text is null;
+            UpdateFallback();
+        }
+    }
+
+    void UpdateFallback()
+    {
+        bool visible = !AvatarImage.IsVisible;
+        Pattern.IsVisible = visible && Pattern.Drawable is not null;
+        Initial.IsVisible = visible && Pattern.Drawable is null && Initial.Text is not null;
+        DefaultIcon.IsVisible = visible && Pattern.Drawable is null && Initial.Text is null;
+    }
+
+    // Use the address alone so the same person keeps their pattern across views and nickname changes.
+    sealed class AvatarPattern(string address) : IDrawable
+    {
+        readonly byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(address));
+
+        public void Draw(ICanvas canvas, RectF dirtyRect)
+        {
+            float hue = hash[0] / 256f;
+            canvas.FillColor = Color.FromHsla(hue, .65f, .91f);
+            canvas.FillRectangle(dirtyRect);
+            canvas.FillColor = Color.FromHsla(hue, .65f, .34f);
+            float cell = Math.Min(dirtyRect.Width, dirtyRect.Height) / 7;
+            for (int y = 0; y < 5; y++)
+            {
+                int row = 1 + hash[y + 1] % 7;
+                for (int x = 0; x < 5; x++)
+                    if ((row & (1 << Math.Min(x, 4 - x))) != 0)
+                        canvas.FillRoundedRectangle((x + 1) * cell, (y + 1) * cell, cell, cell, cell * .2f);
+            }
         }
     }
 }
