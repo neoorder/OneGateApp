@@ -38,7 +38,7 @@ public partial class DAppsPage : ContentPage
         // The search handler is not well supported on Windows and can cause issues with the layout
         Shell.SetSearchHandler(this, null);
 #endif
-        LoadingService.Loaded += OnDataLoaded;
+        LoadingService.Loaded += (_, _) => UpdateDApps();
         LoadingService.BeginLoad();
     }
 
@@ -47,6 +47,8 @@ public partial class DAppsPage : ContentPage
         base.OnAppearing();
         if (this.ShouldRefresh())
             LoadingService.BeginLoad();
+        else if (!LoadingService.IsLoading)
+            UpdateDApps();
     }
 
     void FavoriteOrRecent_SelectedTabChanged(object? sender, EventArgs e)
@@ -105,7 +107,7 @@ public partial class DAppsPage : ContentPage
         await DApps.LoadAsync("/api/dapps", TimeSpan.FromDays(1));
     }
 
-    void OnDataLoaded(object? sender, EventArgs e)
+    void UpdateDApps()
     {
         DAppsRegular = DApps
             .Where(p => p.IsRegularApp

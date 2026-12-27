@@ -1,10 +1,9 @@
-﻿using NeoOrder.OneGate.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NeoOrder.OneGate.Data;
 
-public class Banner : IComparable<Banner>, ICachedEntity
+public class Banner : IComparable<Banner>
 {
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int Id { get; set; }

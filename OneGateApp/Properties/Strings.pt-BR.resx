@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Pesquisa global</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar os resultados de {0}. Pesquise novamente.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Usado recentemente</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Aberto recentemente neste dispositivo</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>É necessário atualizar o WebView</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>O WebView do seu dispositivo não tem um recurso necessário para conectar este DApp ao OneGate. Atualize o WebView ou o Chrome e reinicie o OneGate.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Fechar DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Abra o Google Play ou a loja de aplicativos do dispositivo, atualize o provedor WebView (Android System WebView ou Chrome) e reinicie o OneGate.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Este DApp não está disponível na plataforma atual.</value>

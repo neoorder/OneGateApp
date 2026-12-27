@@ -1,13 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Data;
-using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Collections.ObjectModel;
 using System.Net.Http.Json;
 
 namespace NeoOrder.OneGate.Models;
 
-public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFactory, HttpClient httpClient) : ObservableCollection<T> where T : class, IComparable<T>, ICachedEntity
+public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFactory, HttpClient httpClient) : ObservableCollection<T> where T : class, IComparable<T>
 {
     public event EventHandler? CollectionLoaded;
 
@@ -17,19 +16,11 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
 
     public new void Add(T item)
     {
-        for (int i = 0; i < Count; i++)
-        {
-            if (base[i].Id != item.Id) continue;
-            if (base[i].CompareTo(item) == 0)
-            {
-                base.SetItem(i, item);
-                return;
-            }
-            base.RemoveItem(i);
-            break;
-        }
         int index = BinarySearch(item);
-        base.InsertItem(index < 0 ? ~index : index, item);
+        if (index < 0)
+            base.InsertItem(~index, item);
+        else
+            base.SetItem(index, item);
     }
 
     public void AddRange(IEnumerable<T> items)
@@ -64,39 +55,40 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
             var dbContext = await dbContextFactory.CreateInitializedDbContextAsync();
             using (dbContext)
             {
-                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 T[]? cachedItems = null;
                 if (!loaded)
                 {
                     cachedItems = await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
-                    if (Count == 0)
-                    {
-                        foreach (T item in cachedItems.Order())
-                            base.InsertItem(Count, item);
-                    }
-                    else
-                        AddRange(cachedItems);
+                    AddRange(cachedItems);
                     loaded = true;
                     CollectionLoaded?.Invoke(this, EventArgs.Empty);
                 }
-                if (state is not null && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
-                var items_new = await httpClient.GetFromJsonAsync<T[]>(url)
-                    ?? throw new InvalidDataException(Strings.OperationFailed);
-                // Validate the complete response before marking any stored rows for deletion.
-                var incomingById = new Dictionary<int, T>(items_new.Length);
-                foreach (T item in items_new)
-                    if (item is null || !incomingById.TryAdd(item.Id, item))
-                        throw new InvalidDataException(Strings.OperationFailed);
+                var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
+                if (duration > TimeSpan.Zero && state is not null
+                    && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
+
+                T[] items_new;
+                try
+                {
+                    items_new = (await httpClient.GetFromJsonAsync<T[]>(url))!;
+                }
+                catch (Exception ex) when (Count > 0
+                    && ex is HttpRequestException or IOException or OperationCanceledException { InnerException: TimeoutException })
+                {
+                    // Let the page use the cached items and retry the refresh on the next load.
+                    return;
+                }
+
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
-                var cachedById = cachedItems.ToDictionary(p => p.Id);
                 foreach (T item in cachedItems)
                 {
-                    if (!incomingById.ContainsKey(item.Id))
+                    if (!items_new.Any(p => p.CompareTo(item) == 0))
                         dbContext.Entry(item).State = EntityState.Deleted;
                 }
                 foreach (T item in items_new)
                 {
-                    if (!cachedById.TryGetValue(item.Id, out T? cached))
+                    T? cached = cachedItems.FirstOrDefault(p => p.CompareTo(item) == 0);
+                    if (cached is null)
                         dbContext.Entry(item).State = EntityState.Added;
                     else if (ShouldReplace(cached, item))
                         dbContext.Entry(item).State = EntityState.Modified;
@@ -115,25 +107,21 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                 for (int i = Count - 1; i >= 0; i--)
                 {
                     T item = base[i];
-                    if (!incomingById.Remove(item.Id, out T? incoming))
-                    {
-                        base.RemoveItem(i);
-                        continue;
-                    }
-                    if (!cacheNeedsSeeding && !ShouldReplace(item, incoming)) continue;
-                    if (item.CompareTo(incoming) == 0)
-                        base.SetItem(i, incoming);
-                    else
-                    {
-                        // Defer insertion until the reverse pass has finished.
-                        base.RemoveItem(i);
-                        incomingById.Add(incoming.Id, incoming);
-                    }
+                    if (items_new.Any(p => p.CompareTo(item) == 0)) continue;
+                    base.RemoveItem(i);
                 }
-                foreach (T item in incomingById.Values)
+                foreach (T item in items_new)
                 {
                     int index = BinarySearch(item);
-                    base.InsertItem(index < 0 ? ~index : index, item);
+                    if (index >= 0)
+                    {
+                        if (cacheNeedsSeeding || ShouldReplace(base[index], item))
+                            base.SetItem(index, item);
+                    }
+                    else
+                    {
+                        base.InsertItem(~index, item);
+                    }
                 }
                 CollectionLoaded?.Invoke(this, EventArgs.Empty);
             }
@@ -158,8 +146,8 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
 
     static bool ShouldReplace(T current, T incoming)
     {
-        return current is not IVersioned currentVersioned
-            || incoming is not IVersioned incomingVersioned
-            || currentVersioned.Version != incomingVersioned.Version;
+        return current is IVersioned currentVersioned
+            && incoming is IVersioned incomingVersioned
+            && currentVersioned.Version != incomingVersioned.Version;
     }
 }

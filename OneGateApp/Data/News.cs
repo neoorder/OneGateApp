@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NeoOrder.OneGate.Data;
 
-public class News : IComparable<News>, IShareable, ICachedEntity
+public class News : IComparable<News>, IShareable
 {
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int Id { get; set; }
@@ -51,7 +51,7 @@ public class News : IComparable<News>, IShareable, ICachedEntity
     int IComparable<News>.CompareTo(News? other)
     {
         if (other is null) return 1;
-        int comparison = -PublishDate.CompareTo(other.PublishDate);
-        return comparison != 0 ? comparison : Id.CompareTo(other.Id);
+        int result = other.PublishDate.CompareTo(PublishDate);
+        return result != 0 ? result : Id.CompareTo(other.Id);
     }
 }
