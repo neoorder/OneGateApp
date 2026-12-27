@@ -66,6 +66,7 @@ function readName(message, offset) {
 function queriesAdvertisedRecord(message, instanceName, hostName) {
   if (message.length < 12 || (message.readUInt16BE(2) & 0xf800) !== 0) return false;
   const count = message.readUInt16BE(4);
+  let matches = false;
   let offset = 12;
   for (let i = 0; i < count; i++) {
     const question = readName(message, offset);
@@ -75,11 +76,12 @@ function queriesAdvertisedRecord(message, instanceName, hostName) {
     const recordClass = message.readUInt16BE(nextOffset + 2) & 0x7fff;
     offset = nextOffset + 4;
     if (recordClass !== 1) continue;
-    if (name === SERVICE_NAME && (type === DNS_PTR || type === DNS_ANY)) return true;
-    if (name === instanceName && (type === DNS_SRV || type === DNS_TXT || type === DNS_ANY)) return true;
-    if (name === hostName && (type === DNS_A || type === DNS_ANY)) return true;
+    // Keep parsing after a match so an incomplete later question invalidates the packet.
+    matches ||= name === SERVICE_NAME && (type === DNS_PTR || type === DNS_ANY)
+      || name === instanceName && (type === DNS_SRV || type === DNS_TXT || type === DNS_ANY)
+      || name === hostName && (type === DNS_A || type === DNS_ANY);
   }
-  return false;
+  return matches;
 }
 
 function ipv6ScopesFor(addresses) {
