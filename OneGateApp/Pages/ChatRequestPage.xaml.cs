@@ -9,7 +9,7 @@ namespace NeoOrder.OneGate.Pages;
 
 public partial class ChatRequestPage : ContentPage, IQueryAttributable
 {
-    enum RequestAction { Load, Send, Accept, Ignore }
+    enum RequestAction { Load, EditNickname, Send, Accept, Ignore }
 
     readonly MessagingService messagingService;
     readonly AddressBookService addressBookService;
@@ -28,9 +28,12 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
     bool isNavigating;
 
     public string Address { get; private set; } = "";
-    public string? DisplayName => MessagingService.ResolveChatDisplayName(label, details?.Profile?.Nickname);
-    public string? Nickname => IsChatEnabled && details?.Profile?.Nickname != DisplayName ? details?.Profile?.Nickname : null;
-    public string? Bio => IsChatEnabled ? details?.Profile?.Bio : null;
+    AccountProfile? DisplayProfile => HasCurrentDetails
+        ? messagingService.GetChatDisplayProfile(details!.LocalAccountId, Address) ?? details.Profile : null;
+    public string? DisplayName => MessagingService.ResolveChatDisplayName(label, DisplayProfile?.Nickname);
+    public string? Nickname => IsChatEnabled && DisplayProfile?.Nickname != DisplayName ? DisplayProfile?.Nickname : null;
+    public string? MyNickname => HasCurrentDetails ? messagingService.ChatNickname : null;
+    public string? Bio => IsChatEnabled ? DisplayProfile?.Bio : null;
     public string? Note
     {
         get;
@@ -171,6 +174,11 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         await (loadTask = RunAsync(RequestAction.Load, localOnly: true));
     }
 
+    async void OnEditNicknameClicked(object? sender, EventArgs e)
+    {
+        if (CanUseDetails && ShowSend) await RunAsync(RequestAction.EditNickname);
+    }
+
     async void OnSendClicked(object? sender, EventArgs e)
     {
         UpdateInvitationExpiry();
@@ -230,12 +238,13 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
 
     async Task RunAsync(RequestAction action, bool localOnly = false)
     {
+        bool editNickname = action == RequestAction.EditNickname;
         bool send = action == RequestAction.Send;
         bool respond = action is RequestAction.Accept or RequestAction.Ignore;
         if (respond && !CanRespond) return;
-        if (IsRequestBusy && !(isRefreshing && (send && CanSend || respond && CanRespond))) return;
+        if (IsRequestBusy && !(isRefreshing && (editNickname || send && CanSend || respond && CanRespond))) return;
         if (action == RequestAction.Load && !localOnly) CancelRequestProfileLoad();
-        var actionContact = send || respond ? details : null;
+        var actionContact = editNickname || send || respond ? details : null;
         var pendingRefresh = operation;
         Task pendingLoad = pendingRefresh is not null ? loadTask : Task.CompletedTask;
         using var cancellation = new CancellationTokenSource();
@@ -248,6 +257,7 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         ErrorText = null;
         BusyText = action switch
         {
+            RequestAction.EditNickname => Strings.ChatSettingsSaving,
             RequestAction.Send => Strings.ChatRequestSending,
             RequestAction.Accept => Strings.ChatRequestAccepting,
             RequestAction.Ignore => Strings.ChatRequestIgnoring,
@@ -278,7 +288,12 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
                 Address = invitation.Inviter[(invitation.Inviter.LastIndexOf(':') + 1)..];
             }
             NotifyState();
-            if (respond)
+            if (editNickname)
+            {
+                if (HasCurrentDetails && ShowSend)
+                    await ChatNicknameEditor.EditAsync(this, messagingService, actionContact!.LocalAccountId, cancellation.Token);
+            }
+            else if (respond)
             {
                 var request = actionContact!.Request!;
                 await messagingService.RespondToContactRequestAsync(actionContact.LocalAccountId, actionContact.Address,
@@ -409,6 +424,7 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(Address));
         OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(Nickname));
+        OnPropertyChanged(nameof(MyNickname));
         OnPropertyChanged(nameof(Bio));
         OnPropertyChanged(nameof(ShowLoading));
         OnPropertyChanged(nameof(CanUseDetails));
@@ -440,7 +456,8 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         try
         {
             // Optional display data uses the SDK cache independently of request actions.
-            var profile = await messagingService.GetChatProfileAsync(contact.LocalAccountId, contact.Address, cancellation.Token);
+            var profile = await messagingService.GetChatProfileAsync(contact.LocalAccountId, contact.Address, cancellation.Token,
+                refresh: invitation is not null);
             if (cancellation.IsCancellationRequested || !ReferenceEquals(profileCancellation, cancellation)
                 || !isPageVisible || !HasCurrentDetails || details!.LocalAccountId != contact.LocalAccountId
                 || Address != contact.Address) return;

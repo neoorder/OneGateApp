@@ -1383,6 +1383,7 @@
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Сохранение настроек чата…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Не удалось подтвердить, сохранены ли изменения. Попробуйте ещё раз.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Нет подходящих чатов</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Мой псевдоним в чате</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Псевдоним в чате</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Псевдоним не задан</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Псевдоним слишком длинный. Сократите его и попробуйте снова.</value></data>

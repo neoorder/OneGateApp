@@ -1383,6 +1383,7 @@ Indirizzo: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Salvataggio delle impostazioni chat…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Impossibile confermare se le modifiche sono state salvate. Riprova.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Nessuna conversazione corrispondente</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Il mio nickname in chat</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Nickname della chat</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Nessun nickname impostato</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Il tuo soprannome è troppo lungo. Accorcialo e riprova.</value></data>

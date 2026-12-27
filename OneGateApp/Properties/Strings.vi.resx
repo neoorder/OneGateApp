@@ -1383,6 +1383,7 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Đang lưu cài đặt trò chuyện…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Chưa thể xác nhận các thay đổi đã được lưu hay chưa. Hãy thử lại.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Không có cuộc trò chuyện phù hợp</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Biệt danh trò chuyện của tôi</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Biệt danh trò chuyện</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Chưa đặt biệt danh</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Biệt danh quá dài. Hãy rút ngắn rồi thử lại.</value></data>

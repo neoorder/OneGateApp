@@ -1385,6 +1385,7 @@
   <data name="ChatSettingsSaving" xml:space="preserve"><value>正在儲存聊天設定…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>暫時無法確認是否儲存成功，請重試。</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>沒有符合的對話</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>我的聊天暱稱</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>聊天暱稱</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>未設定暱稱</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>暱稱過長，請縮短後重試。</value></data>

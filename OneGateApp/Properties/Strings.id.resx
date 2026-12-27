@@ -1383,6 +1383,7 @@ Alamat: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Menyimpan pengaturan chat…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Belum dapat dipastikan apakah perubahan telah disimpan. Coba lagi.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Tidak ada percakapan yang cocok</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Nama panggilan chat saya</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Nama panggilan chat</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Nama panggilan belum diatur</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Nama panggilan Anda terlalu panjang. Persingkat lalu coba lagi.</value></data>

@@ -3969,6 +3969,10 @@ namespace NeoOrder.OneGate.Properties {
             get { return ResourceManager.GetString("ChatSettings", resourceCulture); }
         }
 
+        internal static string ChatMyNickname {
+            get { return ResourceManager.GetString("ChatMyNickname", resourceCulture); }
+        }
+
         internal static string ChatNickname {
             get { return ResourceManager.GetString("ChatNickname", resourceCulture); }
         }

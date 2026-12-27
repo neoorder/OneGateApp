@@ -152,6 +152,14 @@ public sealed partial class MessagingService
     void OnContactStateChanged(object? sender, EventArgs e)
     {
         if (!ReferenceEquals(sender, client?.MessageManager)) return;
+        // A new request can follow a nickname edit. Let the next visible view refresh just this sender.
+        if (e is ContactRequestChangedEventArgs { Direction: ContactRequestDirection.Incoming, Request: not null } incoming
+            && AccountId is { } localAccountId)
+        {
+            string address = incoming.AccountId[(incoming.AccountId.LastIndexOf(':') + 1)..];
+            lock (chatNamesLock)
+                if (chatNames.TryGetValue((localAccountId, address), out var cached)) cached.RefreshAfter = default;
+        }
         // Search includes outgoing requests as well as established contacts.
         if (e is not ContactChangedEventArgs change
             || (change.ChangeKind & (ContactChangeKind.Relationship | ContactChangeKind.Deleted)) != 0)

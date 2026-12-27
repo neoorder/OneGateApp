@@ -1383,6 +1383,7 @@ Adresse : {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Enregistrement des réglages du chat…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Impossible de confirmer si les modifications ont été enregistrées. Réessayez.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Aucune conversation correspondante</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Mon pseudo de discussion</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Pseudo de discussion</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Aucun pseudonyme défini</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Votre pseudo est trop long. Raccourcissez-le et réessayez.</value></data>

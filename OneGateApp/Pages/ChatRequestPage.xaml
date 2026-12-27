@@ -4,13 +4,18 @@
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.ChatRequestPage"
-             Title="{x:Static og:Strings.ChatRequest}"
+             Title="{x:Static og:Strings.ChatRequests}"
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
     <ContentPage.Resources>
-        <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
-        <toolkit:InvertedBoolConverter x:Key="Not" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Resources/Styles/ChatSettings.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
+            <toolkit:InvertedBoolConverter x:Key="Not" />
+        </ResourceDictionary>
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="reportAccountItem" Text="{x:Static og:Strings.ReportAccount}" Order="Secondary"
@@ -18,24 +23,41 @@
     </ContentPage.ToolbarItems>
     <ScrollView>
         <VerticalStackLayout Padding="20,24" Spacing="20" MaximumWidthRequest="520" HorizontalOptions="Fill">
-            <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding DisplayName}" WidthRequest="72" HeightRequest="72" StrokeShape="RoundRectangle 20" />
-            <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontSize="24" FontAttributes="Bold" LineBreakMode="CharacterWrap" />
-            <Grid ColumnDefinitions="*,44" ColumnSpacing="8" IsVisible="{Binding Address, Converter={StaticResource HasText}}">
-                <Label Text="{Binding Address}" StyleClass="Secondary" LineBreakMode="CharacterWrap" VerticalTextAlignment="Center" />
-                <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18"
-                        WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
-                        SemanticProperties.Description="{x:Static og:Strings.CopyAddress}"
-                        ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}"
-                        Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
-            </Grid>
-            <Label Text="{Binding InvitationExpiry}" IsVisible="{Binding InvitationExpiry, Converter={StaticResource HasText}}" StyleClass="Secondary" FontSize="12" />
-            <Label Text="{Binding Nickname}" IsVisible="{Binding Nickname, Converter={StaticResource HasText}}" LineBreakMode="CharacterWrap" />
-            <Label Text="{Binding Bio}" IsVisible="{Binding Bio, Converter={StaticResource HasText}}" StyleClass="Secondary" LineBreakMode="CharacterWrap" />
-            <Label Text="{Binding Status}" FontAttributes="Bold" />
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="56,*" ColumnSpacing="14">
+                    <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding DisplayName}" WidthRequest="56" HeightRequest="56"
+                                       StrokeShape="RoundRectangle 16" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                        <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontSize="19" FontAttributes="Bold" LineBreakMode="CharacterWrap" />
+                        <Label Text="{Binding Nickname}" IsVisible="{Binding Nickname, Converter={StaticResource HasText}}" LineBreakMode="CharacterWrap" />
+                        <Label Text="{Binding Status}" StyleClass="Secondary" FontSize="13" />
+                    </VerticalStackLayout>
+                </Grid>
+                <Grid ColumnDefinitions="*,44" ColumnSpacing="8" IsVisible="{Binding Address, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding Address}" StyleClass="Secondary" FontSize="13" LineBreakMode="CharacterWrap" VerticalTextAlignment="Center" />
+                    <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18"
+                            WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
+                            SemanticProperties.Description="{x:Static og:Strings.CopyAddress}"
+                            ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}"
+                            Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
+                </Grid>
+                <Label Text="{Binding InvitationExpiry}" IsVisible="{Binding InvitationExpiry, Converter={StaticResource HasText}}" StyleClass="Secondary" FontSize="12" />
+                <Label Text="{Binding Bio}" IsVisible="{Binding Bio, Converter={StaticResource HasText}}" StyleClass="Secondary" LineBreakMode="CharacterWrap" />
+            </VerticalStackLayout>
             <VerticalStackLayout Spacing="8" IsVisible="{Binding IncomingNote, Converter={StaticResource HasText}}">
                 <Label Text="{x:Static og:Strings.ChatRequestNote}" StyleClass="Secondary" />
                 <Label Text="{Binding IncomingNote}" LineBreakMode="CharacterWrap" />
             </VerticalStackLayout>
+            <Grid Style="{StaticResource ChatSettingsRow}" IsVisible="{Binding ShowSend}" IsEnabled="{Binding CanUseDetails}">
+                <Button Style="{StaticResource ChatSettingsRowButton}" Margin="0" Clicked="OnEditNicknameClicked"
+                        SemanticProperties.Description="{x:Static og:Strings.ChatMyNickname}" SemanticProperties.Hint="{Binding MyNickname}" />
+                <Grid ColumnDefinitions="*,*,auto" ColumnSpacing="12" Padding="0,8" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
+                    <Label Text="{x:Static og:Strings.ChatMyNickname}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding MyNickname, TargetNullValue={x:Static og:Strings.ChatProfileEmpty}}" StyleClass="Secondary"
+                           HorizontalTextAlignment="End" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                    <Label Grid.Column="2" Text="&#xe70a;" StyleClass="Icon, Secondary" FontSize="12" VerticalOptions="Center" />
+                </Grid>
+            </Grid>
             <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowRequestNote}">
                 <Label Text="{x:Static og:Strings.ChatRequestNote}" StyleClass="Secondary" />
                 <Border StrokeShape="RoundRectangle 8" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="10,5">

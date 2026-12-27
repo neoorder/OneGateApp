@@ -1383,6 +1383,7 @@ Endereço: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Salvando configurações do chat…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Não foi possível confirmar se as alterações foram salvas. Tente novamente.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Nenhuma conversa correspondente</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Meu apelido do chat</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Apelido do chat</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Apelido não definido</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Seu apelido é muito longo. Encurte-o e tente novamente.</value></data>

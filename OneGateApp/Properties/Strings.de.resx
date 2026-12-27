@@ -1383,6 +1383,7 @@ Adresse: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Chateinstellungen werden gespeichert…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Es lässt sich derzeit nicht bestätigen, ob die Änderungen gespeichert wurden. Versuche es erneut.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Keine passenden Unterhaltungen</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Mein Chat-Spitzname</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Chat-Spitzname</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Kein Spitzname festgelegt</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Dein Spitzname ist zu lang. Kürze ihn und versuche es erneut.</value></data>

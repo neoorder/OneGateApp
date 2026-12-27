@@ -1383,6 +1383,7 @@ Adres: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Chatinstellingen worden opgeslagen…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Er kan momenteel niet worden bevestigd of je wijzigingen zijn opgeslagen. Probeer het opnieuw.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Geen overeenkomende gesprekken</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Mijn chatbijnaam</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Chatbijnaam</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Geen bijnaam ingesteld</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Je bijnaam is te lang. Maak hem korter en probeer het opnieuw.</value></data>

@@ -37,6 +37,8 @@
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
+            <Button Text="{x:Static og:Strings.ChatMyNickname}" StyleClass="Link" MinimumHeightRequest="44"
+                    IsVisible="{Binding HasInvitation}" IsEnabled="{Binding CanShareInvitation}" Clicked="OnEditNicknameClicked" />
             <Label Text="{x:Static og:Strings.ChatInvitationExpired}" StyleClass="Danger" IsVisible="{Binding IsExpired}" />
             <Label Text="{x:Static og:Strings.OperationFailed}" StyleClass="Danger" IsVisible="{Binding IsUnavailable}" />
             <Label Text="{Binding ErrorText}" StyleClass="Danger" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />

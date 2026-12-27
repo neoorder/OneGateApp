@@ -1383,6 +1383,7 @@ Adres: {0}</value></data>
   <data name="ChatSettingsSaving" xml:space="preserve"><value>Sohbet ayarları kaydediliyor…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>Değişikliklerin kaydedilip kaydedilmediği doğrulanamıyor. Tekrar deneyin.</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>Eşleşen sohbet yok</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>Sohbet takma adım</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>Sohbet takma adı</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>Takma ad ayarlanmamış</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>Takma adınız çok uzun. Kısaltıp tekrar deneyin.</value></data>

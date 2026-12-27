@@ -97,6 +97,26 @@ public partial class ChatInvitationPage : ContentPage
         NotifyState();
     }
 
+    async void OnEditNicknameClicked(object? sender, EventArgs e)
+    {
+        if (!CanShareInvitation || invitation is not { } selected || !IsCurrentInvitation(selected)) return;
+        using var cancellation = new CancellationTokenSource();
+        operation = cancellation;
+        NotifyState();
+        try
+        {
+            await ChatNicknameEditor.EditAsync(this, messagingService, selected.LocalAccountId, cancellation.Token);
+        }
+        finally
+        {
+            if (ReferenceEquals(operation, cancellation))
+            {
+                operation = null;
+                UpdateExpiry();
+            }
+        }
+    }
+
     async void OnRefreshInvitationClicked(object? sender, EventArgs e) => await GenerateAsync();
 
     async Task GenerateAsync()

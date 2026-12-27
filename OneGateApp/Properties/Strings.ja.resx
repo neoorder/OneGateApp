@@ -1383,6 +1383,7 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatSettingsSaving" xml:space="preserve"><value>チャット設定を保存中…</value></data>
   <data name="ChatSettingsSaveFailed" xml:space="preserve"><value>保存できたかどうかを確認できません。もう一度お試しください。</value></data>
   <data name="ChatNoMatchingConversations" xml:space="preserve"><value>一致する会話がありません</value></data>
+  <data name="ChatMyNickname" xml:space="preserve"><value>自分のチャットのニックネーム</value></data>
   <data name="ChatNickname" xml:space="preserve"><value>チャットのニックネーム</value></data>
   <data name="ChatNoNickname" xml:space="preserve"><value>ニックネーム未設定</value></data>
   <data name="ChatNicknameTooLong" xml:space="preserve"><value>ニックネームが長すぎます。短くしてからもう一度お試しください。</value></data>
