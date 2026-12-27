@@ -633,6 +633,12 @@ Depois de desativá-la, será necessário digitar manualmente a senha da carteir
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transação aguardando confirmação</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>A transação foi enviada, mas não foi possível abrir a página de status.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>Ver status da transação</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Detalhes da transação</value>
   </data>

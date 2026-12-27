@@ -633,6 +633,12 @@ Na het uitschakelen moet u handmatig uw walletwachtwoord invoeren om toegang te 
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transactie wacht op bevestiging</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>De transactie is verzonden, maar de statuspagina kon niet worden geopend.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>Transactiestatus bekijken</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Transactiedetails</value>
   </data>

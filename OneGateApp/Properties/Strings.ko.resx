@@ -633,6 +633,12 @@
   <data name="TransactionConfirming" xml:space="preserve">
     <value>트랜잭션 확인 중</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>트랜잭션을 전송했지만 상태 화면을 열 수 없습니다.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>트랜잭션 상태 확인</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>거래 상세</value>
   </data>

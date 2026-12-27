@@ -31,8 +31,8 @@ public partial class SendPage : ContentPage, IQueryAttributable
     readonly ApplicationDbContext dbContext;
     Contact[]? contacts;
     bool assetLoadStarted;
-    int addressInsightVersion;
     bool submitted;
+    int addressInsightVersion;
 
     public IReadOnlyList<AssetInfo>? Assets { get; set { field = value; OnPropertyChanged(); } }
     public AssetInfo? SelectedAsset { get; set { field = value; OnPropertyChanged(); } }
@@ -237,10 +237,9 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSubmitted(object? sender, EventArgs e)
     {
-        if (SelectedAsset is null || sender is not Submit submit) return;
+        if (SelectedAsset is null || submitted || sender is not Submit { IsBusy: false } submit) return;
         using (submit.EnterBusyState())
         {
-            if (submitted) return;
             WalletAccount account = wallet.GetDefaultAccount()!;
             UInt160 from = account.ScriptHash;
             if (!TryReadAddress(ToAddress, out string toAddress)) return;
@@ -274,7 +273,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
             popup.Transaction = tx;
             popup.Intents = intents;
             var result = await this.ShowPopupAsync<bool>(popup);
-            if (!result.Result || submitted) return;
+            if (!result.Result) return;
             var context = new ContractParametersContext(null!, tx, protocolSettings.Network);
             if (!wallet.Sign(context) || !context.Completed)
             {
@@ -282,19 +281,71 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 return;
             }
             tx.Witnesses = context.GetWitnesses();
-            submitted = true;
             try
             {
                 await rpcClient.SendRawTransaction(tx);
             }
             catch (Exception ex)
             {
-                submitted = false;
                 await Toast.Show(ex.Message);
                 return;
             }
+            submitted = true;
             GlobalStates.Invalidate<WalletPage>();
             await ShowSubmittedTransactionAsync(tx, intents);
         }
+    }
+
+    async Task ShowSubmittedTransactionAsync(Transaction tx, TransactionIntent[] intents)
+    {
+        var window = Window;
+        if (window is null) return;
+        try
+        {
+            if (window.Page is Shell shell && shell.CurrentPage == this)
+            {
+                await shell.GoToAsync("//wallet/sending", new Dictionary<string, object>
+                {
+                    ["tx"] = tx,
+                    ["intents"] = intents
+                });
+                // Shell can cancel navigation without throwing.
+                if (shell.CurrentPage is SendingPage) return;
+            }
+            else if (window.Page is NavigationPage navigation && navigation.RootPage == this && navigation.CurrentPage == this)
+            {
+                var status = new SendingPage(rpcClient) { Transaction = tx, Intents = intents };
+                window.Page = new NavigationPage(status);
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+
+        if (Window != window) return;
+        Title = Strings.TransactionDetails;
+        var retry = new Button { Text = Strings.ViewTransactionStatus };
+        retry.Clicked += async (_, _) =>
+        {
+            retry.IsEnabled = false;
+            await ShowSubmittedTransactionAsync(tx, intents);
+        };
+        Content = new ScrollView
+        {
+            Content = new VerticalStackLayout
+            {
+                Padding = 20,
+                Spacing = 16,
+                Children =
+                {
+                    new Label { Text = Strings.TransactionStatusUnavailable },
+                    new Label { Text = Strings.TxID },
+                    new Label { Text = tx.Hash.ToString(), LineBreakMode = LineBreakMode.CharacterWrap },
+                    retry
+                }
+            }
+        };
     }
 }

@@ -633,6 +633,12 @@
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Транзакция ожидает подтверждения</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>Транзакция отправлена, но открыть страницу статуса не удалось.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>Проверить статус транзакции</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Детали транзакции</value>
   </data>

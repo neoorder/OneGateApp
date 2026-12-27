@@ -633,6 +633,12 @@ Nach der Deaktivierung müssen Sie Ihr Wallet-Passwort manuell eingeben, um den 
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transaktion wird bestätigt</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>Die Transaktion wurde gesendet, aber die Statusseite konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>Transaktionsstatus anzeigen</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Transaktionsdetails</value>
   </data>

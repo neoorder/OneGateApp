@@ -633,6 +633,12 @@ Après désactivation, vous devrez saisir manuellement le mot de passe du portef
   <data name="TransactionConfirming" xml:space="preserve">
     <value>Transaction en attente de confirmation</value>
   </data>
+  <data name="TransactionStatusUnavailable" xml:space="preserve">
+    <value>La transaction a été envoyée, mais la page de suivi n’a pas pu être ouverte.</value>
+  </data>
+  <data name="ViewTransactionStatus" xml:space="preserve">
+    <value>Voir le statut de la transaction</value>
+  </data>
   <data name="TransactionDetails" xml:space="preserve">
     <value>Détails de la transaction</value>
   </data>
