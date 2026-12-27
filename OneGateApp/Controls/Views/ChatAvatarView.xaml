@@ -6,7 +6,7 @@
         StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="0"
         WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}">
     <Grid>
-        <GraphicsView x:Name="Pattern" IsVisible="False" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
+        <Image x:Name="AnimalAvatar" Aspect="AspectFit" IsVisible="False" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
         <Image x:Name="DefaultIcon" StyleClass="DefaultAvatar" InputTransparent="True" />
         <Label x:Name="Initial" FontSize="18" FontAttributes="Bold" TextColor="{toolkit:AppThemeResource Brand}"
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />

@@ -137,7 +137,7 @@ public partial class ChatAvatarView : Border
         if (identity != key)
         {
             identity = key;
-            Pattern.Drawable = string.IsNullOrWhiteSpace(address) ? null : new AvatarPattern(address);
+            SetDefaultAvatar(address);
             ResetImage();
         }
         var profile = account is not null && address is not null ? messaging?.GetChatDisplayProfile(account, address) : null;
@@ -191,34 +191,24 @@ public partial class ChatAvatarView : Border
     void UpdateFallback()
     {
         bool visible = !AvatarImage.IsVisible;
-        Pattern.IsVisible = visible && Pattern.Drawable is not null;
-        Initial.IsVisible = visible && Pattern.Drawable is null && Initial.Text is not null;
-        DefaultIcon.IsVisible = visible && Pattern.Drawable is null && Initial.Text is null;
+        bool hasAddress = AnimalAvatar.Source is not null;
+        AnimalAvatar.IsVisible = visible && hasAddress;
+        Initial.IsVisible = visible && !hasAddress && Initial.Text is not null;
+        DefaultIcon.IsVisible = visible && !hasAddress && Initial.Text is null;
     }
 
-    // Use the address alone so the same person keeps their pattern across views and nickname changes.
-    sealed class AvatarPattern(string address) : IDrawable
+    void SetDefaultAvatar(string? address)
     {
-        readonly byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(address));
-
-        public void Draw(ICanvas canvas, RectF dirtyRect)
+        if (string.IsNullOrWhiteSpace(address))
         {
-            float hue = hash[0] / 256f;
-            canvas.FillColor = Color.FromHsla(hue, .65f, .91f);
-            canvas.FillRectangle(dirtyRect);
-            var primary = Color.FromHsla(hue, .65f, .34f);
-            // Keep the second hue at least a quarter turn away from the first.
-            var accent = Color.FromHsla((hue + .25f + hash[6] / 512f) % 1, .75f, .28f);
-            int accentRow = hash[7] % 4;
-            float cell = Math.Min(dirtyRect.Width, dirtyRect.Height) / 7;
-            for (int y = 0; y < 5; y++)
-            {
-                canvas.FillColor = y == accentRow || y == accentRow + 1 ? accent : primary;
-                int row = 1 + hash[y + 1] % 7;
-                for (int x = 0; x < 5; x++)
-                    if ((row & (1 << Math.Min(x, 4 - x))) != 0)
-                        canvas.FillRoundedRectangle((x + 1) * cell, (y + 1) * cell, cell, cell, cell * .2f);
-            }
+            AnimalAvatar.Source = null;
+            return;
         }
+
+        // Use the address alone so the picture and background survive nickname and device changes.
+        const int avatarCount = 36;
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(address));
+        AnimalAvatar.Source = $"chat_{hash[0] % avatarCount + 1:D2}_avatar.png";
+        AnimalAvatar.BackgroundColor = Color.FromHsla(hash[1] / 256f, .76f, .87f);
     }
 }
