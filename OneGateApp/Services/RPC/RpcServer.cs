@@ -64,7 +64,6 @@ class RpcServer(object host)
 
     static JsonObject CreateError(Exception exception) => exception switch
     {
-        TargetInvocationException { InnerException: { } inner } => CreateError(inner),
         DapiException ex => CreateError(ex.Code, ex.Message, ex.Data),
         RpcException ex => CreateError(10008, ex.Message, new { ex.Code, ex.Message, ex.Data }),
         HttpRequestException ex => CreateError(10008, ex.Message),
