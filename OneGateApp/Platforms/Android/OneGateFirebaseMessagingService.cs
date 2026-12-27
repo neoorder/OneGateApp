@@ -35,6 +35,11 @@ public sealed class OneGateFirebaseMessagingService : FirebaseMessagingService
             builder.SetContentIntent(open);
             builder.SetAutoCancel(true);
             using var notification = builder.Build();
+            if (PushRegistrationService.IsAppForeground)
+            {
+                PushNotificationHistory.Shared.Forget(identifier);
+                return;
+            }
             manager.Notify(identifier, 0, notification);
         }
         catch (Java.Lang.SecurityException)
