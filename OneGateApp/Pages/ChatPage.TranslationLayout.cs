@@ -185,9 +185,9 @@ public partial class ChatPage
             };
         }
 #elif IOS || MACCATALYST
-        if (messageList.Handler?.PlatformView is UIKit.UICollectionView list)
+        if (messageList.NativeList is { } list)
         {
-            if (!IsTranslationCollectionReady(list)) return null;
+            if (!IsMessageCollectionReady(list)) return null;
             var first = list.IndexPathsForVisibleItems.Where(path => path.Section == 0).MinBy(path => path.Item);
             if (first is null || Messages.ElementAtOrDefault((int)first.Item) is not { } anchor
                 || list.CellForItem(first) is not { } cell) return null;
@@ -195,10 +195,10 @@ public partial class ChatPage
             double viewportOffset = (double)cell.Frame.Y - (double)list.ContentOffset.Y;
             return () =>
             {
-                if (list.Window is null || !ReferenceEquals(messageList.Handler?.PlatformView, list)) return true;
+                if (list.Window is null || !ReferenceEquals(messageList.NativeList, list)) return true;
                 if (list.Dragging || list.Decelerating) { StopTranslationLayout(synchronizeViewport: true); return true; }
                 list.LayoutIfNeeded();
-                if (!IsTranslationCollectionReady(list)) return false;
+                if (!IsMessageCollectionReady(list)) return false;
                 int index = FindTranslationAnchorIndex(anchor);
                 if (index < 0) return true;
                 using var path = Foundation.NSIndexPath.FromItemSection(index, 0);
@@ -242,10 +242,5 @@ public partial class ChatPage
         ReferenceEquals(message, anchor)
         || (anchor.PendingId is { } pendingId && message.PendingId == pendingId)
         || (anchor.MessageId is { } messageId && message.MessageId == messageId && message.SenderAccountId == anchor.SenderAccountId);
-#endif
-
-#if IOS || MACCATALYST
-    bool IsTranslationCollectionReady(UIKit.UICollectionView list) => list.Window is not null && !list.HasUncommittedUpdates
-        && list.NumberOfSections() == 1 && list.NumberOfItemsInSection(0) == Messages.Count;
 #endif
 }
