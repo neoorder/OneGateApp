@@ -20,15 +20,10 @@ static class DAppCatalogPolicy
 
     public static bool IsVisible(DApp dapp, bool allowRestrictedContent, bool developerModeEnabled)
     {
-        return IsDiscoverable(dapp, developerModeEnabled)
-            && IsContentAllowed(dapp, allowRestrictedContent);
-    }
-
-    public static bool IsDiscoverable(DApp dapp, bool developerModeEnabled)
-    {
         return IsSupportedOnCurrentPlatform(dapp)
             && !dapp.IsHiddenFromCatalog
-            && (!dapp.IsInDevelopment || developerModeEnabled);
+            && (!dapp.IsInDevelopment || developerModeEnabled)
+            && (allowRestrictedContent || dapp.Warnings == ContentWarnings.None);
     }
 
     public static bool IsSupportedOnCurrentPlatform(DApp dapp)
@@ -49,16 +44,6 @@ static class DAppCatalogPolicy
 #else
         throw new PlatformNotSupportedException();
 #endif
-    }
-
-    public static bool IsContentAllowed(DApp dapp, bool allowRestrictedContent)
-    {
-        return allowRestrictedContent || !IsRestricted(dapp);
-    }
-
-    public static bool IsRestricted(DApp dapp)
-    {
-        return dapp.Warnings != ContentWarnings.None;
     }
 
     public static bool IsOldEnoughForRestrictedContent(DateTime birthDate)

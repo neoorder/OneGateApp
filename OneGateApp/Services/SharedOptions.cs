@@ -1,4 +1,6 @@
-﻿using NeoOrder.OneGate.Services.RPC.Converters;
+﻿using Neo.Persistence;
+using Neo.Persistence.Providers;
+using NeoOrder.OneGate.Services.RPC.Converters;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,6 +16,8 @@ static class SharedOptions
     public static readonly string CacheDbPath = Path.Combine(FileSystem.CacheDirectory, "cache.db3");
     public static readonly string WalletPath = Path.Combine(FileSystem.AppDataDirectory, "wallet.json");
     public static readonly Uri RpcServerUri = new("https://n3seed1.ngd.network:10332");
+    // Neo 3.11.3 looks up missing signers as deployed contracts in Wallet.Sign.
+    public static readonly StoreCache SigningSnapshot = new(new MemoryStore());
     public static readonly JsonSerializerOptions JsonSerializerOptions = new(JsonSerializerOptions.Web)
     {
         Converters =

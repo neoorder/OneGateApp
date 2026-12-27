@@ -1,4 +1,5 @@
 ﻿using Neo;
+using Neo.Cryptography.ECC;
 using Neo.Extensions;
 using Neo.Extensions.Factories;
 using Neo.Network.P2P.Payloads;
@@ -8,7 +9,6 @@ using Neo.VM;
 using Neo.VM.Types;
 using Neo.Wallets;
 using NeoOrder.OneGate.Models;
-using System.Net.Http.Json;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -17,25 +17,14 @@ using Map = Neo.VM.Types.Map;
 
 namespace NeoOrder.OneGate.Services.RPC;
 
-public class RpcClient
+public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings)
 {
-    readonly IWalletProvider walletProvider;
-    readonly ProtocolSettings protocolSettings;
-    readonly HttpClient http;
+    readonly HttpClient http = new();
 
-    public RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings)
-        : this(walletProvider, protocolSettings, new HttpClient())
-    {
-    }
+    public Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
+        => RpcSendAsync<T>(method, args, CancellationToken.None);
 
-    internal RpcClient(IWalletProvider walletProvider, ProtocolSettings protocolSettings, HttpClient http)
-    {
-        this.walletProvider = walletProvider;
-        this.protocolSettings = protocolSettings;
-        this.http = http;
-    }
-
-    public async Task<T> RpcSendAsync<T>(string method, params object?[] args) where T : notnull
+    public async Task<T> RpcSendAsync<T>(string method, object?[] args, CancellationToken cancellationToken) where T : notnull
     {
         var request = new JsonObject
         {
@@ -44,17 +33,18 @@ public class RpcClient
             ["method"] = method,
             ["params"] = new JsonArray(args.Select(p => JsonSerializer.SerializeToNode(p, SharedOptions.JsonSerializerOptions)).ToArray())
         };
-        var requestMsg = new HttpRequestMessage(HttpMethod.Post, SharedOptions.RpcServerUri)
+        using var requestMsg = new HttpRequestMessage(HttpMethod.Post, SharedOptions.RpcServerUri)
         {
             Content = new StringContent(request.ToJsonString(), Utility.StrictUTF8, "application/json")
         };
-        var responseMsg = await http.SendAsync(requestMsg);
+        using var responseMsg = await http.SendAsync(requestMsg, cancellationToken);
         responseMsg.EnsureSuccessStatusCode();
-        JsonObject response = (await responseMsg.Content.ReadFromJsonAsync<JsonObject>(SharedOptions.JsonSerializerOptions))!;
+        JsonObject response = await responseMsg.Content.ReadFromJsonAsync<JsonObject>(SharedOptions.JsonSerializerOptions, cancellationToken)
+            ?? throw new JsonException("Missing RPC response.");
         if (response["error"] is JsonObject error)
         {
-            int code = error["code"]!.GetValue<int>();
-            string message = error["message"]!.GetValue<string>();
+            int code = error["code"]?.GetValue<int>() ?? throw new JsonException("Missing RPC error code.");
+            string message = error["message"]?.GetValue<string>() ?? throw new JsonException("Missing RPC error message.");
             JsonNode? data = error["data"];
             throw new RpcException(code, message, data);
         }
@@ -242,9 +232,7 @@ public class RpcClient
             Account = from,
             Scopes = WitnessScope.CalledByEntry
         };
-        byte[] script;
-        using (var sb = new ScriptBuilder())
-            script = sb.EmitDynamicCall(assetId, "transfer", from, to, amount, data).ToArray();
+        byte[] script = TransferScript.Nep17(assetId, from, to, amount, data);
         return await MakeTransactionAsync(script, from, [signer], []);
     }
 
@@ -256,9 +244,7 @@ public class RpcClient
             Account = from,
             Scopes = WitnessScope.CalledByEntry
         };
-        byte[] script;
-        using (var sb = new ScriptBuilder())
-            script = sb.EmitDynamicCall(collectionId, "transfer", to, tokenId, data).ToArray();
+        byte[] script = TransferScript.Nep11(collectionId, tokenId, to, data);
         return await MakeTransactionAsync(script, from, [signer], []);
     }
 
@@ -269,7 +255,7 @@ public class RpcClient
         Wallet wallet = walletProvider.GetWallet()
             ?? throw new DapiException(10003, "No wallet is open");
         UInt160[] accounts = sender is null
-            ? signers.Where(p => wallet.Contains(p.Account)).Select(p => p.Account).ToArray()
+            ? signers.Where(p => wallet.GetAccount(p.Account)?.Contract is not null).Select(p => p.Account).ToArray()
             : [sender];
         if (accounts.Length == 0)
             accounts = wallet.GetAccounts().Where(p => p.Contract is not null).Select(p => p.ScriptHash).ToArray();
@@ -278,13 +264,18 @@ public class RpcClient
         foreach (var account in accounts)
         {
             Signer[] signersReorder = GetSigners(account, signers);
-            // A signer hash alone does not provide the verification script needed
-            // for fee estimation. Reject unsupported construction before simulation.
+            Witness? feeWitness = null;
             Witness[] witnesses = signersReorder.Select(p =>
             {
-                Neo.SmartContract.Contract contract = wallet.GetAccount(p.Account)?.Contract
-                    ?? throw new DapiException(10001, "Transaction construction requires a known verification script for every signer");
-                return new Witness { InvocationScript = default, VerificationScript = contract.Script };
+                var contract = wallet.GetAccount(p.Account)?.Contract;
+                if (contract is not null) return new Witness { VerificationScript = contract.Script };
+                if (p.Account == account || NativeContract.IsNative(p.Account))
+                    throw new DapiException(10001, "Cannot estimate the fee for a payer or native contract without its verification script");
+                // An external address only supports a single-signature estimate.
+                return feeWitness ??= new Witness
+                {
+                    VerificationScript = Neo.SmartContract.Contract.CreateSignatureRedeemScript(ECCurve.Secp256r1.G)
+                };
             }).ToArray();
             var result = await InvokeScript(script, signersReorder);
             if (result.State == VMState.FAULT)
@@ -305,6 +296,8 @@ public class RpcClient
             else
                 tx.SystemFee = result.GasConsumed;
             tx.NetworkFee = await CalculateNetworkFee(tx);
+            if (feeWitness is not null)
+                tx.Witnesses = [.. witnesses.Select(p => p == feeWitness ? Witness.Empty : p)];
             if (options?.ValidUntilBlock.HasValue == true)
                 tx.ValidUntilBlock = options.ValidUntilBlock.Value;
             else
