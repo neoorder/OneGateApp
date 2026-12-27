@@ -15,6 +15,15 @@
         <og:TransparentColorConverter x:Key="TransparentColor" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:VariableMultiValueConverter x:Key="AllTrue" ConditionType="All" />
+        <Style Class="ContactAction" TargetType="Button">
+            <Setter Property="MinimumWidthRequest" Value="44" />
+            <Setter Property="MinimumHeightRequest" Value="44" />
+            <Style.Triggers>
+                <Trigger TargetType="Button" Property="IsPressed" Value="True">
+                    <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Stroke}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="SelectedStickerPickerTab" TargetType="Button">
             <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
             <Setter Property="TextColor" Value="{toolkit:AppThemeResource Accent}" />
@@ -64,29 +73,25 @@
         <BackButtonBehavior Command="{Binding Source={x:Reference Root}, Path=BackCommand, x:DataType=og:ChatPage}" />
     </Shell.BackButtonBehavior>
     <Shell.TitleView>
-        <OnPlatform x:TypeArguments="View">
-            <OnPlatform.Default>
-                <Grid ColumnDefinitions="auto,*" HorizontalOptions="Fill" VerticalOptions="Center" HeightRequest="44"
-                      BindingContext="{x:Reference Root}" x:DataType="og:ChatPage" Loaded="OnNavigationTitleLoaded">
-                    <Grid IsVisible="{Binding ShowOtherUnread}" MinimumWidthRequest="44" Padding="0,0,12,0">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding BackCommand}" />
-                        </Grid.GestureRecognizers>
-                        <og:Badge Count="{Binding OtherUnreadCount}" HorizontalOptions="Start" VerticalOptions="Center" />
-                    </Grid>
-                    <Grid Grid.Column="1" ColumnDefinitions="auto,*" ColumnSpacing="8">
-                        <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding ChatContact.DisplayName}" WidthRequest="32" HeightRequest="32" StrokeShape="RoundRectangle 9" VerticalOptions="Center">
-                            <og:ChatAvatarView.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnContactDetailsClicked" />
-                            </og:ChatAvatarView.GestureRecognizers>
-                        </og:ChatAvatarView>
-                        <Label Grid.Column="1" Text="{Binding DisplayName}" FontSize="20" FontAttributes="Bold" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
-                    </Grid>
-                </Grid>
-            </OnPlatform.Default>
-            <!-- Windows uses the window title bar beside its native Back button. -->
-            <On Platform="WinUI" Value="{x:Null}" />
-        </OnPlatform>
+        <Grid ColumnDefinitions="auto,*" HorizontalOptions="Fill" VerticalOptions="Center" HeightRequest="44"
+              BindingContext="{x:Reference Root}" x:DataType="og:ChatPage" Loaded="OnNavigationTitleLoaded">
+            <!-- Windows shows the unread badge beside the native Back button in the window title bar. -->
+            <Grid IsVisible="{OnPlatform WinUI=False, Default={Binding ShowOtherUnread}}" MinimumWidthRequest="44" Padding="0,0,12,0">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand}" />
+                </Grid.GestureRecognizers>
+                <og:Badge Count="{Binding OtherUnreadCount}" HorizontalOptions="Start" VerticalOptions="Center" />
+            </Grid>
+            <Grid Grid.Column="1" HorizontalOptions="Start" Margin="{OnPlatform WinUI='12,0,0,0', Default=0}">
+                <Button Text="{Binding DisplayName}" StyleClass="Link, ContactAction" Padding="48,0,6,0"
+                        TextColor="{toolkit:AppThemeResource Primary}" FontSize="17" FontAttributes="Bold" LineBreakMode="TailTruncation"
+                        IsEnabled="{Binding CanOpenContactDetails}" SemanticProperties.Hint="{x:Static og:Strings.ContactDetails}"
+                        ToolTipProperties.Text="{x:Static og:Strings.ContactDetails}" Clicked="OnContactDetailsClicked" />
+                <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding ChatContact.DisplayName}" WidthRequest="36" HeightRequest="36"
+                                   StrokeShape="RoundRectangle 10" HorizontalOptions="Start" VerticalOptions="Center" Margin="4,0,0,0"
+                                   InputTransparent="True" AutomationProperties.ExcludedWithChildren="True" />
+            </Grid>
+        </Grid>
     </Shell.TitleView>
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="{x:Static og:Strings.ContactDetails}" Order="Secondary" IsEnabled="{Binding CanOpenContactDetails}" Clicked="OnContactDetailsClicked" />
@@ -212,14 +217,6 @@
               IsEnabled="{Binding IsChatContentCovered, Converter={StaticResource Not}}" InputTransparent="{Binding IsChatContentCovered}"
               AutomationProperties.ExcludedWithChildren="{Binding IsChatContentCovered}">
             <VerticalStackLayout Spacing="8">
-                <Grid IsVisible="{OnPlatform WinUI=True, Default=False}" ColumnDefinitions="auto,*" ColumnSpacing="10">
-                    <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding ChatContact.DisplayName}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10">
-                        <og:ChatAvatarView.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnContactDetailsClicked" />
-                        </og:ChatAvatarView.GestureRecognizers>
-                    </og:ChatAvatarView>
-                    <Label Grid.Column="1" Text="{Binding DisplayName}" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
-                </Grid>
                 <Label Text="{Binding ChatConnectionNotice}" StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap"
                        IsVisible="{Binding ChatConnectionNotice, Converter={StaticResource HasText}}" />
                 <Label Text="{Binding ErrorNotice}" StyleClass="Danger" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}" />
@@ -261,19 +258,22 @@
                         <Grid RowDefinitions="auto,auto" Padding="0,6,0,10" SizeChanged="OnMessagesLayoutChanged">
                             <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary" FontSize="12"
                                    HorizontalTextAlignment="Center" Margin="0,6,0,12" />
-                            <Grid Grid.Row="1" ColumnDefinitions="36,*,36" ColumnSpacing="8">
-                                <og:ChatAvatarView Address="{Binding SenderAccountId}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10" VerticalOptions="Start">
+                            <Grid Grid.Row="1" ColumnDefinitions="44,*,44">
+                                <Button StyleClass="Icon, ContactAction" VerticalOptions="Start" HeightRequest="44"
+                                        IsVisible="{Binding IsOutgoing, Converter={StaticResource Not}}"
+                                        IsEnabled="{Binding Source={x:Reference Root}, Path=CanOpenContactDetails, x:DataType=og:ChatPage}"
+                                        SemanticProperties.Description="{x:Static og:Strings.ContactDetails}" Clicked="OnContactDetailsClicked" />
+                                <og:ChatAvatarView Address="{Binding SenderAccountId}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10"
+                                                   HorizontalOptions="Start" VerticalOptions="Start" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
                                     <og:ChatAvatarView.Triggers>
                                         <DataTrigger TargetType="og:ChatAvatarView" Binding="{Binding IsOutgoing}" Value="False">
                                             <Setter Property="DisplayName" Value="{Binding Source={x:Reference Root}, Path=ChatContact.DisplayName, x:DataType=og:ChatPage}" />
                                         </DataTrigger>
                                         <DataTrigger TargetType="og:ChatAvatarView" Binding="{Binding IsOutgoing}" Value="True">
                                             <Setter Property="Grid.Column" Value="2" />
+                                            <Setter Property="HorizontalOptions" Value="End" />
                                         </DataTrigger>
                                     </og:ChatAvatarView.Triggers>
-                                    <og:ChatAvatarView.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnMessageAvatarTapped" />
-                                    </og:ChatAvatarView.GestureRecognizers>
                                 </og:ChatAvatarView>
                             <Grid Grid.Column="1" RowDefinitions="auto,auto" ColumnDefinitions="auto,*" RowSpacing="4"
                                   HorizontalOptions="Start" MaximumWidthRequest="640">

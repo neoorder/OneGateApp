@@ -44,12 +44,6 @@ public partial class ChatPage
 
     public ContactViewModel? ChatContact { get; private set; }
 
-    void OnMessageAvatarTapped(object? sender, TappedEventArgs e)
-    {
-        if (sender is BindableObject { BindingContext: ChatMessageViewModel { IsOutgoing: false } })
-            OnContactDetailsClicked(sender, e);
-    }
-
     async void OnContactDetailsClicked(object? sender, EventArgs e)
     {
         if (openingDetails || ChatContact is not { } contact) return;
