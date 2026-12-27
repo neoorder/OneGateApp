@@ -54,6 +54,9 @@ public static class MauiProgram
 #if ANDROID || IOS || MACCATALYST
                 handlers.AddHandler<AppShell, OneGateShellRenderer>();
                 handlers.AddHandler<ChatEditor, ChatEditorHandler>();
+#elif WINDOWS
+                // ChatPage uses ListViewBase to position messages and confirm the visible read boundary.
+                handlers.AddHandler<ChatMessageList, Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler>();
 #endif
 #if ANDROID
                 handlers.AddHandler<DatePicker, OneGateDatePickerHandler>();
