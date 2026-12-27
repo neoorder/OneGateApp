@@ -38,4 +38,23 @@ public class AssetInfo : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new(nameof(Valuation)));
         PropertyChanged?.Invoke(this, new(nameof(DisplayValuation)));
     }
+
+    internal static decimal? GetTotalValuation(IEnumerable<AssetInfo> assets)
+    {
+        decimal total = 0;
+        try
+        {
+            foreach (var asset in assets)
+            {
+                if (asset.Balance.IsZero) continue;
+                if (asset.Valuation is not decimal value) return null;
+                total += value;
+            }
+        }
+        catch (OverflowException)
+        {
+            return null;
+        }
+        return total;
+    }
 }

@@ -55,13 +55,12 @@ public partial class WalletPage : ContentPage
 
     async Task LoadAssetsAsync()
     {
-        var assets = await tokenManager.LoadAssetsAsync(onBalancesLoaded: balances =>
-        {
-            TotalValuation = "N/A";
-            Assets = balances;
-        });
-        if (ReferenceEquals(Assets, assets))
-            TotalValuation = AssetPrices.GetTotal(assets) is decimal total ? $"$ {total:N2}" : "N/A";
+        var assets = await tokenManager.LoadBalancesAsync();
+        TotalValuation = "N/A";
+        Assets = assets;
+        await tokenManager.LoadPricesAsync(assets);
+        if (AssetInfo.GetTotalValuation(assets) is decimal total)
+            TotalValuation = $"$ {total:N2}";
     }
 
     async Task LoadNFTsAsync()
