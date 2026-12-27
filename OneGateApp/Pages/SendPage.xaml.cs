@@ -31,6 +31,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
     readonly ApplicationDbContext dbContext;
     Contact[]? contacts;
     bool assetLoadStarted;
+    bool submitted;
     int addressInsightVersion;
 
     public IReadOnlyList<AssetInfo>? Assets { get; set { field = value; OnPropertyChanged(); } }
@@ -236,7 +237,7 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     async void OnSubmitted(object? sender, EventArgs e)
     {
-        if (SelectedAsset is null || sender is not Submit submit) return;
+        if (SelectedAsset is null || submitted || sender is not Submit { IsBusy: false } submit) return;
         using (submit.EnterBusyState())
         {
             WalletAccount account = wallet.GetDefaultAccount()!;
@@ -289,12 +290,36 @@ public partial class SendPage : ContentPage, IQueryAttributable
                 await Toast.Show(ex.Message);
                 return;
             }
+            submitted = true;
             GlobalStates.Invalidate<WalletPage>();
-            await Shell.Current.GoToAsync("//wallet/sending", new Dictionary<string, object>
+            await ShowSubmittedTransactionAsync(tx, intents);
+        }
+    }
+
+    async Task ShowSubmittedTransactionAsync(Transaction tx, TransactionIntent[] intents)
+    {
+        var window = Window;
+        if (window is null) return;
+        try
+        {
+            if (window.Page is Shell shell && shell.CurrentPage == this)
             {
-                ["tx"] = tx,
-                ["intents"] = intents
-            });
+                await shell.GoToAsync("//wallet/sending", new Dictionary<string, object>
+                {
+                    ["tx"] = tx,
+                    ["intents"] = intents
+                });
+            }
+            else if (window.Page is NavigationPage navigation &&
+                navigation.RootPage == this && navigation.CurrentPage == this)
+            {
+                var status = new SendingPage(rpcClient) { Transaction = tx, Intents = intents };
+                window.Page = new NavigationPage(status);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
         }
     }
 }
