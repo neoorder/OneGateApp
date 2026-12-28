@@ -75,6 +75,8 @@
     <Shell.TitleView>
         <Grid ColumnDefinitions="auto,*" HorizontalOptions="Fill" VerticalOptions="Center" HeightRequest="44"
               BindingContext="{x:Reference Root}" x:DataType="og:ChatPage" Loaded="OnNavigationTitleLoaded">
+            <Label Text="{x:Static og:Strings.HomeMessages}" IsVisible="{OnPlatform WinUI={Binding UseConversationPane}, Default=False}"
+                   FontSize="15" FontFamily="Segoe UI Semibold" Margin="20,0,0,0" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" />
             <!-- Windows shows the unread badge beside the native Back button in the window title bar. -->
             <Grid IsVisible="{OnPlatform WinUI=False, Default={Binding ShowOtherUnread}}" MinimumWidthRequest="44" Padding="0,0,12,0">
                 <Grid.GestureRecognizers>
@@ -82,12 +84,12 @@
                 </Grid.GestureRecognizers>
                 <og:Badge Count="{Binding OtherUnreadCount}" HorizontalOptions="Start" VerticalOptions="Center" />
             </Grid>
-            <Grid Grid.Column="1" HorizontalOptions="Start" Margin="{OnPlatform WinUI='12,0,0,0', Default=0}">
-                <Button Text="{Binding DisplayName}" StyleClass="Link, ContactAction" Padding="48,0,6,0"
-                        TextColor="{toolkit:AppThemeResource Primary}" FontSize="17" FontAttributes="Bold" LineBreakMode="TailTruncation"
+            <Grid Grid.Column="1" HorizontalOptions="Start" Margin="{OnPlatform WinUI='24,0,0,0', Default=0}">
+                <Button Text="{Binding DisplayName}" StyleClass="Link, ContactAction" Padding="{OnPlatform WinUI='42,0,6,0', Default='48,0,6,0'}"
+                        TextColor="{toolkit:AppThemeResource Primary}" FontSize="{OnPlatform WinUI=15, Default=17}" FontFamily="{OnPlatform WinUI='Segoe UI Semibold', Android='sans-serif-medium', Default=OpenSansSemibold}" FontAttributes="None" LineBreakMode="TailTruncation"
                         IsEnabled="{Binding CanOpenContactDetails}" SemanticProperties.Hint="{x:Static og:Strings.ContactDetails}"
                         ToolTipProperties.Text="{x:Static og:Strings.ContactDetails}" Clicked="OnContactDetailsClicked" />
-                <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding ChatContact.DisplayName}" WidthRequest="36" HeightRequest="36"
+                <og:ChatAvatarView Address="{Binding Address}" DisplayName="{Binding ChatContact.DisplayName}" WidthRequest="{OnPlatform WinUI=30, Default=36}" HeightRequest="{OnPlatform WinUI=30, Default=36}"
                                    StrokeShape="RoundRectangle 10" HorizontalOptions="Start" VerticalOptions="Center" Margin="4,0,0,0"
                                    InputTransparent="True" AutomationProperties.ExcludedWithChildren="True" />
             </Grid>
@@ -111,7 +113,7 @@
                     <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="12" Padding="20,8,16,12"
                           IsEnabled="{Binding ShowForwardRecipientPicker, Converter={StaticResource Not}}"
                           AutomationProperties.ExcludedWithChildren="{Binding ShowForwardRecipientPicker}">
-                        <Label Text="{x:Static og:Strings.HomeMessages}" FontSize="20" FontAttributes="Bold" Margin="0,0,0,8" />
+                        <Label Text="{x:Static og:Strings.HomeMessages}" IsVisible="{OnPlatform WinUI=False, Default=True}" FontSize="20" FontAttributes="Bold" Margin="0,0,0,8" />
                         <Grid Grid.Row="1" ColumnDefinitions="*,auto" ColumnSpacing="8">
                             <Border StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="12,0">
                                 <Entry Text="{Binding ConversationSearchText, Mode=TwoWay}" Placeholder="{x:Static og:Strings.Search}"
@@ -259,11 +261,11 @@
                             <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary" FontSize="12"
                                    HorizontalTextAlignment="Center" Margin="0,6,0,12" />
                             <Grid Grid.Row="1" ColumnDefinitions="44,*,44" RowDefinitions="auto,auto,auto">
-                                <Button Grid.Row="1" StyleClass="Icon, ContactAction" VerticalOptions="Start" HeightRequest="44"
+                                <Button Grid.Row="1" Grid.RowSpan="2" StyleClass="Icon, ContactAction" VerticalOptions="Start" HeightRequest="44"
                                         IsVisible="{Binding IsOutgoing, Converter={StaticResource Not}}"
                                         IsEnabled="{Binding Source={x:Reference Root}, Path=CanOpenContactDetails, x:DataType=og:ChatPage}"
                                         SemanticProperties.Description="{x:Static og:Strings.ContactDetails}" Clicked="OnContactDetailsClicked" />
-                                <og:ChatAvatarView Grid.Row="1" Address="{Binding SenderAccountId}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10"
+                                <og:ChatAvatarView Grid.Row="1" Address="{Binding SenderAccountId}" WidthRequest="{OnPlatform WinUI=32, Default=36}" HeightRequest="{OnPlatform WinUI=32, Default=36}" StrokeShape="RoundRectangle 9"
                                                    HorizontalOptions="Start" VerticalOptions="Start" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
                                     <og:ChatAvatarView.Triggers>
                                         <DataTrigger TargetType="og:ChatAvatarView" Binding="{Binding IsOutgoing}" Value="False">
@@ -497,7 +499,7 @@
                                     </VerticalStackLayout>
                                 </Border>
                             </Grid>
-                                <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="auto,*" ColumnSpacing="6" HorizontalOptions="Start" Margin="0,4,0,0">
+                                <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="auto,*" ColumnSpacing="6" HorizontalOptions="Start" Margin="{OnPlatform WinUI='0,2,0,0', Default='0,4,0,0'}">
                                     <Grid.Triggers>
                                         <DataTrigger TargetType="Grid" Binding="{Binding Source={x:Reference Root}, Path=ShowTimeAboveMessage, x:DataType=og:ChatPage}" Value="True">
                                             <Setter Property="Grid.Row" Value="0" />
@@ -566,10 +568,10 @@
                             SemanticProperties.Description="{x:Static og:Strings.ChatCancelReply}" ToolTipProperties.Text="{x:Static og:Strings.ChatCancelReply}" />
                 </Grid>
                 <Grid x:Name="composerRow" Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,auto,auto" ColumnSpacing="8">
-                    <Border x:Name="editorBorder" StrokeShape="RoundRectangle 12" Padding="10,0" VerticalOptions="End" BackgroundColor="{toolkit:AppThemeResource TextBox}">
+                    <Border x:Name="editorBorder" StrokeShape="RoundRectangle 10" Padding="10,0" VerticalOptions="End" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource Panel}, Default={toolkit:AppThemeResource TextBox}}">
                         <og:ChatEditor x:Name="messageEditor" Text="{Binding Draft, Mode=TwoWay}" Placeholder="{x:Static og:Strings.ChatMessagePlaceholder}"
                                 FontFamily="OneGateChat" Focused="OnStickerEditorFocused" SizeChanged="OnMessageEditorSizeChanged"
-                                AutoSize="TextChanges" MinimumHeightRequest="48" MaximumHeightRequest="120" VerticalTextAlignment="Center"
+                                AutoSize="TextChanges" FontSize="{OnPlatform WinUI=14, Default=15}" MinimumHeightRequest="{OnPlatform WinUI=40, Default=48}" MaximumHeightRequest="120" VerticalTextAlignment="Center"
                                 HandlerChanged="OnMessageEditorHandlerChanged" HandlerChanging="OnMessageEditorHandlerChanging"
                                 IsReadOnly="{Binding CanCompose, Converter={StaticResource Not}}" og:Border.IsVisible="False"
                                 SemanticProperties.Description="{x:Static og:Strings.ChatMessagePlaceholder}" />

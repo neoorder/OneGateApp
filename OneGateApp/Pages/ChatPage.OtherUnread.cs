@@ -60,7 +60,8 @@ public partial class ChatPage
         if (Shell.GetTitleView(this) is Grid title)
         {
             double inset = Math.Max(0, (Width - chatLayout.MaximumWidthRequest) / 2);
-            title.Padding = new Thickness(inset + conversationListColumn.Width.Value, 0, 0, 0);
+            title.Padding = new Thickness(inset, 0, 0, 0);
+            title.ColumnDefinitions[0].Width = conversationListColumn.Width;
         }
 #endif
     }

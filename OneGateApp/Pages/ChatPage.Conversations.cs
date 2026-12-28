@@ -165,8 +165,10 @@ public partial class ChatPage
             && chatLayout.Width >= ConversationPaneBreakpoint;
         if (usePane != UseConversationPane)
         {
-            conversationListColumn.Width = new GridLength(usePane ? 320 : 0);
-            conversationDividerColumn.Width = new GridLength(usePane ? 1 : 0);
+            const int dividerWidth = 1;
+            // Keep the divider inside the pane width so the conversation starts on a pixel boundary.
+            conversationListColumn.Width = new GridLength(usePane ? 296 - dividerWidth : 0);
+            conversationDividerColumn.Width = new GridLength(usePane ? dividerWidth : 0);
             if (usePane) EnsureChatView(conversationPane);
             UseConversationPane = usePane;
             OnPropertyChanged(nameof(UseConversationPane));
