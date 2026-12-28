@@ -58,6 +58,14 @@ public sealed class OneGateShellRenderer : ShellRenderer
     }
 
 #if ANDROID
+    protected override IShellFlyoutRenderer CreateShellFlyoutRenderer()
+    {
+        var renderer = base.CreateShellFlyoutRenderer();
+        // Android can focus the entire shell after keyboard navigation and tint every control beneath it.
+        renderer.AndroidView.DefaultFocusHighlightEnabled = false;
+        return renderer;
+    }
+
     protected override IShellToolbarAppearanceTracker CreateToolbarAppearanceTracker() => new ToolbarAppearanceTracker(this);
 
     sealed class ToolbarAppearanceTracker(IShellContext context) : ShellToolbarAppearanceTracker(context)
