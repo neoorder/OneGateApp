@@ -4,6 +4,7 @@
        xmlns:og="http://schemas.neoorder.org/onegate/controls"
        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
        x:Class="NeoOrder.OneGate.AppShell"
+       FlyoutWidth="{OnPlatform WinUI=200}"
        Title="OneGate">
     <Shell.Resources>
         <FontImageSource x:Key="HomeIconChecked" FontFamily="Icons" Glyph="&#xe64d;" Color="{toolkit:AppThemeResource Primary}" />
@@ -111,6 +112,12 @@
                 </Binding>
             </Tab.Icon>
             <ShellContent Route="wallet" ContentTemplate="{DataTemplate og:WalletPage}" />
+        </Tab>
+        <Tab Title="{x:Static og:Strings.Settings}" IsVisible="{OnIdiom Desktop=True, Default=False}">
+            <Tab.Icon>
+                <FontImageSource Glyph="&#xe840;" FontFamily="Icons" Color="{toolkit:AppThemeResource Secondary}" />
+            </Tab.Icon>
+            <ShellContent Route="settings" ContentTemplate="{DataTemplate og:SettingsPage}" />
         </Tab>
     </FlyoutItem>
 </Shell>

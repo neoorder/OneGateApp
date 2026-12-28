@@ -16,7 +16,7 @@ public partial class RequestCreateBiometricPage : ContentPage
     {
         GlobalStates.SetReturnPage<CreateBiometricPage>("//home");
         Window.Page = shell;
-        await shell.GoToAsync("//home/settings/biometric/create");
+        await shell.GoToAsync($"//{AppShell.SettingsRoute}/biometric/create");
     }
 
     void OnSkipClicked(object? sender, EventArgs e)

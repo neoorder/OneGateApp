@@ -2,11 +2,22 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.SettingsPage"
              Title="{x:Static og:Strings.Settings}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
     <ScrollView>
-        <og:SettingsView Margin="20" IsGrouped="True" Settings="{Binding SettingEntries}" />
+        <Grid Margin="20" ColumnDefinitions="*,*" RowDefinitions="auto,auto" ColumnSpacing="20" RowSpacing="{OnIdiom Desktop=16, Default=0}"
+              SizeChanged="OnSettingsSizeChanged">
+            <Border x:Name="primaryPanel" Grid.ColumnSpan="2" VerticalOptions="Start" StrokeShape="RoundRectangle 12"
+                    Padding="{OnIdiom Desktop='16,12', Default=0}" BackgroundColor="{OnIdiom Desktop={toolkit:AppThemeResource Panel}, Default=Transparent}">
+                <og:SettingsView x:Name="primarySettings" IsGrouped="True" />
+            </Border>
+            <Border x:Name="otherPanel" Grid.Row="1" Grid.ColumnSpan="2" VerticalOptions="Start" IsVisible="{OnIdiom Desktop=True, Default=False}"
+                    StrokeShape="RoundRectangle 12" Padding="16,12" BackgroundColor="{toolkit:AppThemeResource Panel}">
+                <og:SettingsView x:Name="otherSettings" IsGrouped="True" />
+            </Border>
+        </Grid>
     </ScrollView>
 </ContentPage>
