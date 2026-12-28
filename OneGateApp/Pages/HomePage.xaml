@@ -97,16 +97,9 @@
                         <Entry x:Name="conversationSearch" Text="{Binding ConversationSearchText}" Placeholder="{x:Static og:Strings.Search}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
                     </Border>
                     <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary" FontSize="13" Padding="10,0"
+                            og:ConversationFilter.IsActive="{Binding HasConversationTypeFilter}"
                             HeightRequest="44" MinimumHeightRequest="44" IsEnabled="{Binding IsChatEnabled}" Clicked="OnConversationFilterClicked"
-                            SemanticProperties.Hint="{x:Static og:Strings.ChatConversationFilter}" ToolTipProperties.Text="{x:Static og:Strings.ChatConversationFilter}">
-                        <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding HasConversationTypeFilter}" Value="True">
-                                <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
-                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource Brand}" />
-                                <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Brand}" />
-                            </DataTrigger>
-                        </Button.Triggers>
-                    </Button>
+                            SemanticProperties.Hint="{x:Static og:Strings.ChatConversationFilter}" ToolTipProperties.Text="{x:Static og:Strings.ChatConversationFilter}" />
                 </Grid>
                 <VerticalStackLayout Grid.Row="1" Spacing="0">
                     <Label Text="{Binding ChatConnectionNotice}" StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap" Margin="0,0,0,12"

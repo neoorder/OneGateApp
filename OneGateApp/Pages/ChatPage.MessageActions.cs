@@ -12,8 +12,13 @@ public partial class ChatPage
 {
     void OnMessageBubbleBindingContextChanged(object? sender, EventArgs e)
     {
-        if (sender is Microsoft.Maui.Controls.Border { BindingContext: ChatMessageViewModel message } bubble)
-            bubble.SetAppThemeColor(BackgroundColorProperty, (AppThemeColor)Application.Current!.Resources[message.IsOutgoing ? "BrandMuted" : "Panel"]);
+        if (sender is not Microsoft.Maui.Controls.Border { BindingContext: ChatMessageViewModel message } bubble) return;
+#if WINDOWS
+        var color = Resources[message.IsOutgoing ? "OutgoingBubble" : "IncomingBubble"];
+#else
+        var color = Application.Current!.Resources[message.IsOutgoing ? "BrandMuted" : "Panel"];
+#endif
+        bubble.SetAppThemeColor(BackgroundColorProperty, (AppThemeColor)color);
     }
 
     void OnMessageBubbleLoaded(object? sender, EventArgs e)

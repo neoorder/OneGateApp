@@ -100,6 +100,9 @@
         </Setter>
     </Style>
 
+    <toolkit:AppThemeColor x:Key="ConversationFilterPanel" Light="White" Dark="#303132" />
+    <toolkit:AppThemeColor x:Key="ConversationFilterStroke" Light="#D8D9D9" Dark="#414243" />
+
     <!-- Theme bindings keep the implicit button background from replacing transparent styles on a theme change. -->
     <Style TargetType="Button" Class="Link">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Link}" />
