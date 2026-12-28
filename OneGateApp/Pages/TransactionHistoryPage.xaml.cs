@@ -135,37 +135,25 @@ public partial class TransactionHistoryPage : ContentPage
 
     static IReadOnlyList<TransactionHistoryItem> CreateTransactionItems(IEnumerable<RawAccountTransaction> rawTransactions)
     {
-        var transactions = new Dictionary<string, RawAccountTransaction>(StringComparer.OrdinalIgnoreCase);
-        foreach (RawAccountTransaction transaction in rawTransactions)
-        {
-            if (IsZeroTransactionHash(transaction.Hash))
-                continue;
-
-            // Indexers can return the same transaction with or without the hex prefix.
-            string key = transaction.Hash.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
-                ? transaction.Hash[2..] : transaction.Hash;
-            transactions[key] = transactions.TryGetValue(key, out RawAccountTransaction? existing)
-                ? MergeTransactions(existing, transaction)
-                : transaction;
-        }
-
-        return transactions.Values
+        return rawTransactions
+            .GroupBy(p => p.Hash)
+            .Select(MergeTransactions)
             .OrderByDescending(p => p.Timestamp)
             .ThenByDescending(p => p.BlockIndex ?? 0)
+            .ThenBy(p => p.Hash)
             .Take(DisplayLimit)
             .Select(CreateTransactionItem)
             .ToArray();
     }
 
-    static IEnumerable<RawAccountTransaction> EnumerateAccountTransactions(JsonArray transactions)
+    IEnumerable<RawAccountTransaction> EnumerateAccountTransactions(JsonArray transactions)
     {
         foreach (JsonNode? node in transactions)
         {
             if (node is not JsonObject transaction)
                 continue;
 
-            string? hash = ReadString(transaction, "hash", "txid");
-            if (string.IsNullOrWhiteSpace(hash))
+            if (!UInt256.TryParse(ReadString(transaction, "hash", "txid"), out var hash) || hash == UInt256.Zero)
                 continue;
 
             yield return new RawAccountTransaction
@@ -173,10 +161,10 @@ public partial class TransactionHistoryPage : ContentPage
                 Hash = hash,
                 Timestamp = ReadTimestamp(transaction, "block_time_ms", "blocktime", "timestamp"),
                 BlockIndex = ReadUInt32(transaction, "blockIndex", "block_index"),
-                Counterparty = ReadString(transaction, "sender", "sender_address") ?? "",
+                Counterparty = NormalizeAddress(ReadString(transaction, "sender", "sender_address")),
                 NetworkFee = ReadInt64(transaction, "netfee", "net_fee"),
                 SystemFee = ReadInt64(transaction, "sysfee", "sys_fee"),
-                VmState = ReadString(transaction, "vmstate", "vm_state") ?? "",
+                VmState = ReadString(transaction, "vmstate", "vm_state"),
                 HasTransferDetails = false
             };
         }
@@ -189,12 +177,11 @@ public partial class TransactionHistoryPage : ContentPage
             if (node is not JsonObject transfer)
                 continue;
 
-            string? hash = ReadString(transfer, "txid", "hash");
-            if (string.IsNullOrWhiteSpace(hash) || IsZeroTransactionHash(hash))
+            if (!UInt256.TryParse(ReadString(transfer, "txid", "hash"), out var hash) || hash == UInt256.Zero)
                 continue;
 
-            string from = ReadString(transfer, "from", "from_address") ?? "";
-            string to = ReadString(transfer, "to", "to_address") ?? "";
+            string from = ReadString(transfer, "from", "from_address");
+            string to = ReadString(transfer, "to", "to_address");
             string counterparty = IsAccountIdentifier(from, scriptHash, address) ? to : from;
 
             yield return new RawAccountTransaction
@@ -205,30 +192,30 @@ public partial class TransactionHistoryPage : ContentPage
                 Counterparty = NormalizeAddress(counterparty),
                 NetworkFee = ReadInt64(transfer, "netfee", "net_fee"),
                 SystemFee = ReadInt64(transfer, "sysfee", "sys_fee"),
-                VmState = ReadString(transfer, "vmstate", "vm_state") ?? "",
+                VmState = ReadString(transfer, "vmstate", "vm_state"),
                 HasTransferDetails = true
             };
         }
     }
 
-    static RawAccountTransaction MergeTransactions(RawAccountTransaction existing, RawAccountTransaction candidate)
+    static RawAccountTransaction MergeTransactions(IGrouping<UInt256, RawAccountTransaction> rows)
     {
-        string counterparty = existing.HasTransferDetails
-            ? existing.Counterparty
-            : candidate.HasTransferDetails
-                ? candidate.Counterparty
-                : string.IsNullOrWhiteSpace(existing.Counterparty) ? candidate.Counterparty : existing.Counterparty;
+        // A signed transaction identifies the sender, not necessarily the transfer peer.
+        // Only show a counterparty when the available transfers identify a single one.
+        bool hasTransfers = rows.Any(p => p.HasTransferDetails);
+        var parties = rows.Where(p => p.HasTransferDetails == hasTransfers).Select(p => p.Counterparty);
+        var states = rows.Select(p => p.VmState.ToUpperInvariant()).Where(p => p is "HALT" or "FAULT");
 
         return new RawAccountTransaction
         {
-            Hash = existing.Hash,
-            Timestamp = Math.Max(existing.Timestamp, candidate.Timestamp),
-            BlockIndex = existing.BlockIndex ?? candidate.BlockIndex,
-            Counterparty = counterparty,
-            NetworkFee = Math.Max(existing.NetworkFee, candidate.NetworkFee),
-            SystemFee = Math.Max(existing.SystemFee, candidate.SystemFee),
-            VmState = IsKnownVmState(existing.VmState) ? existing.VmState : candidate.VmState,
-            HasTransferDetails = existing.HasTransferDetails || candidate.HasTransferDetails
+            Hash = rows.Key,
+            Timestamp = rows.Max(p => p.Timestamp),
+            BlockIndex = rows.Max(p => p.BlockIndex),
+            Counterparty = SingleValue(parties),
+            NetworkFee = rows.Max(p => p.NetworkFee),
+            SystemFee = rows.Max(p => p.SystemFee),
+            VmState = SingleValue(states),
+            HasTransferDetails = hasTransfers
         };
     }
 
@@ -241,7 +228,7 @@ public partial class TransactionHistoryPage : ContentPage
         string? feeText = fee > 0
             ? $"{new BigDecimal(fee, NativeContract.GAS.Decimals)} {NativeContract.GAS.Symbol}"
             : null;
-        string? stateText = transaction.VmState.ToUpperInvariant() switch
+        string? stateText = transaction.VmState switch
         {
             "HALT" => Strings.Success,
             "FAULT" => Strings.Failed,
@@ -260,27 +247,21 @@ public partial class TransactionHistoryPage : ContentPage
         };
     }
 
-    static string ShortHash(string value)
+    static string ShortHash(UInt256 hash)
     {
-        return value.Length <= 14 ? value : $"{value[..6]}...{value[^6..]}";
+        string value = hash.ToString();
+        return $"{value[..6]}...{value[^6..]}";
     }
 
-    static bool IsZeroTransactionHash(string value)
+    static string SingleValue(IEnumerable<string> values)
     {
-        string hash = value.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? value[2..] : value;
-        return hash.Length > 0 && hash.All(p => p == '0');
-    }
-
-    static bool IsKnownVmState(string value)
-    {
-        return value.Equals("HALT", StringComparison.OrdinalIgnoreCase)
-            || value.Equals("FAULT", StringComparison.OrdinalIgnoreCase);
+        var distinct = values.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(2).ToArray();
+        return distinct.Length == 1 ? distinct[0] : "";
     }
 
     static bool IsAccountIdentifier(string value, UInt160 scriptHash, string address)
     {
-        return string.Equals(value, address, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(value, scriptHash.ToString(), StringComparison.OrdinalIgnoreCase);
+        return value == address || (UInt160.TryParse(value, out var hash) && hash == scriptHash);
     }
 
     string NormalizeAddress(string value)
@@ -290,14 +271,15 @@ public partial class TransactionHistoryPage : ContentPage
         return value;
     }
 
-    static string? ReadString(JsonObject obj, params string[] keys)
+    static string ReadString(JsonObject obj, params string[] keys)
     {
         foreach (string key in keys)
         {
-            if (obj[key] is JsonValue value)
-                return ReadJsonScalar(value);
+            if (obj[key] is not JsonValue value) continue;
+            string text = ReadJsonScalar(value);
+            if (!string.IsNullOrWhiteSpace(text)) return text;
         }
-        return null;
+        return "";
     }
 
     static long ReadTimestamp(JsonObject obj, params string[] keys)
@@ -341,7 +323,7 @@ public partial class TransactionHistoryPage : ContentPage
 
     sealed class RawAccountTransaction
     {
-        public required string Hash { get; init; }
+        public required UInt256 Hash { get; init; }
         public required long Timestamp { get; init; }
         public uint? BlockIndex { get; init; }
         public required string Counterparty { get; init; }
