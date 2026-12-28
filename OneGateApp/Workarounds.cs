@@ -18,5 +18,16 @@ static class Workarounds
             }
         });
     }
+
+    // MAUI sets the text color of primary toolbar buttons only when it creates them.
+    public static void FixToolbarTextColor()
+    {
+        Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(Toolbar.BarTextColor), (handler, view) =>
+        {
+            if (view is Toolbar toolbar && toolbar.ToolbarItems?.Any(item =>
+                item.Order != ToolbarItemOrder.Secondary && !string.IsNullOrEmpty(item.Text)) == true)
+                handler.UpdateValue(nameof(Toolbar.ToolbarItems));
+        });
+    }
 #endif
 }

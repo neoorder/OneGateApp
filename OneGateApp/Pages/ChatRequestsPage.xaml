@@ -57,7 +57,7 @@
                               IsVisible="{Binding CanRespond}" IsEnabled="{Binding CanUseRequests, Source={x:Reference Root}}">
                             <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Padding="8,0"
                                     Clicked="OnIgnoreClicked" CommandParameter="{Binding .}" />
-                            <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" MinimumHeightRequest="44" Padding="8,0"
+                            <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction" MinimumHeightRequest="44" Padding="8,0"
                                     Clicked="OnAcceptClicked" CommandParameter="{Binding .}" />
                         </Grid>
                         <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" HeightRequest="1" />

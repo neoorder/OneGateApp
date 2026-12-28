@@ -38,7 +38,7 @@
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowRequestNote}">
                 <Label Text="{x:Static og:Strings.ChatRequestNote}" StyleClass="Secondary" />
-                <Border StrokeShape="RoundRectangle 8" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="10,5">
+                <Border StyleClass="Field">
                     <Editor Text="{Binding Note}" AutoSize="TextChanges" MinimumHeightRequest="80" MaxLength="1024"
                             IsReadOnly="{Binding CanEditNote, Converter={StaticResource Not}}" og:Border.IsVisible="False"
                             SemanticProperties.Description="{x:Static og:Strings.ChatRequestNote}" />
@@ -52,12 +52,12 @@
                 <ActivityIndicator WidthRequest="20" HeightRequest="20" IsRunning="{Binding ShowLoading}" />
                 <Label Text="{Binding BusyText}" StyleClass="Secondary" VerticalTextAlignment="Center" />
             </HorizontalStackLayout>
-            <Button Text="{Binding SendText}" IsVisible="{Binding ShowSend}" IsEnabled="{Binding CanSend}" Clicked="OnSendClicked" />
+            <Button Text="{Binding SendText}" StyleClass="ChatAction" IsVisible="{Binding ShowSend}" IsEnabled="{Binding CanSend}" Clicked="OnSendClicked" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding HasIncomingRequest}" IsEnabled="{Binding CanRespond}">
                 <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Clicked="OnIgnoreClicked" />
-                <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" MinimumHeightRequest="44" Clicked="OnAcceptClicked" />
+                <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction" MinimumHeightRequest="44" Clicked="OnAcceptClicked" />
             </Grid>
-            <Button Text="{x:Static og:Strings.ChatOpen}" IsVisible="{Binding CanOpenChat}" IsEnabled="{Binding CanUseDetails}"
+            <Button Text="{x:Static og:Strings.ChatOpen}" StyleClass="ChatAction" IsVisible="{Binding CanOpenChat}" IsEnabled="{Binding CanUseDetails}"
                     Clicked="OnOpenChatClicked" />
         </VerticalStackLayout>
     </ScrollView>

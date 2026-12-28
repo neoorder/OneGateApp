@@ -46,7 +46,7 @@ public partial class HomePage : ContentPage
         && contactsAccountId == messagingService.AccountId
         && ReferenceEquals(contactsWallet, walletProvider.GetWallet())
         && ReferenceEquals(contactsAccount, contactsWallet?.GetDefaultAccount());
-    public bool IsContactSearchVisible { get; private set { field = value; OnPropertyChanged(); } }
+    public bool IsContactSearchVisible { get => DeviceInfo.Idiom == DeviceIdiom.Desktop || field; private set { field = value; OnPropertyChanged(); } }
     public bool HasContactSearch => !string.IsNullOrWhiteSpace(ContactSearchText);
     public string ContactsEmptyTitle => HasContactSearch ? Strings.HomeNoMatchingContacts : Strings.NoAddress;
     public string ContactsEmptyDescription => HasContactSearch ? Strings.HomeNoMatchingContactsHint : Strings.NoAddressText;
@@ -190,8 +190,41 @@ public partial class HomePage : ContentPage
         }
     }
 
+    public bool IsCompactHome { get; private set { field = value; OnPropertyChanged(); } }
+
+    void OnHomeSizeChanged(object? sender, EventArgs e)
+    {
+        if (DeviceInfo.Idiom != DeviceIdiom.Desktop || Width <= 0) return;
+        bool compact = Width < 520;
+        if (IsCompactHome != compact)
+        {
+            IsCompactHome = compact;
+            Grid.SetColumn(contactRequestsButton, compact ? 0 : 1);
+            Grid.SetRow(contactRequestsButton, compact ? 1 : 0);
+            SetPrimary(globalSearchItem, !compact);
+        }
+        SetPrimary(addContactItem, Width >= 680);
+    }
+
+    void SetPrimary(ToolbarItem item, bool primary)
+    {
+        var order = primary ? ToolbarItemOrder.Primary : ToolbarItemOrder.Secondary;
+        if (item.Order == order) return;
+        // Windows rebuilds the command bar when the collection changes.
+        int index = ToolbarItems.IndexOf(item);
+        if (index < 0) return;
+        ToolbarItems.RemoveAt(index);
+        item.Order = order;
+        ToolbarItems.Insert(index, item);
+    }
+
     async void OnSearchClicked(object? sender, EventArgs e)
     {
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop || SelectedHomeSection is not (0 or 1))
+        {
+            await Commands.GotoPage.ExecuteAsync("//home/search");
+            return;
+        }
         if (SelectedHomeSection == 0)
         {
             if (!IsChatEnabled) return;
@@ -203,11 +236,6 @@ public partial class HomePage : ContentPage
                 conversationSearch.Unfocus();
                 OnClearConversationFilterClicked(sender, e);
             }
-            return;
-        }
-        if (SelectedHomeSection != 1)
-        {
-            await Commands.GotoPage.ExecuteAsync("//home/search");
             return;
         }
 
@@ -408,6 +436,15 @@ public partial class HomePage : ContentPage
         {
             ["news"] = e.Parameter!
         });
+    }
+
+    public bool ShowContactColumns { get; private set { field = value; OnPropertyChanged(); } }
+
+    void OnContactsSizeChanged(object? sender, EventArgs e)
+    {
+        if (DeviceInfo.Idiom != DeviceIdiom.Desktop || sender is not CollectionView { Width: > 0 } list) return;
+        bool wide = list.Width >= 760;
+        if (ShowContactColumns != wide) ShowContactColumns = wide;
     }
 
     void OnNewsSizeChanged(object? sender, EventArgs e)

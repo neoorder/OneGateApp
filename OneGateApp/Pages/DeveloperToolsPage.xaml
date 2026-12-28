@@ -13,7 +13,7 @@
             <Border StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource Panel}">
                 <Grid ColumnDefinitions="*,auto" ColumnSpacing="14" Padding="16,14">
                     <Label Text="{x:Static og:Strings.DeveloperMode}" FontAttributes="Bold" VerticalOptions="Center" />
-                    <Switch Grid.Column="1" IsToggled="{Binding IsDeveloperModeEnabled}" IsEnabled="{Binding IsSettingsLoaded}" VerticalOptions="Center" Toggled="OnDeveloperModeToggled" />
+                    <Switch SemanticProperties.Description="{x:Static og:Strings.DeveloperMode}" Grid.Column="1" IsToggled="{Binding IsDeveloperModeEnabled}" IsEnabled="{Binding IsSettingsLoaded}" VerticalOptions="Center" Toggled="OnDeveloperModeToggled" />
                 </Grid>
             </Border>
 

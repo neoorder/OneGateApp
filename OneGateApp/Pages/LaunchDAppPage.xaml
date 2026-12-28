@@ -17,7 +17,7 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Order="Primary" IsEnabled="{Binding DApp.IsActive}" Clicked="OnFavoriteClicked" Command="{x:Static og:Commands.AddToFavorites}" CommandParameter="{Binding DApp}">
             <ToolbarItem.IconImageSource>
-                <FontImageSource Glyph="{Binding IsFavorite, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xe83a;&#xe839;}" FontFamily="Icons" Color="Gold" />
+                <FontImageSource Glyph="{Binding IsFavorite, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xe83a;&#xe839;}" FontFamily="Icons" Color="{toolkit:AppThemeResource FavoriteIcon}" />
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
         <ToolbarItem x:Name="addToHomeScreenButton" Order="Primary" IconImageSource="{FontImageSource &#xe612;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" IsEnabled="{Binding DApp.IsActive}" Command="{x:Static og:Commands.AddToHomeScreen}" CommandParameter="{Binding DApp}" />

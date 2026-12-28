@@ -115,7 +115,7 @@
                                     <Label Text="{Binding Name, Converter={StaticResource LocalizerConverter}}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
                                     <Label StyleClass="Secondary" Text="{Binding Description, Converter={StaticResource LocalizerConverter}}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
-                                <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe605;" FontSize="20" Padding="8" WidthRequest="40" HeightRequest="40" VerticalOptions="Center" Clicked="OnDetailsClicked" CommandParameter="{Binding .}" />
+                                <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe605;" SemanticProperties.Description="{x:Static og:Strings.AppDetails}" ToolTipProperties.Text="{x:Static og:Strings.AppDetails}" FontSize="20" Padding="8" WidthRequest="44" HeightRequest="44" VerticalOptions="Center" Clicked="OnDetailsClicked" CommandParameter="{Binding .}" />
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Command="{x:Static og:Commands.LaunchDApp}" CommandParameter="{Binding .}" />
                                 </Grid.GestureRecognizers>

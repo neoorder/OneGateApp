@@ -16,7 +16,7 @@ public partial class HomePage
     public ObservableCollection<ChatConversationViewModel> Conversations { get; } = [];
     public bool HasLoadedConversations { get; private set { field = value; OnPropertyChanged(); } }
     public string? ConversationsError { get; private set { field = value; OnPropertyChanged(); } }
-    public bool IsConversationSearchVisible { get; private set { field = value; OnPropertyChanged(); } }
+    public bool IsConversationSearchVisible { get => DeviceInfo.Idiom == DeviceIdiom.Desktop || field; private set { field = value; OnPropertyChanged(); } }
     public bool ShowConversationLoading => IsChatBusy && !HasLoadedConversations;
     public string ConversationsEmptyTitle => !string.IsNullOrWhiteSpace(ConversationSearchText) ? Strings.ChatNoMatchingConversations
         : ConversationFilter switch

@@ -127,6 +127,9 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         OpenSearchResultCommand = new(OpenSearchResult);
         OpenConversationCommand = new(async conversation => await OpenConversationAsync(conversation));
         ConversationActionsCommand = new(async conversation => await ShowConversationActionsAsync(conversation));
+#if WINDOWS
+        Resources["TextBox"] = Application.Current!.Resources["DesktopChatField"];
+#endif
         InitializeComponent();
 #if ANDROID
         messageList.HandlerChanged += OnTranslationHandlerChanged;

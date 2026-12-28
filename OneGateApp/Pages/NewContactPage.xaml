@@ -14,40 +14,44 @@
     </ContentPage.Resources>
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20,24" MaximumWidthRequest="520" HorizontalOptions="Fill">
-            <Label StyleClass="Secondary" Text="{x:Static og:Strings.ContactAddressOrInvitation}" />
-            <Border StrokeShape="RoundRectangle 5" Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                <Editor Text="{Binding Input}" Placeholder="{x:Static og:Strings.ContactInputHint}" HeightRequest="96" MaxLength="16384"
-                        IsEnabled="{Binding IsSaving, Converter={StaticResource Not}}" og:Border.IsVisible="False"
-                        SemanticProperties.Description="{x:Static og:Strings.ContactAddressOrInvitation}" />
-            </Border>
+            <VerticalStackLayout Spacing="6">
+                <Label Text="{x:Static og:Strings.ContactAddressOrInvitation}" StyleClass="Secondary" />
+                <Border StyleClass="Field">
+                    <Editor Text="{Binding Input}" Placeholder="{x:Static og:Strings.ContactInputHint}" HeightRequest="96" MaxLength="16384"
+                            IsEnabled="{Binding IsSaving, Converter={StaticResource Not}}" og:Border.IsVisible="False"
+                            SemanticProperties.Description="{x:Static og:Strings.ContactAddressOrInvitation}" />
+                </Border>
+            </VerticalStackLayout>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsEnabled="{Binding IsWorking, Converter={StaticResource Not}}">
                 <Button Text="{x:Static og:Strings.ContactPaste}" StyleClass="Secondary" Clicked="OnPasteClicked" />
                 <Button Grid.Column="1" Text="{x:Static og:Strings.ScanQRCode}" StyleClass="Secondary"
                         Clicked="OnScanClicked" />
             </Grid>
-            <Button Text="{x:Static og:Strings.Search}" IsEnabled="{Binding CanSearch}" Clicked="OnSearchClicked" />
+            <Button Text="{x:Static og:Strings.Search}" StyleClass="ChatAction" IsEnabled="{Binding CanSearch}" Clicked="OnSearchClicked" />
             <ActivityIndicator IsRunning="{Binding IsWorking}" IsVisible="{Binding IsWorking}" HeightRequest="24" />
             <Label Text="{Binding ErrorText}" StyleClass="Danger" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
             <VerticalStackLayout Spacing="20" IsVisible="{Binding CanSaveAddress}" IsEnabled="{Binding IsWorking, Converter={StaticResource Not}}">
                 <Label Text="{Binding AddressOnlyHint}" StyleClass="Secondary" />
                 <Label Text="{Binding ResolvedAddress}" LineBreakMode="CharacterWrap" />
-                <Label StyleClass="Secondary" Text="{x:Static og:Strings.Label}" />
-                <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
-                    <ContentView Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                        <Entry x:Name="entryLabel" Text="{Binding Label}" og:Border.IsVisible="False" SemanticProperties.Description="{x:Static og:Strings.Label}" />
-                    </ContentView>
-                </Border>
-                <og:ValidationMessage Title="{x:Static og:Strings.Label}" Margin="0,-16,0,0" Target="{x:Reference entryLabel}">
-                    <og:Required />
-                    <og:Custom Validate="OnValidateLabelDuplicity" />
-                </og:ValidationMessage>
-                <Label StyleClass="Secondary" Text="{x:Static og:Strings.Note}" />
-                <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
-                    <ContentView Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                        <Editor Text="{Binding Note}" AutoSize="TextChanges" MinimumHeightRequest="80" og:Border.IsVisible="False" />
-                    </ContentView>
-                </Border>
-                <og:Submit Text="{x:Static og:Strings.ContactSaveAddressOnly}" Submitted="OnSubmitted" />
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static og:Strings.Label}" StyleClass="Secondary" />
+                    <Border StyleClass="Field">
+                        <Entry x:Name="entryLabel" Text="{Binding Label}" og:Border.IsVisible="False"
+                               SemanticProperties.Description="{x:Static og:Strings.Label}" />
+                    </Border>
+                    <og:ValidationMessage Title="{x:Static og:Strings.Label}" Target="{x:Reference entryLabel}">
+                        <og:Required />
+                        <og:Custom Validate="OnValidateLabelDuplicity" />
+                    </og:ValidationMessage>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static og:Strings.Note}" StyleClass="Secondary" />
+                    <Border StyleClass="Field">
+                        <Editor Text="{Binding Note}" AutoSize="TextChanges" MinimumHeightRequest="80" og:Border.IsVisible="False"
+                                SemanticProperties.Description="{x:Static og:Strings.Note}" />
+                    </Border>
+                </VerticalStackLayout>
+                <og:Submit Text="{x:Static og:Strings.ContactSaveAddressOnly}" StyleClass="ChatAction" Submitted="OnSubmitted" />
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

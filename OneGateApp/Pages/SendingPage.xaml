@@ -13,11 +13,11 @@
     <ScrollView>
         <VerticalStackLayout Margin="20" Spacing="20">
             <ActivityIndicator IsRunning="True" Color="{toolkit:AppThemeResource Secondary}" WidthRequest="64" HeightRequest="64" IsVisible="{Binding IsConfirming}" />
-            <Border StrokeShape="Ellipse" BackgroundColor="#5bc782" WidthRequest="64" HeightRequest="64" IsVisible="{Binding IsSucceeded}">
-                <Image Source="{FontImageSource &#xe9b0;, FontFamily=Icons, Color=#f1f3f6}" WidthRequest="32" HeightRequest="32" />
+            <Border StrokeShape="Ellipse" BackgroundColor="{StaticResource ChatActionLight}" WidthRequest="64" HeightRequest="64" IsVisible="{Binding IsSucceeded}">
+                <Image Source="{FontImageSource &#xe9b0;, FontFamily=Icons, Color=White}" WidthRequest="32" HeightRequest="32" />
             </Border>
-            <Border StrokeShape="Ellipse" BackgroundColor="#e25c5c" WidthRequest="64" HeightRequest="64" IsVisible="{Binding IsFailed}">
-                <Image Source="{FontImageSource &#xe6b5;, FontFamily=Icons, Color=#f1f3f6}" WidthRequest="32" HeightRequest="32" />
+            <Border StrokeShape="Ellipse" BackgroundColor="{StaticResource DangerLight}" WidthRequest="64" HeightRequest="64" IsVisible="{Binding IsFailed}">
+                <Image Source="{FontImageSource &#xe6b5;, FontFamily=Icons, Color=White}" WidthRequest="32" HeightRequest="32" />
             </Border>
             <Label IsVisible="{Binding IsConfirming}" HorizontalOptions="Center">
                 <Label.FormattedText>
@@ -28,7 +28,7 @@
                 </Label.FormattedText>
             </Label>
             <Label Text="{x:Static og:Strings.TransactionSucceeded}" IsVisible="{Binding IsSucceeded}" HorizontalOptions="Center" />
-            <Label Text="{x:Static og:Strings.TransactionFailed}" TextColor="#e25c5c" IsVisible="{Binding IsFailed}" HorizontalOptions="Center" />
+            <Label Text="{x:Static og:Strings.TransactionFailed}" StyleClass="Danger" IsVisible="{Binding IsFailed}" HorizontalOptions="Center" />
             <Label StyleClass="Secondary" Text="{x:Static og:Strings.TransactionStillPending}" IsVisible="{Binding IsTimedOut}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
             <Button Text="{x:Static og:Strings.Retry}" IsVisible="{Binding IsTimedOut}" Clicked="OnRetry" HorizontalOptions="Center" />
             <Grid RowDefinitions="1,1">
@@ -50,8 +50,8 @@
                     <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
                         <Label StyleClass="Secondary" Text="{x:Static og:Strings.Status}" VerticalOptions="Center" />
                         <Label Grid.Column="1" Text="{x:Static og:Strings.Confirming}" IsVisible="{Binding IsConfirming}" HorizontalOptions="End" />
-                        <Label Grid.Column="1" Text="{x:Static og:Strings.Success}" TextColor="#5bc782" IsVisible="{Binding IsSucceeded}" HorizontalOptions="End" />
-                        <Label Grid.Column="1" Text="{x:Static og:Strings.Failed}" TextColor="#e25c5c" IsVisible="{Binding IsFailed}" HorizontalOptions="End" />
+                        <Label Grid.Column="1" Text="{x:Static og:Strings.Success}" TextColor="{toolkit:AppThemeResource Brand}" IsVisible="{Binding IsSucceeded}" HorizontalOptions="End" />
+                        <Label Grid.Column="1" Text="{x:Static og:Strings.Failed}" StyleClass="Danger" IsVisible="{Binding IsFailed}" HorizontalOptions="End" />
                         <Label Grid.Column="1" Text="{x:Static og:Strings.Pending}" IsVisible="{Binding IsTimedOut}" HorizontalOptions="End" />
                     </Grid>
                     <BoxView HeightRequest="1" />

@@ -4,7 +4,7 @@
                     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
 
     <Color x:Key="White">#FFFFFF</Color>
-    <Color x:Key="BadgeBackground">#D63E49</Color>
+    <Color x:Key="BadgeBackground">#BB273C</Color>
     <Color x:Key="Black">#171A22</Color>
     <Color x:Key="Gray100">#F2F5F8</Color>
     <Color x:Key="Gray200">#E1E7EF</Color>
@@ -20,22 +20,34 @@
     <Color x:Key="NeoBlue">#2563EB</Color>
     <Color x:Key="WalletCardStart">#1C222C</Color>
     <Color x:Key="WalletCardMid">#263241</Color>
-    <Color x:Key="WalletCardEnd">#0BA878</Color>
+    <Color x:Key="WalletCardEnd">#07835F</Color>
+
+    <Color x:Key="ChatActionLight">#007548</Color>
+    <Color x:Key="ChatActionDark">#57DB99</Color>
+    <Color x:Key="DangerLight">#A32333</Color>
+    <Color x:Key="DangerDark">#FFA1AB</Color>
+    <OnPlatform x:Key="TertiaryLight" x:TypeArguments="Color" Default="#636E7D">
+        <On Platform="WinUI" Value="#31465C" />
+    </OnPlatform>
+    <Color x:Key="TertiaryDark">#A1B1C7</Color>
+    <Color x:Key="TextBoxLight">#EEF2F6</Color>
+    <Color x:Key="TextBoxDark">#2F3D51</Color>
 
     <toolkit:AppThemeColor x:Key="Primary" Light="{StaticResource Black}" Dark="#F4F7FB" />
-    <toolkit:AppThemeColor x:Key="Secondary" Light="{StaticResource Gray500}" Dark="#A2AAB8" />
-    <toolkit:AppThemeColor x:Key="Tertiary" Light="{StaticResource Gray400}" Dark="#727C8C" />
+    <toolkit:AppThemeColor x:Key="Secondary" Light="{OnPlatform WinUI=#23364B, Default=#5A6576}" Dark="#B6C3D6" />
+    <toolkit:AppThemeColor x:Key="Tertiary" Light="{StaticResource TertiaryLight}" Dark="{StaticResource TertiaryDark}" />
     <toolkit:AppThemeColor x:Key="Success" Light="#19B36B" Dark="#5CE0A0" />
-    <toolkit:AppThemeColor x:Key="Danger" Light="#D63E49" Dark="#FF6F7B" />
-    <toolkit:AppThemeColor x:Key="Brand" Light="{StaticResource NeoGreen}" Dark="{StaticResource NeoGreenBright}" />
-    <toolkit:AppThemeColor x:Key="BrandMuted" Light="#DDF8EF" Dark="#123A32" />
-    <toolkit:AppThemeColor x:Key="Link" Light="{StaticResource NeoBlue}" Dark="#78A3FF" />
-    <toolkit:AppThemeColor x:Key="Accent" Light="{StaticResource White}" Dark="{StaticResource Gray950}" />
-    <toolkit:AppThemeColor x:Key="PageBackground" Light="#F5F7FA" Dark="#090D12" />
-    <toolkit:AppThemeColor x:Key="Panel" Light="{StaticResource White}" Dark="#111820" />
-    <toolkit:AppThemeColor x:Key="PanelAlt" Light="#F9FBFD" Dark="#18212B" />
-    <toolkit:AppThemeColor x:Key="TextBox" Light="#EEF2F6" Dark="#1D2631" />
-    <toolkit:AppThemeColor x:Key="Stroke" Light="{StaticResource Gray200}" Dark="#263241" />
-    <toolkit:AppThemeColor x:Key="SelectedTabBackground" Light="{StaticResource White}" Dark="{StaticResource WalletCardMid}" />
+    <toolkit:AppThemeColor x:Key="Danger" Light="{StaticResource DangerLight}" Dark="{StaticResource DangerDark}" />
+    <toolkit:AppThemeColor x:Key="Brand" Light="#007658" Dark="{StaticResource NeoGreenBright}" />
+    <toolkit:AppThemeColor x:Key="BrandMuted" Light="#DDF8EF" Dark="#134C43" />
+    <toolkit:AppThemeColor x:Key="FavoriteIcon" Light="#906000" Dark="#FFD05C" />
+    <toolkit:AppThemeColor x:Key="Link" Light="{StaticResource NeoBlue}" Dark="#92B9FF" />
+    <toolkit:AppThemeColor x:Key="Accent" Light="{StaticResource White}" Dark="#1C2736" />
+    <toolkit:AppThemeColor x:Key="PageBackground" Light="#F5F7FA" Dark="#131A24" />
+    <toolkit:AppThemeColor x:Key="Panel" Light="{StaticResource White}" Dark="#263346" />
+    <toolkit:AppThemeColor x:Key="PanelAlt" Light="#F9FBFD" Dark="#1D2838" />
+    <toolkit:AppThemeColor x:Key="TextBox" Light="{StaticResource TextBoxLight}" Dark="{StaticResource TextBoxDark}" />
+    <toolkit:AppThemeColor x:Key="Stroke" Light="{StaticResource Gray200}" Dark="#3A4A5F" />
+    <toolkit:AppThemeColor x:Key="SelectedTabBackground" Light="{StaticResource White}" Dark="#394D66" />
 
 </ResourceDictionary>

@@ -9,17 +9,17 @@
     <VerticalStackLayout Spacing="15">
         <Grid ColumnDefinitions="*,auto">
             <Label Text="{Binding Title}" FontAttributes="Bold" />
-            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" Clicked="OnCancel" />
+            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" SemanticProperties.Description="{x:Static og:Strings.Cancel}" Clicked="OnCancel" />
         </Grid>
         <Label Text="{Binding Message}" />
         <BoxView HeightRequest="1" Margin="-15,0" />
         <Grid ColumnDefinitions="*,auto,*" Margin="-15">
             <Button Grid.Column="0" StyleClass="Secondary" Text="{x:Static og:Strings.Cancel}" BorderWidth="0" Clicked="OnCancel" />
             <BoxView Grid.Column="1" WidthRequest="1" VerticalOptions="Fill" />
-            <Button Grid.Column="2" Text="{Binding AcceptText}" TextColor="#5676e7" BackgroundColor="Transparent" Clicked="OnAccept">
+            <Button Grid.Column="2" Text="{Binding AcceptText}" TextColor="{toolkit:AppThemeResource Link}" BackgroundColor="{AppThemeBinding Light=Transparent, Dark=Transparent}" Clicked="OnAccept">
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsDanger}" Value="True">
-                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>

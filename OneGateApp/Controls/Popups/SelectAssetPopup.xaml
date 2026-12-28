@@ -14,7 +14,7 @@
     <VerticalStackLayout Spacing="15">
         <Grid ColumnDefinitions="*,auto">
             <Label Text="{x:Static og:Strings.SelectAsset}" FontAttributes="Bold" />
-            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" Clicked="OnCancel" />
+            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" SemanticProperties.Description="{x:Static og:Strings.Cancel}" Clicked="OnCancel" />
         </Grid>
         <SearchBar Placeholder="{x:Static og:Strings.Search}" ios:SearchBar.SearchBarStyle="Minimal" TextChanged="OnSearch" />
         <CollectionView ItemsSource="{Binding Assets}" HeightRequest="320">

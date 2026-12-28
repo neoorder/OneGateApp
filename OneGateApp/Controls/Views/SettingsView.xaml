@@ -25,7 +25,7 @@
                     <Label Grid.Column="0" Text="{Binding Name}" FontSize="16" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding IsDanger}" Value="True">
-                                <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
