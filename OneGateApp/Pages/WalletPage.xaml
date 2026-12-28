@@ -13,7 +13,7 @@
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
-        <ToolbarItem Order="Primary" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
+        <ToolbarItem Order="Primary" Text="{x:Static og:Strings.ScanQRCode}" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
     </ContentPage.ToolbarItems>
     <RefreshView Margin="20,8" IsRefreshing="{Binding LoadingService.IsReloading}" Command="{Binding LoadingService}">
         <ScrollView>
@@ -32,7 +32,7 @@
                                 <Grid ColumnDefinitions="*,auto">
                                     <HorizontalStackLayout Spacing="8">
                                         <Label Text="{Binding Wallet.Name}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
-                                        <Button StyleClass="Icon" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="20" Padding="8,4" Clicked="OnToggleShowBalance" />
+                                        <Button StyleClass="Icon" SemanticProperties.Description="{x:Static og:Strings.ToggleBalanceVisibility}" ToolTipProperties.Text="{x:Static og:Strings.ToggleBalanceVisibility}" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="20" Padding="8,4" Clicked="OnToggleShowBalance" />
                                     </HorizontalStackLayout>
                                     <Button Grid.Column="1" StyleClass="Icon" Text="&#xe64f;" SemanticProperties.Description="{x:Static og:Strings.WalletSettings}" ToolTipProperties.Text="{x:Static og:Strings.WalletSettings}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="22" Padding="8,4" Command="{x:Static og:Commands.GotoPage}" CommandParameter="//wallet/details" />
                                 </Grid>

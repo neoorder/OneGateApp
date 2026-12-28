@@ -19,9 +19,21 @@ static class Workarounds
         });
     }
 
-    // MAUI sets the text color of primary toolbar buttons only when it creates them.
-    public static void FixToolbarTextColor()
+    public static void FixToolbar()
     {
+        // Keep the names for assistive technology without displacing the page title in a narrow window.
+        Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(Toolbar.ToolbarItems), (handler, _) =>
+        {
+            if (handler.PlatformView is not Microsoft.UI.Xaml.Controls.CommandBar bar) return;
+            foreach (var button in bar.PrimaryCommands.OfType<Microsoft.UI.Xaml.Controls.AppBarButton>())
+            {
+                if (button.DataContext is not ToolbarItem { IconImageSource: not null, Parent: Pages.DAppDetailsPage or Pages.LaunchDAppPage }) continue;
+                button.LabelPosition = Microsoft.UI.Xaml.Controls.CommandBarLabelPosition.Collapsed;
+                button.Width = 44;
+            }
+        });
+
+        // MAUI sets the text color of primary toolbar buttons only when it creates them.
         Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(Toolbar.BarTextColor), (handler, view) =>
         {
             if (view is Toolbar toolbar && toolbar.ToolbarItems?.Any(item =>

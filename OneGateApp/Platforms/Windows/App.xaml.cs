@@ -69,7 +69,7 @@ public partial class App : MauiWinUIApplication
     {
         MauiApp app = MauiProgram.CreateMauiApp();
         Workarounds.FixPickerHandler();
-        Workarounds.FixToolbarTextColor();
+        Workarounds.FixToolbar();
         var arguments = activation ?? AppInstance.GetCurrent().GetActivatedEventArgs();
         if (arguments.Kind == ExtendedActivationKind.Protocol && arguments.Data is Windows.ApplicationModel.Activation.ProtocolActivatedEventArgs protocol)
         {

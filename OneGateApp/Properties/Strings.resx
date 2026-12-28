@@ -294,6 +294,15 @@
   <data name="Introduction" xml:space="preserve">
     <value>Description</value>
   </data>
+  <data name="ToggleFavorite" xml:space="preserve">
+    <value>Add or remove favorite</value>
+  </data>
+  <data name="CreateShortcut" xml:space="preserve">
+    <value>Create shortcut</value>
+  </data>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Show or hide balance</value>
+  </data>
   <data name="ScanQRCode" xml:space="preserve">
     <value>Scan</value>
   </data>

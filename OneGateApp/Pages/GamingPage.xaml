@@ -11,10 +11,10 @@
         <og:LocalizerConverter x:Key="LocalizerConverter" />
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
-        <ToolbarItem Order="Primary" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
+        <ToolbarItem Order="Primary" Text="{x:Static og:Strings.ScanQRCode}" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
     </ContentPage.ToolbarItems>
     <Shell.SearchHandler>
-        <og:DAppSearchHandler SearchBoxVisibility="Collapsible" ShowsResults="True" DApps="{Binding Games}">
+        <og:DAppSearchHandler QueryIconName="{x:Static og:Strings.Search}" Placeholder="{x:Static og:Strings.Search}" SearchBoxVisibility="Collapsible" ShowsResults="True" DApps="{Binding Games}">
             <og:DAppSearchHandler.ItemTemplate>
                 <DataTemplate x:DataType="og:DApp">
                     <Grid ColumnDefinitions="auto,*" ColumnSpacing="5" Margin="{OnPlatform iOS='20,0', MacCatalyst='20,0', Default='5'}">

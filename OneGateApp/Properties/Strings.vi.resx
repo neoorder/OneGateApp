@@ -294,6 +294,15 @@
   <data name="Introduction" xml:space="preserve">
     <value>Mô tả</value>
   </data>
+  <data name="ToggleFavorite" xml:space="preserve">
+    <value>Thêm vào hoặc xóa khỏi mục yêu thích</value>
+  </data>
+  <data name="CreateShortcut" xml:space="preserve">
+    <value>Tạo lối tắt</value>
+  </data>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Hiện hoặc ẩn số dư</value>
+  </data>
   <data name="ScanQRCode" xml:space="preserve">
     <value>Quét</value>
   </data>
