@@ -619,11 +619,11 @@
                 </Border>
             </Grid>
         </Grid>
-        <ContentView x:Name="messageReaderView" Grid.Column="2" IsVisible="{Binding ShowMessageReader}">
+        <ContentView x:Name="messageReaderView" Grid.Column="2" IsVisible="{Binding ShowMessageReader}"
+                     BackgroundColor="{toolkit:AppThemeResource PageBackground}">
             <ContentView.Resources>
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
-                    <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8"
-                          HorizontalOptions="Fill" BackgroundColor="{toolkit:AppThemeResource PageBackground}">
+                    <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8" HorizontalOptions="Fill">
                         <Image Style="{StaticResource GoogleTranslationAttribution}" IsVisible="{Binding MessageReaderGoogleAttribution}" />
                         <Border Grid.Row="1" StrokeShape="RoundRectangle 12" Padding="12" BackgroundColor="{toolkit:AppThemeResource Panel}">
                             <!-- Re-measure the viewport: Disabled can retain an oversized Editor measurement on Windows. -->
