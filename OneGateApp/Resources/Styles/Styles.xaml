@@ -569,7 +569,6 @@
         <Setter Property="Shell.TabBarForegroundColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="Shell.TabBarTitleColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{toolkit:AppThemeResource Secondary}" />
-        <Setter Property="Shell.FlyoutBackground" Value="{toolkit:AppThemeResource PageBackground}" />
     </Style>
 
     <Style TargetType="NavigationPage">
