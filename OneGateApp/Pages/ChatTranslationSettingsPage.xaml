@@ -7,6 +7,9 @@
              x:DataType="og:ChatTranslationSettingsPage"
              Title="{x:Static og:Strings.ChatTranslation}" SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}" Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

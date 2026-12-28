@@ -9,6 +9,9 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -43,7 +46,7 @@
                         </Grid>
                         <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
                             <Label Text="{Binding Nickname}" IsVisible="{Binding Nickname, Converter={StaticResource HasText}}"
-                                   FontSize="20" FontAttributes="Bold" LineBreakMode="CharacterWrap" />
+                                   StyleClass="ChatProfileName" LineBreakMode="CharacterWrap" />
                             <Grid ColumnDefinitions="*,44" ColumnSpacing="8" IsVisible="{Binding Address, Converter={StaticResource HasText}}">
                                 <Label Text="{Binding Address}" Style="{StaticResource ChatSettingsCaption}" VerticalOptions="Center"
                                        LineBreakMode="MiddleTruncation" MaxLines="1" SemanticProperties.Description="{Binding Address}" />

@@ -9,6 +9,9 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
     </ContentPage.Resources>
@@ -23,7 +26,7 @@
         </og:TabBar>
         <VerticalStackLayout Grid.Row="1" Spacing="8" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}">
             <Label Text="{Binding ErrorText}" StyleClass="Danger" />
-            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" HorizontalOptions="Start" MinimumHeightRequest="44"
+            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary, ChatCommand" HorizontalOptions="Start"
                     IsEnabled="{Binding CanRetry}" Clicked="OnRetryClicked" />
         </VerticalStackLayout>
         <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="Center" IsVisible="{Binding ShowLoading}">
@@ -55,9 +58,9 @@
                                 SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
                         <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,0,0,12"
                               IsVisible="{Binding CanRespond}" IsEnabled="{Binding CanUseRequests, Source={x:Reference Root}}">
-                            <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Padding="8,0"
+                            <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary, ChatCommand"
                                     Clicked="OnIgnoreClicked" CommandParameter="{Binding .}" />
-                            <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction" MinimumHeightRequest="44" Padding="8,0"
+                            <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction, ChatCommand"
                                     Clicked="OnAcceptClicked" CommandParameter="{Binding .}" />
                         </Grid>
                         <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" HeightRequest="1" />

@@ -16,11 +16,12 @@
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsStringNotNullOrWhiteSpaceConverter" />
         <ControlTemplate x:Key="HomeSectionTemplate">
-            <Grid RowDefinitions="*,3" Padding="6,0" BackgroundColor="Transparent">
+            <Grid RowDefinitions="*,2" Padding="8,0" BackgroundColor="Transparent">
                 <VisualStateManager.VisualStateGroups>
                     <VisualStateGroup x:Name="CheckedStates">
                         <VisualState x:Name="Checked">
                             <VisualState.Setters>
+                                <Setter TargetName="sectionLabel" Property="Label.FontAttributes" Value="Bold" />
                                 <Setter TargetName="sectionLabel" Property="Label.TextColor" Value="{Binding BackgroundColor, Source={x:Reference selectionIndicator}, x:DataType=BoxView}" />
                                 <Setter TargetName="selectionIndicator" Property="Opacity" Value="1" />
                             </VisualState.Setters>
@@ -32,8 +33,8 @@
                         </VisualState>
                     </VisualStateGroup>
                 </VisualStateManager.VisualStateGroups>
-                <Label x:Name="sectionLabel" Text="{TemplateBinding Content}" FontSize="14" FontAttributes="Bold" FontFamily="{TemplateBinding FontFamily}" TextColor="{toolkit:AppThemeResource Secondary}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="NoWrap" AutomationProperties.IsInAccessibleTree="False" />
-                <BoxView x:Name="selectionIndicator" Grid.Row="1" WidthRequest="24" HeightRequest="3" HorizontalOptions="Center" BackgroundColor="{toolkit:AppThemeResource Brand}" Opacity="0" InputTransparent="True" />
+                <Label x:Name="sectionLabel" Text="{TemplateBinding Content}" FontSize="14" FontAttributes="{OnPlatform WinUI=None, Default=Bold}" FontFamily="{TemplateBinding FontFamily}" TextColor="{toolkit:AppThemeResource Secondary}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="NoWrap" AutomationProperties.IsInAccessibleTree="False" />
+                <BoxView x:Name="selectionIndicator" Grid.Row="1" WidthRequest="24" HeightRequest="2" HorizontalOptions="Center" BackgroundColor="{toolkit:AppThemeResource Brand}" Opacity="0" InputTransparent="True" />
             </Grid>
         </ControlTemplate>
         <Style x:Key="HomeSectionStyle" TargetType="RadioButton">
@@ -62,7 +63,7 @@
     <Grid Margin="{OnPlatform WinUI='12,6,12,12', Default='20,0'}" Padding="{OnPlatform WinUI='20,16'}">
         <Grid IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 0}}">
             <Border StyleClass="DesktopChatSurface" Margin="-20,-16"
-                    BackgroundColor="{AppThemeBinding Light=#F1F2F2, Dark=#232425}" />
+                    BackgroundColor="{AppThemeBinding Light=#F9FAFA, Dark=#232425}" />
             <ScrollView IsVisible="{Binding IsChatEnabled, Converter={StaticResource InvertedBoolConverter}}">
                 <VerticalStackLayout Spacing="16" Padding="0,32" MaximumWidthRequest="400" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label Text="{x:Static og:Strings.HomeMessagesTitle}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
@@ -99,12 +100,15 @@
             </ScrollView>
             <Grid RowDefinitions="auto,auto,*" IsVisible="{Binding IsChatEnabled}">
                 <Grid ColumnDefinitions="*,auto" ColumnSpacing="8" IsVisible="{Binding IsConversationSearchVisible}" Margin="0,0,0,12">
-                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatField}, Default={toolkit:AppThemeResource TextBox}}" Padding="12,0">
-                        <Entry x:Name="conversationSearch" Text="{Binding ConversationSearchText}" Placeholder="{x:Static og:Strings.Search}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
+                    <Border StyleClass="ChatSearch">
+                        <Grid ColumnDefinitions="auto,*">
+                            <Label StyleClass="Icon" Text="&#xe751;" TextColor="{toolkit:AppThemeResource Secondary}" FontSize="14" VerticalOptions="Center" />
+                            <Entry Grid.Column="1" StyleClass="ChatSearch" x:Name="conversationSearch" Text="{Binding ConversationSearchText}" Placeholder="{x:Static og:Strings.Search}" ClearButtonVisibility="WhileEditing" og:Border.IsVisible="False" />
+                        </Grid>
                     </Border>
-                    <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary" FontSize="13" Padding="10,0"
+                    <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary, ChatFilter"
                             og:ConversationFilter.IsActive="{Binding HasConversationTypeFilter}"
-                            HeightRequest="44" MinimumHeightRequest="44" IsEnabled="{Binding IsChatEnabled}" Clicked="OnConversationFilterClicked"
+                            IsEnabled="{Binding IsChatEnabled}" Clicked="OnConversationFilterClicked"
                             SemanticProperties.Hint="{x:Static og:Strings.ChatConversationFilter}" ToolTipProperties.Text="{x:Static og:Strings.ChatConversationFilter}" />
                 </Grid>
                 <VerticalStackLayout Grid.Row="1" Spacing="0">
@@ -137,7 +141,7 @@
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="og:ChatConversationViewModel">
-                            <Grid x:Name="ConversationRow" ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,auto" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0"
+                            <Grid x:Name="ConversationRow" ColumnDefinitions="{OnPlatform WinUI='46,*,auto', Default='52,*,auto'}" RowDefinitions="auto,auto,auto" ColumnSpacing="8" RowSpacing="{OnPlatform WinUI=3, Default=6}" Padding="{OnPlatform WinUI='0,7,0,0', Default='0,12,0,0'}"
                                   AutomationProperties.IsInAccessibleTree="True" SemanticProperties.Description="{Binding Title}" SemanticProperties.Hint="{Binding Preview}">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Buttons="Primary" CommandParameter="{Binding .}"
@@ -157,16 +161,16 @@
                                                         CommandParameter="{Binding .}" Clicked="OnMarkConversationReadClicked" />
                                     </MenuFlyout>
                                 </FlyoutBase.ContextFlyout>
-                                <Grid Grid.RowSpan="2" WidthRequest="52" HeightRequest="52" VerticalOptions="Center">
-                                    <og:ChatAvatarView StrokeShape="RoundRectangle 12" WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
+                                <Grid Grid.RowSpan="2" WidthRequest="{OnPlatform WinUI=46, Default=52}" HeightRequest="{OnPlatform WinUI=46, Default=52}" VerticalOptions="Center">
+                                    <og:ChatAvatarView StrokeShape="RoundRectangle 10" WidthRequest="{OnPlatform WinUI=38, Default=44}" HeightRequest="{OnPlatform WinUI=38, Default=44}" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                     <og:Badge Count="{Binding UnreadCount}" />
                                 </Grid>
-                                <Label Grid.Column="1" Text="{Binding Title}" FontSize="{OnPlatform WinUI=16, Default=15}" FontAttributes="Bold" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding ListTitle}" StyleClass="ChatListTitle" AutomationProperties.IsInAccessibleTree="False" />
                                 <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                    <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=13, Default=10}" VerticalTextAlignment="Center" />
+                                    <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=11, Default=10}" VerticalTextAlignment="Center" />
                                     <Label Text="{Binding TimeText}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
                                 </HorizontalStackLayout>
-                                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=15, Default=13}" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False">
+                                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="ConversationPreview" FontSize="13" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding ShowSendError}" Value="True">
                                             <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
@@ -184,10 +188,13 @@
         <Grid RowDefinitions="auto,auto,*" IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 1}}">
             <Border Grid.RowSpan="3" StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource DesktopChatPanel}" />
             <Grid RowDefinitions="auto,auto" ColumnDefinitions="*,auto" ColumnSpacing="{OnIdiom Desktop=16, Default=0}">
-                <Border IsVisible="{Binding IsContactSearchVisible}" StrokeShape="RoundRectangle 12" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatField}, Default={toolkit:AppThemeResource TextBox}}" Padding="12,0" Margin="0,0,0,12">
-                    <Entry x:Name="contactSearch" Text="{Binding ContactSearchText}" Placeholder="{x:Static og:Strings.SearchAddressBook}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
+                <Border IsVisible="{Binding IsContactSearchVisible}" StyleClass="ChatSearch" Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="auto,*">
+                        <Label StyleClass="Icon" Text="&#xe751;" TextColor="{toolkit:AppThemeResource Secondary}" FontSize="14" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" StyleClass="ChatSearch" x:Name="contactSearch" Text="{Binding ContactSearchText}" Placeholder="{x:Static og:Strings.SearchAddressBook}" ClearButtonVisibility="WhileEditing" og:Border.IsVisible="False" />
+                    </Grid>
                 </Border>
-                <Button x:Name="contactRequestsButton" Grid.Row="{OnIdiom Desktop=0, Default=1}" Grid.Column="{OnIdiom Desktop=1, Default=0}" Text="{Binding ContactRequestsTitle}" IsVisible="{Binding IsChatEnabled}" StyleClass="Link" HeightRequest="44" HorizontalOptions="Start" Margin="0,0,0,8"
+                <Button x:Name="contactRequestsButton" Grid.Row="{OnIdiom Desktop=0, Default=1}" Grid.Column="{OnIdiom Desktop=1, Default=0}" Text="{Binding ContactRequestsTitle}" IsVisible="{Binding IsChatEnabled}" StyleClass="Link" TextColor="{toolkit:AppThemeResource Brand}" FontSize="{OnPlatform WinUI=13, Default=15}" MinimumHeightRequest="{OnPlatform WinUI=34, Default=44}" HorizontalOptions="Start" Margin="0,0,0,12"
                         Command="{x:Static og:Commands.GotoPage}" CommandParameter="chat-requests" />
             </Grid>
             <VerticalStackLayout Grid.Row="1" Spacing="8" Margin="0,0,0,12" IsVisible="{Binding ContactsError, Converter={StaticResource IsStringNotNullOrWhiteSpaceConverter}}">
@@ -208,9 +215,9 @@
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="og:ContactViewModel">
-                            <Grid ColumnDefinitions="*,44" RowDefinitions="auto,1" ColumnSpacing="8" Padding="0,12,0,0">
-                                <Grid ColumnDefinitions="44,*,auto" ColumnSpacing="12" Padding="0,0,0,12" AutomationProperties.IsInAccessibleTree="True" SemanticProperties.Description="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" SemanticProperties.Hint="{Binding Address}">
-                                    <og:ChatAvatarView StrokeShape="RoundRectangle 12" WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
+                            <Grid ColumnDefinitions="*,44" RowDefinitions="auto,1" ColumnSpacing="8" Padding="{OnPlatform WinUI='0,6,0,0', Default='0,12,0,0'}">
+                                <Grid ColumnDefinitions="{OnPlatform WinUI='38,*,auto', Default='44,*,auto'}" ColumnSpacing="12" Padding="{OnPlatform WinUI='0,0,0,6', Default='0,0,0,12'}" AutomationProperties.IsInAccessibleTree="True" SemanticProperties.Description="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" SemanticProperties.Hint="{Binding Address}">
+                                    <og:ChatAvatarView StrokeShape="RoundRectangle 10" WidthRequest="{OnPlatform WinUI=38, Default=44}" HeightRequest="{OnPlatform WinUI=38, Default=44}" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                     <Grid Grid.Column="1" ColumnDefinitions="*,1.6*" RowDefinitions="auto,auto,auto" ColumnSpacing="16" VerticalOptions="Center">
                                         <VisualStateManager.VisualStateGroups>
                                             <VisualStateGroup>
@@ -244,8 +251,8 @@
                                                 </VisualState>
                                             </VisualStateGroup>
                                         </VisualStateManager.VisualStateGroups>
-                                        <Label x:Name="contactName" Grid.ColumnSpan="2" Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
-                                        <Label x:Name="contactAddress" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0" Text="{Binding Address}" ToolTipProperties.Text="{Binding Address}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=14, Default=12}" VerticalOptions="Center" LineBreakMode="{OnPlatform WinUI=CharacterWrap, Default=MiddleTruncation}" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label x:Name="contactName" Grid.ColumnSpan="2" Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" StyleClass="ChatListTitle" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label x:Name="contactAddress" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,5,0,0" Text="{Binding Address}" ToolTipProperties.Text="{OnPlatform WinUI={Binding Address}, MacCatalyst={Binding Address}}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=13, Default=12}" VerticalOptions="Center" LineBreakMode="{OnPlatform WinUI=CharacterWrap, Default=MiddleTruncation}" AutomationProperties.IsInAccessibleTree="False" />
                                         <Label x:Name="contactNote" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5,0,0" Text="{Binding Note}" StyleClass="Secondary" FontSize="12" LineBreakMode="TailTruncation" IsVisible="{Binding Note, Converter={StaticResource IsStringNotNullOrWhiteSpaceConverter}}" />
                                     </Grid>
                                     <Label Grid.Column="2" Text="{Binding ChatStatus}" IsVisible="{Binding IsContactChatEnabled, Source={x:Reference Root}}" StyleClass="Secondary" FontSize="12" MaximumWidthRequest="104" VerticalOptions="Center" HorizontalTextAlignment="End">
@@ -259,8 +266,8 @@
                                         <TapGestureRecognizer Tapped="OnContactTapped" CommandParameter="{Binding .}" />
                                     </Grid.GestureRecognizers>
                                 </Grid>
-                                <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18" WidthRequest="44" HeightRequest="44" VerticalOptions="Center" Margin="0,0,0,12" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
-                                <BoxView Grid.Row="1" Grid.ColumnSpan="2" HeightRequest="1" Margin="56,0,0,0" />
+                                <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18" WidthRequest="44" HeightRequest="44" VerticalOptions="Center" Margin="{OnPlatform WinUI='0,0,0,6', Default='0,0,0,12'}" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
+                                <BoxView Grid.Row="1" Grid.ColumnSpan="2" HeightRequest="1" Margin="{OnPlatform WinUI='50,0,0,0', Default='56,0,0,0'}" />
                             </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>

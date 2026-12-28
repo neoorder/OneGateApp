@@ -8,6 +8,9 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
@@ -36,13 +39,13 @@
                     <VerticalStackLayout Spacing="16" IsVisible="{Binding Contact, Converter={StaticResource IsNotNullConverter}}">
                         <Border StyleClass="Card">
                             <VerticalStackLayout Spacing="14">
-                                <Grid ColumnDefinitions="60,*" ColumnSpacing="14">
-                                    <og:ChatAvatarView StrokeShape="RoundRectangle 16" WidthRequest="60" HeightRequest="60"
+                                <Grid ColumnDefinitions="52,*" ColumnSpacing="12">
+                                    <og:ChatAvatarView StrokeShape="RoundRectangle 14" WidthRequest="52" HeightRequest="52"
                                                        BackgroundColor="{toolkit:AppThemeResource BrandMuted}" VerticalOptions="Center"
                                                        BindingContext="{Binding Contact}" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                         <Label Text="{Binding Contact.DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}"
-                                               FontSize="20" FontAttributes="Bold" LineBreakMode="CharacterWrap" />
+                                               StyleClass="ChatProfileName" LineBreakMode="CharacterWrap" />
                                         <Label Text="{Binding Contact.ChatStatus, TargetNullValue={x:Static og:Strings.HomeAddressOnly}}"
                                                IsVisible="{Binding IsChatEnabled}" StyleClass="Secondary" FontSize="13" />
                                     </VerticalStackLayout>
@@ -51,7 +54,7 @@
                                 <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
                                     <VerticalStackLayout Spacing="4" VerticalOptions="Center">
                                         <Label Text="{x:Static og:Strings.Address}" StyleClass="Secondary" FontSize="13" />
-                                        <Label Text="{Binding Contact.Address}" LineBreakMode="CharacterWrap" />
+                                        <Label Text="{Binding Contact.Address}" FontSize="13" LineBreakMode="CharacterWrap" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18"
                                             WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
@@ -72,13 +75,20 @@
                                 </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>
-                        <VerticalStackLayout Spacing="12" IsEnabled="{Binding CanNavigate}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" MaximumWidthRequest="{OnPlatform WinUI=276}" IsEnabled="{Binding CanNavigate}">
                             <Grid IsVisible="{Binding IsChatEnabled}">
-                                <Button Text="{x:Static og:Strings.ChatOpen}" StyleClass="ChatAction" IsVisible="{Binding Contact.CanChat}" Clicked="OnChatClicked" />
-                                <Button Text="{Binding Contact.ChatRequestText}" StyleClass="ChatAction" IsVisible="{Binding Contact.CanChat, Converter={StaticResource InvertedBoolConverter}}" Clicked="OnChatClicked" />
+                                <Button Text="{x:Static og:Strings.ChatOpen}" StyleClass="ChatAction, ChatCommand" IsVisible="{Binding Contact.CanChat}" Clicked="OnChatClicked" />
+                                <Button Text="{Binding Contact.ChatRequestText}" StyleClass="ChatAction, ChatCommand" IsVisible="{Binding Contact.CanChat, Converter={StaticResource InvertedBoolConverter}}" Clicked="OnChatClicked" />
                             </Grid>
-                            <Button Text="{x:Static og:Strings.Transfer}" StyleClass="Secondary" Clicked="OnTransferClicked" />
-                        </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="{x:Static og:Strings.Transfer}" StyleClass="Secondary, ChatCommand" Clicked="OnTransferClicked">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsChatEnabled}" Value="False">
+                                        <Setter Property="Grid.Column" Value="0" />
+                                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
                     </VerticalStackLayout>
                 </Grid>
             </ScrollView>

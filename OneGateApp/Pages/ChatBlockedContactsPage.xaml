@@ -7,6 +7,9 @@
              x:DataType="og:ChatBlockedContactsPage"
              Title="{x:Static og:Strings.ChatBlockedContacts}"
              SafeAreaEdges="All" Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <ResourceDictionary Source="../Resources/Styles/ChatSettings.xaml" />
     </ContentPage.Resources>

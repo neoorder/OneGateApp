@@ -8,6 +8,9 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
@@ -38,7 +41,7 @@
             </VerticalStackLayout>
             <VerticalStackLayout Spacing="8" IsVisible="{Binding ShowRequestNote}">
                 <Label Text="{x:Static og:Strings.ChatRequestNote}" StyleClass="Secondary" />
-                <Border StyleClass="Field">
+                <Border StyleClass="Field, ChatField">
                     <Editor Text="{Binding Note}" AutoSize="TextChanges" MinimumHeightRequest="80" MaxLength="1024"
                             IsReadOnly="{Binding CanEditNote, Converter={StaticResource Not}}" og:Border.IsVisible="False"
                             SemanticProperties.Description="{x:Static og:Strings.ChatRequestNote}" />
@@ -46,18 +49,18 @@
                 <Label Text="{x:Static og:Strings.ChatRequestNoteHint}" FontSize="12" StyleClass="Secondary" />
             </VerticalStackLayout>
             <Label Text="{Binding ErrorText}" StyleClass="Danger" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
-            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" HorizontalOptions="Start" MinimumHeightRequest="44"
+            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary, ChatCommand" HorizontalOptions="Start"
                     IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" IsEnabled="{Binding CanRetry}" Clicked="OnRetryClicked" />
             <HorizontalStackLayout Spacing="10" HorizontalOptions="Center" IsVisible="{Binding ShowLoading}">
                 <ActivityIndicator WidthRequest="20" HeightRequest="20" IsRunning="{Binding ShowLoading}" />
                 <Label Text="{Binding BusyText}" StyleClass="Secondary" VerticalTextAlignment="Center" />
             </HorizontalStackLayout>
-            <Button Text="{Binding SendText}" StyleClass="ChatAction" IsVisible="{Binding ShowSend}" IsEnabled="{Binding CanSend}" Clicked="OnSendClicked" />
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding HasIncomingRequest}" IsEnabled="{Binding CanRespond}">
-                <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Clicked="OnIgnoreClicked" />
-                <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction" MinimumHeightRequest="44" Clicked="OnAcceptClicked" />
+            <Button Text="{Binding SendText}" StyleClass="ChatAction, ChatCommand" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" IsVisible="{Binding ShowSend}" IsEnabled="{Binding CanSend}" Clicked="OnSendClicked" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" MaximumWidthRequest="{OnPlatform WinUI=276}" IsVisible="{Binding HasIncomingRequest}" IsEnabled="{Binding CanRespond}">
+                <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary, ChatCommand" Clicked="OnIgnoreClicked" />
+                <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction, ChatCommand" Clicked="OnAcceptClicked" />
             </Grid>
-            <Button Text="{x:Static og:Strings.ChatOpen}" StyleClass="ChatAction" IsVisible="{Binding CanOpenChat}" IsEnabled="{Binding CanUseDetails}"
+            <Button Text="{x:Static og:Strings.ChatOpen}" StyleClass="ChatAction, ChatCommand" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" IsVisible="{Binding CanOpenChat}" IsEnabled="{Binding CanUseDetails}"
                     Clicked="OnOpenChatClicked" />
         </VerticalStackLayout>
     </ScrollView>
