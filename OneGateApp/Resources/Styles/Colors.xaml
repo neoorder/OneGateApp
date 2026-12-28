@@ -23,8 +23,8 @@
     <Color x:Key="WalletCardEnd">#0BA878</Color>
 
     <toolkit:AppThemeColor x:Key="Primary" Light="{StaticResource Black}" Dark="#F4F7FB" />
-    <toolkit:AppThemeColor x:Key="Secondary" Light="#5A6576" Dark="#B6C3D6" />
-    <toolkit:AppThemeColor x:Key="Tertiary" Light="#636E7D" Dark="#A1B1C7" />
+    <toolkit:AppThemeColor x:Key="Secondary" Light="{OnPlatform WinUI=#23364B, Default=#5A6576}" Dark="#B6C3D6" />
+    <toolkit:AppThemeColor x:Key="Tertiary" Light="{OnPlatform WinUI=#31465C, Default=#636E7D}" Dark="#A1B1C7" />
     <toolkit:AppThemeColor x:Key="Success" Light="#19B36B" Dark="#5CE0A0" />
     <toolkit:AppThemeColor x:Key="Danger" Light="#C53340" Dark="#FF8996" />
     <toolkit:AppThemeColor x:Key="Brand" Light="#007658" Dark="{StaticResource NeoGreenBright}" />
