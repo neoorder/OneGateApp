@@ -9,7 +9,7 @@
         <og:InWalletConverter x:Key="InWalletConverter" />
         <Style TargetType="Label" Class="IntentCaption">
             <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="MaximumWidthRequest" Value="{OnPlatform Android=128}" />
+            <Setter Property="MaximumWidthRequest" Value="{OnPlatform Android=116}" />
         </Style>
         <Style TargetType="Label" Class="IntentIdentifier">
             <Setter Property="HorizontalOptions" Value="End" />
