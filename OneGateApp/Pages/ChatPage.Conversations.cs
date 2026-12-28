@@ -165,7 +165,9 @@ public partial class ChatPage
         if (!UseConversationPane || draftConversation is not { } conversation) return;
         int index = Array.FindIndex(allConversations, p => p.LocalAccountId == conversation.AccountId
             && p.Address == conversation.Address);
-        string? draft = string.IsNullOrWhiteSpace(Draft) ? HasReplyDraft ? Strings.ChatQuotedMessage : null : Draft;
+        string? draft = string.IsNullOrWhiteSpace(Draft)
+            ? HasReplyDraft ? Strings.ChatQuotedMessage : null
+            : ChatMessageContent.FromEditor(Draft).Text;
         var current = index >= 0 ? allConversations[index]
             : new ChatConversationViewModel(conversation.AccountId, conversation.Address, ChatContact?.DisplayName,
                 null, DateTimeOffset.MinValue, 0, null, false);
