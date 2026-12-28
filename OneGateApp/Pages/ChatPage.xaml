@@ -589,7 +589,23 @@
                             </Path.Triggers>
                         </Path>
                     </Grid>
-                    <Button Grid.Column="2" Text="{x:Static og:Strings.ChatSend}" IsEnabled="{Binding CanSend}"
+                    <Grid Grid.Column="2" WidthRequest="44" HeightRequest="48" VerticalOptions="End"
+                          IsVisible="{Binding CanSend, Converter={StaticResource Not}}">
+                        <Button StyleClass="Icon" AutomationId="ChatTransfer" IsEnabled="{Binding CanCompose}"
+                                Clicked="OnTransferClicked" SemanticProperties.Description="{x:Static og:Strings.Transfer}"
+                                ToolTipProperties.Text="{x:Static og:Strings.Transfer}" />
+                        <Path WidthRequest="25" HeightRequest="25" HorizontalOptions="Center" VerticalOptions="Center" Aspect="Uniform"
+                              Stroke="{toolkit:AppThemeResource Primary}" StrokeThickness="1.7" StrokeLineCap="Round"
+                              InputTransparent="True" AutomationProperties.IsInAccessibleTree="False"
+                              Data="M 12,2.5 A 9.5,9.5 0 0 1 12,21.5 A 9.5,9.5 0 0 1 12,2.5 Z M 7.5,12 H 16.5 M 12,7.5 V 16.5">
+                            <Path.Triggers>
+                                <DataTrigger TargetType="Path" Binding="{Binding CanCompose}" Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Path.Triggers>
+                        </Path>
+                    </Grid>
+                    <Button Grid.Column="2" Text="{x:Static og:Strings.ChatSend}" IsEnabled="{Binding CanSend}" IsVisible="{Binding CanSend}"
                             Clicked="OnSendClicked" HeightRequest="48" Padding="16,0" VerticalOptions="End" />
                 </Grid>
                 <Border IsVisible="{Binding IsStickerPickerOpen}" StrokeShape="RoundRectangle 12"

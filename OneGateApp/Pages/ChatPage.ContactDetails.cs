@@ -1,5 +1,7 @@
+using Neo.SmartContract.Native;
 using Neo.Wallets;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Properties;
 
 namespace NeoOrder.OneGate.Pages;
 
@@ -81,6 +83,34 @@ public partial class ChatPage
         {
             if (isVisible && Address == contact.Address) ErrorText = ex.Message;
         }
+        finally
+        {
+            if (isVisible) contactDetailsHistory = null;
+            openingDetails = false;
+        }
+    }
+
+    async void OnTransferClicked(object? sender, EventArgs e)
+    {
+        if (openingDetails || ChatContact is not { } contact) return;
+        string? accountId = localAccountId;
+        var wallet = walletProvider.GetWallet();
+        bool CanTransfer() => CanCompose && !CanSend && !IsChatContentCovered && IsCurrentContact(contact, accountId, wallet);
+        if (!CanTransfer()) return;
+        openingDetails = true;
+        try
+        {
+            string choice = await DisplayActionSheetAsync(Strings.Transfer, Strings.Cancel, null,
+                NativeContract.GAS.Symbol, NativeContract.NEO.Symbol);
+            var asset = choice == NativeContract.GAS.Symbol ? NativeContract.GAS.Hash
+                : choice == NativeContract.NEO.Symbol ? NativeContract.NEO.Hash : null;
+            if (asset is null || !CanTransfer()) return;
+
+            contactDetailsHistory = CaptureContactDetailsHistory();
+            await Shell.Current.GoToAsync("chat-transfer",
+                new ShellNavigationQueryParameters { ["address"] = contact.Address, ["asset"] = asset });
+        }
+        catch (Exception ex) { if (CanTransfer()) ErrorText = ex.Message; }
         finally
         {
             if (isVisible) contactDetailsHistory = null;
