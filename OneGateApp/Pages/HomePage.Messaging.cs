@@ -1,5 +1,7 @@
 using CommunityToolkit.Maui.Extensions;
 using Meshline.Models.Client;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using NeoOrder.OneGate.Controls.Popups;
 using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services.Messaging;
@@ -44,6 +46,11 @@ public partial class HomePage
         }
     } = true;
 
+    static string GetChatErrorMessage(Exception ex, bool localRead) =>
+        ex is SqliteException or DbUpdateException || (localRead && ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            ? Strings.ChatHistoryStorageFailed
+            : ex.Message;
+
     async void LoadChatState()
     {
         chatReloadPending = true;
@@ -63,13 +70,14 @@ public partial class HomePage
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex)
         {
+            string message = GetChatErrorMessage(ex, localRead: true);
             if (IsChatEnabled)
-                ConversationsError = ex.Message;
+                ConversationsError = message;
             else
             {
                 HasChatState = false;
                 ChatAddress = null;
-                ChatError = ex.Message;
+                ChatError = message;
             }
         }
         finally
@@ -126,7 +134,7 @@ public partial class HomePage
         }
         catch (Exception ex)
         {
-            ChatError = ex.Message;
+            ChatError = GetChatErrorMessage(ex, localRead: false);
         }
         finally
         {
@@ -139,7 +147,7 @@ public partial class HomePage
                 HasChatState = false;
                 IsChatEnabled = false;
                 ChatAddress = null;
-                ChatError ??= ex.Message;
+                ChatError ??= GetChatErrorMessage(ex, localRead: true);
             }
             chatActivationCancellation = null;
             IsChatBusy = false;
