@@ -107,8 +107,58 @@ public partial class ChatPage
         }
     } = "";
 
+#if ANDROID
+    void UpdateComposerLayout()
+    {
+        // Leave room for the conversation when the keyboard opens or the phone rotates.
+        double height = chatLayout.Height;
+        bool compact = height < 300 || (IsStickerPickerOpen && height < 540);
+        chatBody.RowSpacing = compact ? 2 : 12;
+        bool narrow = chatLayout.Width < 360;
+        double inset = narrow ? 12 : 20;
+        composerRow.ColumnSpacing = narrow ? 4 : 8;
+        editorBorder.Padding = new Thickness(narrow ? 6 : 10, 0);
+        chatBody.Padding = compact ? new Thickness(inset, 0, inset, 4) : new Thickness(inset, 8, inset, 12);
+        connectionNotice.LineBreakMode = compact ? LineBreakMode.TailTruncation : LineBreakMode.WordWrap;
+        replyTitle.IsVisible = !compact;
+        replyPreview.MaxLines = compact ? 1 : 2;
+        messageEditor.MaximumHeightRequest = compact ? 60 : Math.Clamp(height - 200, 60, 120);
+        stickerChoicesScroll.HeightRequest = Math.Clamp(height - 360, 60, 216);
+
+        // On short, wide screens place the quote beside the editor and the tabs beside the stickers.
+        bool inline = height < 300 && chatLayout.Width >= 480;
+        Grid.SetRow(draftQuote, inline ? 3 : 2);
+        Grid.SetColumnSpan(draftQuote, inline ? 1 : 2);
+        draftQuote.WidthRequest = inline ? Math.Min(160, chatLayout.Width / 4) : -1;
+        draftQuote.Margin = inline ? new Thickness(0, 0, 8, 0) : new Thickness(0, 0, 0, 6);
+        Grid.SetColumnSpan(stickerTabs, inline ? 1 : 2);
+        Grid.SetRow(stickerChoicesScroll, inline ? 0 : 1);
+        Grid.SetColumn(stickerChoicesScroll, inline ? 1 : 0);
+        Grid.SetColumnSpan(stickerChoicesScroll, inline ? 1 : 2);
+    }
+#endif
+
+    void OnMessageEditorSizeChanged(object? sender, EventArgs e)
+    {
+#if ANDROID
+        if (sender is not Editor input || input.Handler?.PlatformView is not global::Android.Widget.EditText editor
+            || editor.Paint is not { } paint) return;
+        float width = (float)(input.Width * DeviceDisplay.Current.MainDisplayInfo.Density)
+            - editor.CompoundPaddingLeft - editor.CompoundPaddingRight;
+        if (width <= 0) return;
+        // Keep hints on one line without limiting drafts or shortening the accessible name.
+        input.Placeholder = paint.MeasureText(Strings.ChatMessagePlaceholder) <= width
+            ? Strings.ChatMessagePlaceholder
+            : global::Android.Text.TextUtils.Ellipsize(Strings.Message, paint, width, global::Android.Text.TextUtils.TruncateAt.End);
+#endif
+    }
+
     void OnChatLayoutSizeChanged(object? sender, EventArgs e)
     {
+#if ANDROID
+        UpdateComposerLayout();
+#endif
+
         // Use the space remaining after the application's navigation sidebar.
         bool usePane = (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
             && chatLayout.Width >= ConversationPaneBreakpoint;

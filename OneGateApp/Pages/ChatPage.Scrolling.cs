@@ -48,6 +48,7 @@ public partial class ChatPage
         ScheduleAnimationRefresh();
         if (translationLayoutPending) { translationStableFrames = 0; return; }
 #if ANDROID
+        if (sender == messageList) NotifyScrollState();
         if (translationViewportSyncRequested && isVisible && HasLoaded && IsMessageListPresented && TryObserveAndroidTranslationLayout())
         {
             translationViewportSyncRequested = false;
@@ -103,7 +104,18 @@ public partial class ChatPage
     }
 
     public bool ShowLatestMessages => IsMessageListPresented && isVisible && IsChatEnabled && HasLoaded && Messages.Count > 0
-        && !translationLayoutPending && !followLatest;
+        && !translationLayoutPending && !followLatest && HasRoomForScrollButton();
+
+    bool HasRoomForScrollButton(bool second = false)
+    {
+#if ANDROID
+        // Floating buttons should never land on the reply preview or editor.
+        return messageList.Height >= (second ? 128 : 64);
+#else
+        return true;
+#endif
+    }
+
     public string LatestMessagesText => newMessageCount > 0
         ? string.Format(Strings.ChatNewMessages, newMessageCount > 99 ? "99+" : newMessageCount.ToString(CultureInfo.CurrentCulture))
         : Strings.ChatBackToLatest;
