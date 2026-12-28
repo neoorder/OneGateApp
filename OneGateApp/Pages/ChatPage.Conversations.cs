@@ -116,6 +116,10 @@ public partial class ChatPage
         {
             conversationListColumn.Width = new GridLength(usePane ? 320 : 0);
             conversationDividerColumn.Width = new GridLength(usePane ? 1 : 0);
+#if WINDOWS
+            if (Shell.GetTitleView(this) is Grid title)
+                title.Padding = new Thickness(conversationListColumn.Width.Value, 0, 0, 0);
+#endif
             if (usePane) EnsureChatView(conversationPane);
             UseConversationPane = usePane;
             OnPropertyChanged(nameof(UseConversationPane));
