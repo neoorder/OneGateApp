@@ -173,7 +173,8 @@ public partial class ChatPage
         {
             // Sending clears the editor before a summary refresh. Preserve the local pending message.
             var pending = messagingService.GetPendingChatMessages(conversation.AccountId, conversation.Address).LastOrDefault();
-            var latest = Messages.MaxBy(p => p.Timestamp);
+            // Match the SDK's local order. A partial page can end before the summary in the same second.
+            var latest = Messages.MaxBy(p => p.LocalSequence);
             if (pending is null && latest is null && !current.HasMessages)
             {
                 if (!current.IsPinned)
@@ -183,7 +184,7 @@ public partial class ChatPage
                 }
                 current = current with { Text = null, UpdatedAt = DateTimeOffset.MinValue };
             }
-            else if (pending?.CreatedAt >= current.LastMessageAt || latest?.Timestamp >= current.LastMessageAt)
+            else if (pending?.CreatedAt >= current.LastMessageAt || latest?.Timestamp > current.LastMessageAt)
             {
                 bool usePending = pending is not null && (latest is null || pending.CreatedAt >= latest.Timestamp);
                 current = current with
