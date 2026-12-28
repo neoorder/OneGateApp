@@ -21,7 +21,7 @@ public partial class ChatPage
     ChatMessageViewModel? initialScrollAnchor;
     int scrollRevision;
 #if WINDOWS
-    (double ExtentHeight, double ViewportHeight)? lastScrollLayout;
+    (double ExtentHeight, double ViewportHeight, double VerticalOffset)? lastScrollLayout;
     NativeScrollViewer? observedScrollViewer;
     long scrollExtentToken;
 #elif ANDROID
@@ -70,22 +70,40 @@ public partial class ChatPage
             StartInitialMessagePresentation();
     }
 
+    bool ShouldFollowLayout()
+    {
+#if WINDOWS
+        // Back to latest remains active until the last row is actually visible.
+        if (explicitBottomScrollRevision == scrollRevision) return true;
+#endif
+        return followLatest;
+    }
+
     void QueueLatestMessageScroll()
     {
-        if (translationLayoutPending || explicitScrollRevision == scrollRevision) return;
-        if (!IsMessageListPresented || !isVisible || !HasLoaded || !followLatest || Messages.Count == 0
-            || !messageList.IsLoaded || messageList.Width <= 0 || messageList.Height <= 0
-            || latestScrollRevision == scrollRevision) return;
+        bool CanScroll() => IsMessageListPresented && isVisible && HasLoaded && ShouldFollowLayout()
+            && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0 && Messages.Count > 0;
+
+        if (translationLayoutPending || explicitScrollRevision == scrollRevision
+            || latestScrollRevision == scrollRevision || !CanScroll()) return;
         int revision = scrollRevision;
         latestScrollRevision = revision;
         Dispatcher.Dispatch(() =>
         {
             if (latestScrollRevision != revision) return;
             latestScrollRevision = null;
-            if (revision == scrollRevision && IsMessageListPresented && isVisible && HasLoaded && followLatest
-                && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0
-                && Messages.LastOrDefault() is { } target)
-                ScrollMessageIntoView(target, scrollToEnd: true);
+            if (revision != scrollRevision || !CanScroll()) return;
+#if WINDOWS
+            // The native offset can move up before MAUI reports the scroll that cancels following.
+            if (HasScrolledUp())
+            {
+                CancelQuoteNavigation();
+                StopFollowingLatest();
+                NotifyScrollState();
+                return;
+            }
+#endif
+            ScrollMessageIntoView(Messages[^1], scrollToEnd: true);
         });
     }
 
@@ -117,32 +135,23 @@ public partial class ChatPage
         if (translationLayoutPending) return;
         if (!IsMessageListPresented || !isVisible || !HasLoaded || Messages.Count == 0 || e.LastVisibleItemIndex < 0) return;
         bool atEnd = IsAtLatestMessage(e.LastVisibleItemIndex);
+        bool scrollingUp = e.VerticalDelta < 0;
         bool layoutChanged = false;
 #if WINDOWS
-        layoutChanged = UpdateScrollLayout(e.VerticalDelta);
-        // The final rows may still be measuring when an explicit jump first reaches the estimated end.
-        if (layoutChanged && !atEnd && explicitBottomScrollRevision == scrollRevision)
-        {
-            if (explicitScrollRevision != scrollRevision)
-                DispatchMessageScroll(Messages[^1], scrollToEnd: true, explicitScroll: true);
-            return;
-        }
+        // A remeasurement can hide the upward movement behind a small positive delta.
+        scrollingUp |= HasScrolledUp();
+        layoutChanged = UpdateScrollLayout(scrollingUp);
         // Resizing or remeasuring rows changes the extent without a user scroll.
-        if (layoutChanged && followLatest && !atEnd)
+        if (layoutChanged && ShouldFollowLayout() && !atEnd)
         {
             QueueLatestMessageScroll();
             return;
         }
 #endif
-        if (e.VerticalDelta < 0 && !layoutChanged)
+        if (scrollingUp && !layoutChanged)
         {
             CancelQuoteNavigation();
-            if (!atEnd)
-            {
-                // Browsing upward cancels queued layout following and message-refresh scrolling.
-                scrollRevision++;
-                latestScrollRevision = null;
-            }
+            if (!atEnd) StopFollowingLatest();
         }
         if (!atEnd && latestScrollRevision == scrollRevision) return;
         if (atEnd)
@@ -165,6 +174,14 @@ public partial class ChatPage
         // Only an upward movement near the start loads another local page. Errors require explicit retry.
         if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
             await LoadEarlierAsync();
+    }
+
+    void StopFollowingLatest()
+    {
+        // Browsing upward cancels queued layout following and message-refresh scrolling.
+        scrollRevision++;
+        latestScrollRevision = null;
+        followLatest = false;
     }
 
     void RecordNewMessages(IEnumerable<ChatMessageViewModel> messages)
@@ -571,18 +588,23 @@ public partial class ChatPage
         });
     }
 
-    bool UpdateScrollLayout(double verticalDelta = 0)
+    bool HasScrolledUp()
+        => observedScrollViewer is { } scroll && lastScrollLayout is { } layout
+            && Math.Abs(layout.ViewportHeight - scroll.ViewportHeight) <= 1
+            && scroll.VerticalOffset < layout.VerticalOffset - 1 && !IsAtScrollEnd(scroll);
+
+    bool UpdateScrollLayout(bool scrollingUp = false)
     {
         if (messageList.Handler?.PlatformView is not NativeListView list
             || FindNativeScrollViewer(list) is not { ViewportHeight: > 0 } scroll) return false;
         ObserveScrollExtent(scroll);
         var previous = lastScrollLayout;
-        lastScrollLayout = (scroll.ExtentHeight, scroll.ViewportHeight);
+        lastScrollLayout = (scroll.ExtentHeight, scroll.ViewportHeight, scroll.VerticalOffset);
         if (previous is not { } layout) return false;
         if (Math.Abs(layout.ViewportHeight - scroll.ViewportHeight) > 1) return true;
         // An upward scroll can remeasure virtualized rows in the same event.
         return Math.Abs(layout.ExtentHeight - scroll.ExtentHeight) > 1
-            && (verticalDelta >= 0 || IsAtScrollEnd(scroll));
+            && (!scrollingUp || IsAtScrollEnd(scroll));
     }
 
     static NativeScrollViewer? FindNativeScrollViewer(Microsoft.UI.Xaml.DependencyObject parent)
