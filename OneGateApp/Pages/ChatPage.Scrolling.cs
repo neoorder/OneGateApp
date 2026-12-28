@@ -113,6 +113,10 @@ public partial class ChatPage
         RefreshChatAnimation();
         if (translationLayoutPending) return;
         if (!IsMessageListPresented || !isVisible || !HasLoaded || Messages.Count == 0 || e.LastVisibleItemIndex < 0) return;
+#if ANDROID
+        // Opening the IME can report a different visible range at zero height without a user scroll.
+        if (messageList.Handler?.PlatformView is not AndroidX.RecyclerView.Widget.RecyclerView { Height: > 0 }) return;
+#endif
         bool atEnd = IsAtLatestMessage(e.LastVisibleItemIndex);
         bool layoutChanged = false;
 #if WINDOWS
