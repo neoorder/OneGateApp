@@ -45,7 +45,7 @@
                             <Label Text="{Binding NicknameText}" FontSize="20" FontAttributes="Bold" LineBreakMode="CharacterWrap">
                                 <Label.Triggers>
                                     <DataTrigger TargetType="Label" Binding="{Binding Nickname, Converter={StaticResource HasText}}" Value="False">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Secondary}" />
+                                        <Setter Property="Opacity" Value="0.75" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>

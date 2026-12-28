@@ -20,7 +20,7 @@
             <Label Text="{x:Static og:Strings.ChatInvitationDescription}" StyleClass="Secondary" />
             <Border x:Name="invitationCard" Padding="16" StrokeShape="RoundRectangle 12" BackgroundColor="White" IsVisible="{Binding HasInvitation}">
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="{Binding Nickname}" TextColor="#111827" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                    <Label Text="{Binding Nickname}" TextColor="{AppThemeBinding Light=#111827, Dark=#111827}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"
                            LineBreakMode="CharacterWrap" IsVisible="{Binding Nickname, Converter={StaticResource HasText}}" />
                     <Grid Padding="12" HorizontalOptions="Center" IsVisible="{Binding CanCopyInvitation}">
                         <zxing:BarcodeGeneratorView Format="QrCode" Value="{Binding InvitationValue}" WidthRequest="228" HeightRequest="228"
@@ -28,12 +28,12 @@
                     </Grid>
                     <VerticalStackLayout Spacing="8">
                         <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
-                            <Label Text="{Binding Address}" TextColor="#111827" LineBreakMode="CharacterWrap" VerticalTextAlignment="Center" />
+                            <Label Text="{Binding Address}" TextColor="{AppThemeBinding Light=#111827, Dark=#111827}" LineBreakMode="CharacterWrap" VerticalTextAlignment="Center" />
                             <Button Grid.Column="1" Text="&#xe664;" StyleClass="Icon, IconSecondary" FontSize="20" Padding="10"
-                                    TextColor="#4B5563" BackgroundColor="Transparent"
+                                    TextColor="{AppThemeBinding Light=#4B5563, Dark=#4B5563}" BackgroundColor="{AppThemeBinding Light=Transparent, Dark=Transparent}"
                                     SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" Clicked="OnCopyAddressClicked" />
                         </Grid>
-                        <Label Text="{Binding ExpiryText}" TextColor="#4B5563" FontSize="12" />
+                        <Label Text="{Binding ExpiryText}" TextColor="{AppThemeBinding Light=#4B5563, Dark=#4B5563}" FontSize="12" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
