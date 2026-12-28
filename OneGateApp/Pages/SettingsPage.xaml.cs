@@ -28,7 +28,21 @@ public partial class SettingsPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (this.ShouldRefresh() || primarySettings.Settings is null || DeviceInfo.Idiom == DeviceIdiom.Desktop)
+        LoadingService.CanExecuteChanged += RefreshWhenIdle;
+        // ShouldRefresh consumes the flag. An in-flight load may already have read the old values.
+        if (!LoadingService.IsLoading && (this.ShouldRefresh() || primarySettings.Settings is null || DeviceInfo.Idiom == DeviceIdiom.Desktop))
+            LoadingService.BeginLoad();
+    }
+
+    protected override void OnDisappearing()
+    {
+        LoadingService.CanExecuteChanged -= RefreshWhenIdle;
+        base.OnDisappearing();
+    }
+
+    void RefreshWhenIdle(object? sender, EventArgs e)
+    {
+        if (!LoadingService.IsLoading && this.ShouldRefresh())
             LoadingService.BeginLoad();
     }
 
