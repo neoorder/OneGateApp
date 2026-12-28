@@ -52,6 +52,13 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Stroke}" />
     </Style>
 
+    <Style TargetType="BoxView" Class="ConversationDivider">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Secondary}" />
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
     <Style TargetType="Button">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Accent}" />
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />

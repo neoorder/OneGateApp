@@ -166,7 +166,7 @@
                                             </VisualStateGroup>
                                         </VisualStateManager.VisualStateGroups>
                                         <!-- Keep touch feedback separate from the row's selected background. -->
-                                        <Grid ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,1" ColumnSpacing="8" RowSpacing="6" Padding="8,12,0,0">
+                                        <Grid ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,auto" ColumnSpacing="8" RowSpacing="6" Padding="8,12,0,0">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Buttons="Primary" CommandParameter="{Binding .}"
                                                                       Command="{OnPlatform Default={Binding Source={x:Reference Root}, Path=OpenConversationCommand, x:DataType=og:ChatPage}, Android={x:Null}, iOS={x:Null}}" />
@@ -195,7 +195,7 @@
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
-                                            <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" HeightRequest="1" Margin="0,6,0,0" />
+                                            <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" StyleClass="ConversationDivider" />
                                         </Grid>
                                     </Grid>
                                 </DataTemplate>
@@ -709,11 +709,11 @@
                                     </CollectionView.EmptyView>
                                     <CollectionView.ItemTemplate>
                                         <DataTemplate x:DataType="og:ChatForwardRecipient">
-                                            <Grid ColumnDefinitions="44,*" RowDefinitions="auto,auto,1" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0">
+                                            <Grid ColumnDefinitions="44,*" RowDefinitions="auto,auto,auto" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0">
                                                 <og:ChatAvatarView Grid.RowSpan="2" StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" WidthRequest="44" HeightRequest="44" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                                 <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" Grid.Column="1" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
                                                 <Label Grid.Row="1" Grid.Column="1" Text="{Binding Address}" FontSize="12" StyleClass="Secondary" LineBreakMode="CharacterWrap" />
-                                                <BoxView Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="1" Margin="0,6,0,0" />
+                                                <BoxView Grid.Row="2" Grid.ColumnSpan="2" StyleClass="ConversationDivider" />
                                             </Grid>
                                         </DataTemplate>
                                     </CollectionView.ItemTemplate>

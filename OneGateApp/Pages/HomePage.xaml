@@ -130,7 +130,7 @@
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="og:ChatConversationViewModel">
-                            <Grid x:Name="ConversationRow" ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,1" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0"
+                            <Grid x:Name="ConversationRow" ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,auto" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0"
                                   AutomationProperties.IsInAccessibleTree="True" SemanticProperties.Description="{Binding Title}" SemanticProperties.Hint="{Binding Preview}">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Buttons="Primary" CommandParameter="{Binding .}"
@@ -166,7 +166,7 @@
                                         </DataTrigger>
                                     </Label.Triggers>
                                 </Label>
-                                <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" HeightRequest="1" Margin="0,6,0,0" />
+                                <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" StyleClass="ConversationDivider" />
                             </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
