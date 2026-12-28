@@ -16,9 +16,9 @@
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="og:SettingEntry">
                 <Grid Margin="5,0,0,0"
-                      HeightRequest="50"
+                      MinimumHeightRequest="50"
                       ColumnDefinitions="auto,*,auto"
-                      ColumnSpacing="20"
+                      ColumnSpacing="12"
                       AutomationProperties.IsInAccessibleTree="True"
                       SemanticProperties.Description="{Binding Name}"
                       SemanticProperties.Hint="{Binding CurrentValue}">

@@ -46,17 +46,6 @@ public partial class SettingsPage : ContentPage
         else primarySettings.Settings = groups;
     }
 
-    void OnSettingsSizeChanged(object? sender, EventArgs e)
-    {
-        if (DeviceInfo.Idiom != DeviceIdiom.Desktop || sender is not Grid grid) return;
-        bool wide = grid.Width >= 820;
-        if (wide == (Grid.GetRow(otherPanel) == 0)) return;
-        Grid.SetColumnSpan(primaryPanel, wide ? 1 : 2);
-        Grid.SetColumnSpan(otherPanel, wide ? 1 : 2);
-        Grid.SetColumn(otherPanel, wide ? 1 : 0);
-        Grid.SetRow(otherPanel, wide ? 0 : 1);
-    }
-
     async IAsyncEnumerable<(string GroupName, SettingEntry Entry)> GetAllSettingEntries()
     {
         yield return (Strings.General, new SettingEntry(Strings.Language)
