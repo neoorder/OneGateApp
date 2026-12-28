@@ -231,8 +231,8 @@
                 <Button Grid.Column="2" Text="{x:Static og:Strings.Cancel}" StyleClass="Link" MinimumHeightRequest="44"
                         IsVisible="{Binding CanCancelQuoteNavigation}" Clicked="OnCancelQuoteNavigationClicked" />
             </Grid>
-            <CollectionView x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
-                            ItemsUpdatingScrollMode="{OnPlatform Default=KeepScrollOffset, Android=KeepItemsInView}" Scrolled="OnMessagesScrolled"
+            <og:ChatMessageList x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
+                            ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
                             Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
                             InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
                             AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
@@ -520,7 +520,7 @@
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
-            </CollectionView>
+            </og:ChatMessageList>
             <VerticalStackLayout Grid.Row="2" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,0,8" Spacing="6">
                 <Button Text="{Binding QuoteReturnText}" IsVisible="{Binding ShowQuoteReturn}"
                         Clicked="OnQuoteReturnClicked" HorizontalOptions="End" MinimumHeightRequest="44"
