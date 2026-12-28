@@ -234,9 +234,16 @@ public partial class SendPage : ContentPage, IQueryAttributable
 
     void OnValidateAmount(object? sender, CustomValidationEventArgs e)
     {
-        e.IsValid = SelectedAsset is not null
-            && TokenAmount.TryParse(e.Value as string, SelectedAsset.Token.Decimals, out var amount)
-            && amount > 0 && amount <= SelectedAsset.Balance;
+        if (SelectedAsset is null || !TokenAmount.TryParse(e.Value as string, SelectedAsset.Token.Decimals, out var amount))
+        {
+            e.IsValid = false;
+            e.ErrorMessage = Strings.DefaultValidatorErrorMessage;
+        }
+        else if (amount <= 0 || amount > SelectedAsset.Balance)
+        {
+            e.IsValid = false;
+            e.ErrorMessage = Strings.DefaultOutOfRangeErrorMessage;
+        }
     }
 
     async void OnSubmitted(object? sender, EventArgs e)
