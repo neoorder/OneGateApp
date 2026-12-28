@@ -4,6 +4,7 @@
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.HomePage"
+             StyleClass="ChatWorkspace"
              x:Name="Root"
              Title="{x:Static og:Strings.Home}"
              BindingContext="{Binding Source={RelativeSource Self}}">
@@ -61,7 +62,7 @@
     <Grid Margin="{OnPlatform WinUI='12,6,12,12', Default='20,0'}" Padding="{OnPlatform WinUI='20,16'}">
         <Grid IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 0}}">
             <Border StyleClass="DesktopChatSurface" Margin="-20,-16"
-                    Background="{AppThemeBinding Light={StaticResource WorkspaceLight}, Dark={StaticResource WorkspaceDark}}" />
+                    BackgroundColor="{AppThemeBinding Light=#F1F2F2, Dark=#232425}" />
             <ScrollView IsVisible="{Binding IsChatEnabled, Converter={StaticResource InvertedBoolConverter}}">
                 <VerticalStackLayout Spacing="16" Padding="0,32" MaximumWidthRequest="400" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label Text="{x:Static og:Strings.HomeMessagesTitle}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
@@ -98,7 +99,7 @@
             </ScrollView>
             <Grid RowDefinitions="auto,auto,*" IsVisible="{Binding IsChatEnabled}">
                 <Grid ColumnDefinitions="*,auto" ColumnSpacing="8" IsVisible="{Binding IsConversationSearchVisible}" Margin="0,0,0,12">
-                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="12,0">
+                    <Border StrokeShape="RoundRectangle 12" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatField}, Default={toolkit:AppThemeResource TextBox}}" Padding="12,0">
                         <Entry x:Name="conversationSearch" Text="{Binding ConversationSearchText}" Placeholder="{x:Static og:Strings.Search}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
                     </Border>
                     <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary" FontSize="13" Padding="10,0"
@@ -188,8 +189,8 @@
             </Grid>
         </Grid>
         <Grid RowDefinitions="auto,auto,auto,*" IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 1}}">
-            <Border Grid.RowSpan="4" StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource Panel}" />
-            <Border IsVisible="{Binding IsContactSearchVisible}" StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="12,0" Margin="0,0,0,12">
+            <Border Grid.RowSpan="4" StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource DesktopChatPanel}" />
+            <Border IsVisible="{Binding IsContactSearchVisible}" StrokeShape="RoundRectangle 12" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatField}, Default={toolkit:AppThemeResource TextBox}}" Padding="12,0" Margin="0,0,0,12">
                 <Entry x:Name="contactSearch" Text="{Binding ContactSearchText}" Placeholder="{x:Static og:Strings.SearchAddressBook}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
             </Border>
             <Button Grid.Row="1" Text="{Binding ContactRequestsTitle}" IsVisible="{Binding IsChatEnabled}" StyleClass="Link" HeightRequest="44" HorizontalOptions="Start" Margin="0,0,0,8"
@@ -236,7 +237,7 @@
             </RefreshView>
             <ActivityIndicator Grid.Row="3" IsRunning="{Binding ShowContactsLoading}" IsVisible="{Binding ShowContactsLoading}" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,12" InputTransparent="True" />
         </Grid>
-        <Border StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource PanelAlt}"
+        <Border StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{AppThemeBinding Light=#E6ECEA, Dark=#192121}"
                 IsVisible="{OnPlatform WinUI={Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 2}}, Default=False}" />
         <RefreshView IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 2}}" IsRefreshing="{Binding LoadingService.IsReloading}" Command="{Binding LoadingService}">
             <CollectionView ItemsSource="{Binding News}" EmptyView="{x:Static og:Strings.DefaultEmptyViewMessage}" MinimumHeightRequest="20" SelectionMode="Single" SizeChanged="OnNewsSizeChanged">

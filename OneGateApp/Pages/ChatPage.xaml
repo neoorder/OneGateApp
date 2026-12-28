@@ -5,6 +5,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.ChatPage"
              x:DataType="og:ChatPage"
+             StyleClass="ChatWorkspace"
              x:Name="Root"
              Title="{Binding DisplayName}"
              SafeAreaEdges="All"
@@ -101,9 +102,9 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Border Grid.ColumnSpan="3" StyleClass="DesktopChatSurface"
-                Background="{AppThemeBinding Light={StaticResource WorkspaceLight}, Dark={StaticResource WorkspaceDark}}" />
+                BackgroundColor="{AppThemeBinding Light=#EDEDED, Dark=#1A1B1C}" />
         <Border IsVisible="{OnPlatform WinUI={Binding UseConversationPane}, Default=False}" InputTransparent="True"
-                BackgroundColor="{toolkit:AppThemeResource Panel}" StrokeThickness="0" StrokeShape="RoundRectangle 18,0,18,0" />
+                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#252627}" StrokeThickness="0" StrokeShape="RoundRectangle 18,0,18,0" />
         <ContentView x:Name="conversationPane" IsVisible="{Binding UseConversationPane}" Margin="{OnPlatform WinUI='0,8'}">
             <ContentView.Resources>
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
@@ -534,8 +535,8 @@
                         Padding="14,8" FontSize="13" CornerRadius="22" />
             </VerticalStackLayout>
             <Border Grid.Row="3" IsVisible="{OnPlatform WinUI=True, Default=False}" InputTransparent="True"
-                    Margin="-16,-8,-16,-8" StrokeThickness="1" Stroke="{toolkit:AppThemeResource Stroke}"
-                    StrokeShape="RoundRectangle 15" BackgroundColor="{toolkit:AppThemeResource Panel}" />
+                    Margin="-16,-8,-16,-8" StrokeThickness="1" Stroke="{AppThemeBinding Light=#DFE0DF, Dark=#3A3C3A}"
+                    StrokeShape="RoundRectangle 15" BackgroundColor="{toolkit:AppThemeResource DesktopChatPanel}" />
             <VerticalStackLayout Grid.Row="3" Spacing="8" IsVisible="{Binding ShowContactRequired}">
                 <Label Text="{x:Static og:Strings.ChatContactRequired}" StyleClass="Secondary" />
                 <Button Text="{Binding ChatContact.ChatRequestText}" Clicked="OnRequestChatClicked" MinimumHeightRequest="44" />

@@ -558,23 +558,21 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
     </Style>
 
-    <LinearGradientBrush x:Key="WorkspaceLight" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#D4EFE8" Offset="0" />
-        <GradientStop Color="#EDF5F7" Offset="0.52" />
-        <GradientStop Color="#D7E6F8" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="WorkspaceDark" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0F2C34" Offset="0" />
-        <GradientStop Color="#131F30" Offset="0.52" />
-        <GradientStop Color="#252D48" Offset="1" />
-    </LinearGradientBrush>
+    <toolkit:AppThemeColor x:Key="DesktopChatChrome" Light="#F7F7F7" Dark="#202122" />
+    <toolkit:AppThemeColor x:Key="DesktopChatPanel" Light="#FFFFFF" Dark="#303132" />
+    <toolkit:AppThemeColor x:Key="DesktopChatField" Light="#ECEDED" Dark="#373839" />
+
+    <Style Class="ChatWorkspace" TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatChrome}, Default={toolkit:AppThemeResource PageBackground}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatChrome}, Default={toolkit:AppThemeResource PageBackground}}" />
+    </Style>
 
     <Style Class="DesktopChatSurface" TargetType="Border">
         <Setter Property="IsVisible" Value="{OnPlatform WinUI=True, Default=False}" />
         <Setter Property="InputTransparent" Value="True" />
         <Setter Property="StrokeShape" Value="RoundRectangle 18" />
         <Setter Property="StrokeThickness" Value="1" />
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Stroke}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light=#DCDCDC, Dark=#333333}" />
     </Style>
 
     <Style Class="ChatTime" TargetType="Label">
