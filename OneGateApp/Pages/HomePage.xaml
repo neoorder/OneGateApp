@@ -13,6 +13,7 @@
         <toolkit:CompareConverter x:Key="CompactInbox" ComparisonOperator="Smaller" ComparingValue="{StaticResource IllustratedEmptyHeight}" />
         <toolkit:MathExpressionConverter x:Key="MathExpressionConverter" />
         <toolkit:IsEqualConverter x:Key="IsEqualConverter" />
+        <toolkit:IntToBoolConverter x:Key="HasBanners" />
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="IsStringNotNullOrWhiteSpaceConverter" />
         <ControlTemplate x:Key="HomeSectionTemplate">
@@ -280,7 +281,8 @@
         <RefreshView IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 2}}" IsRefreshing="{Binding LoadingService.IsReloading}" Command="{Binding LoadingService}">
             <CollectionView ItemsSource="{Binding News}" EmptyView="{x:Static og:Strings.DefaultEmptyViewMessage}" MinimumHeightRequest="20" SelectionMode="Single" SizeChanged="OnNewsSizeChanged">
                 <CollectionView.Header>
-                    <VerticalStackLayout Spacing="20" Padding="{OnPlatform iOS='0,0,0,20', Default='0'}">
+                    <VerticalStackLayout IsVisible="{Binding Banners.Count, Converter={StaticResource HasBanners}}"
+                                         Spacing="20" Padding="{OnPlatform iOS='0,0,0,20', Default='0'}">
                         <!-- There are some issues with CarouselView on WinUI, so we disable looping on that platform to prevent potential crashes. -->
                         <CarouselView x:Name="carouselView" Loop="{OnPlatform WinUI=False, Default=True}" ItemsSource="{Binding Banners}" IndicatorView="indicatorView" HeightRequest="{Binding Width, Source={RelativeSource AncestorType={x:Type RefreshView}}, Converter={StaticResource MathExpressionConverter}, ConverterParameter='x / 2'}" MaximumHeightRequest="300">
                             <CarouselView.ItemTemplate>
@@ -304,8 +306,9 @@
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="og:News">
-                        <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto" ColumnSpacing="10">
-                            <Image Grid.RowSpan="2" Aspect="AspectFill" WidthRequest="112" HeightRequest="63">
+                        <Grid ColumnDefinitions="auto,*" RowDefinitions="auto,auto" MinimumHeightRequest="44">
+                            <Image Grid.RowSpan="2" Aspect="AspectFill" WidthRequest="112" HeightRequest="63" Margin="0,0,10,0"
+                                   IsVisible="{Binding ImageUrl, Converter={StaticResource IsStringNotNullOrWhiteSpaceConverter}}">
                                 <Image.Source>
                                     <UriImageSource Uri="{Binding ImageUrl}" CacheValidity="90:00:00:00" />
                                 </Image.Source>
