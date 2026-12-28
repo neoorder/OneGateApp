@@ -11,7 +11,7 @@
     <Grid RowDefinitions="auto,*,auto,auto" RowSpacing="15" MaximumWidthRequest="450" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:SendTransactionPopup}}}">
         <Grid ColumnDefinitions="*,auto">
             <Label Text="{Binding Title}" FontAttributes="Bold" />
-            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" Clicked="OnCancel" />
+            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" SemanticProperties.Description="{x:Static og:Strings.Cancel}" Clicked="OnCancel" />
         </Grid>
         <ScrollView Grid.Row="1" MaximumHeightRequest="400">
             <VerticalStackLayout Spacing="15">
@@ -42,7 +42,7 @@
         <FlexLayout Grid.Row="3" Wrap="Wrap" Margin="-15">
             <Button FlexLayout.Grow="1" StyleClass="Secondary" Text="{x:Static og:Strings.Cancel}" BorderWidth="0" Clicked="OnCancel" />
             <BoxView WidthRequest="1" VerticalOptions="Fill" />
-            <og:SpinnerButton FlexLayout.Grow="1" Text="{x:Static og:Strings.Continue}" TextColor="{toolkit:AppThemeResource Link}" ButtonColor="Transparent" Clicked="OnContinue" />
+            <og:SpinnerButton FlexLayout.Grow="1" Text="{x:Static og:Strings.Continue}" TextColor="{toolkit:AppThemeResource Link}" ButtonColor="{AppThemeBinding Light=Transparent, Dark=Transparent}" Clicked="OnContinue" />
         </FlexLayout>
     </Grid>
 </og:MyPopup>
