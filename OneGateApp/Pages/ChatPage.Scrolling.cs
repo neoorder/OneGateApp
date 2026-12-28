@@ -22,6 +22,8 @@ public partial class ChatPage
     int scrollRevision;
 #if WINDOWS
     (double ExtentHeight, double ViewportHeight)? lastScrollLayout;
+    NativeScrollViewer? observedScrollViewer;
+    long scrollExtentToken;
 #elif ANDROID
     Android.Views.ViewTreeObserver? initialPresentationObserver;
     Android.Views.ViewTreeObserver? latestMessageScrollObserver;
@@ -98,6 +100,7 @@ public partial class ChatPage
 #endif
         IsMessageListPresented = false;
 #if WINDOWS
+        ObserveScrollExtent(null);
         lastScrollLayout = null;
 #endif
     }
@@ -116,7 +119,14 @@ public partial class ChatPage
         bool atEnd = IsAtLatestMessage(e.LastVisibleItemIndex);
         bool layoutChanged = false;
 #if WINDOWS
-        layoutChanged = UpdateScrollLayout();
+        layoutChanged = UpdateScrollLayout(e.VerticalDelta);
+        // The final rows may still be measuring when an explicit jump first reaches the estimated end.
+        if (layoutChanged && !atEnd && explicitBottomScrollRevision == scrollRevision)
+        {
+            if (explicitScrollRevision != scrollRevision)
+                DispatchMessageScroll(Messages[^1], scrollToEnd: true, explicitScroll: true);
+            return;
+        }
         // Resizing or remeasuring rows changes the extent without a user scroll.
         if (layoutChanged && followLatest && !atEnd)
         {
@@ -371,7 +381,7 @@ public partial class ChatPage
         // A partly visible final bubble does not mean the scrollbar is at the bottom.
         return messageList.Handler?.PlatformView is NativeListView list
             && FindNativeScrollViewer(list) is { ViewportHeight: > 0 } scroll
-            && scroll.ScrollableHeight - scroll.VerticalOffset <= 1;
+            && IsAtScrollEnd(scroll);
 #elif ANDROID
         // The final row may be taller than the viewport; seeing its top is not reaching its end.
         return messageList.Handler?.PlatformView is AndroidX.RecyclerView.Widget.RecyclerView { IsLaidOut: true, Height: > 0 } list
@@ -545,15 +555,34 @@ public partial class ChatPage
 #endif
 
 #if WINDOWS
-    bool UpdateScrollLayout()
+    static bool IsAtScrollEnd(NativeScrollViewer scroll)
+        => scroll.ScrollableHeight - scroll.VerticalOffset <= 1;
+
+    void ObserveScrollExtent(NativeScrollViewer? scroll)
+    {
+        if (ReferenceEquals(observedScrollViewer, scroll)) return;
+        observedScrollViewer?.UnregisterPropertyChangedCallback(NativeScrollViewer.ExtentHeightProperty, scrollExtentToken);
+        observedScrollViewer = scroll;
+        if (scroll is null) return;
+        // A realized row can grow without raising MAUI SizeChanged or changing the scroll offset.
+        scrollExtentToken = scroll.RegisterPropertyChangedCallback(NativeScrollViewer.ExtentHeightProperty, (_, _) =>
+        {
+            if (!IsAtScrollEnd(scroll)) QueueLatestMessageScroll();
+        });
+    }
+
+    bool UpdateScrollLayout(double verticalDelta = 0)
     {
         if (messageList.Handler?.PlatformView is not NativeListView list
             || FindNativeScrollViewer(list) is not { ViewportHeight: > 0 } scroll) return false;
-        bool changed = lastScrollLayout is { } previous
-            && (Math.Abs(previous.ExtentHeight - scroll.ExtentHeight) > 1
-                || Math.Abs(previous.ViewportHeight - scroll.ViewportHeight) > 1);
+        ObserveScrollExtent(scroll);
+        var previous = lastScrollLayout;
         lastScrollLayout = (scroll.ExtentHeight, scroll.ViewportHeight);
-        return changed;
+        if (previous is not { } layout) return false;
+        if (Math.Abs(layout.ViewportHeight - scroll.ViewportHeight) > 1) return true;
+        // An upward scroll can remeasure virtualized rows in the same event.
+        return Math.Abs(layout.ExtentHeight - scroll.ExtentHeight) > 1
+            && (verticalDelta >= 0 || IsAtScrollEnd(scroll));
     }
 
     static NativeScrollViewer? FindNativeScrollViewer(Microsoft.UI.Xaml.DependencyObject parent)
