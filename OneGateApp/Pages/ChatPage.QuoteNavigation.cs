@@ -208,7 +208,8 @@ public partial class ChatPage
         ChatMessageViewModel Anchor, MessageRef? Fallback);
 
     public bool ShowQuoteReturn => isVisible && IsChatEnabled && HasLoaded
-        && (CanReturnToMessageSearch || quoteReturnPosition is not null);
+        && (CanReturnToMessageSearch || quoteReturnPosition is not null)
+        && HasRoomForScrollButton(ShowLatestMessages);
     public string QuoteReturnText => CanReturnToMessageSearch ? Strings.ChatReturnToSearchResults : Strings.ChatReturnToPosition;
 
     QuoteReturnPosition? CaptureQuoteReturnPosition()

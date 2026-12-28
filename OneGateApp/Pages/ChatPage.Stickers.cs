@@ -23,6 +23,9 @@ public partial class ChatPage
         {
             if (field == value) return;
             field = value;
+#if ANDROID
+            UpdateComposerLayout();
+#endif
             OnPropertyChanged();
         }
     }
@@ -119,49 +122,64 @@ public partial class ChatPage
 
     Grid BuildGifChoices()
     {
-        const int gifColumns = 5;
         Grid choices = new() { ColumnSpacing = 4, RowSpacing = 4 };
-        for (int column = 0; column < gifColumns; column++)
-            choices.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-
         foreach (var item in ChatStickerPack.Gifs)
         {
             ImageButton sticker = new() { Source = item.Cover, Aspect = Aspect.AspectFit, Padding = 5,
                 HeightRequest = 60, MinimumWidthRequest = 0 };
             sticker.Clicked += (_, _) => SendStickerFromPicker(item);
             SetStickerChoiceLabel(sticker, Strings.ResourceManager.GetString(item.NameResource) ?? item.Fallback);
-            int index = choices.Children.Count;
-            int column = index % gifColumns;
-            if (column == 0) choices.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            Grid.SetRow(sticker, index / gifColumns);
-            Grid.SetColumn(sticker, column);
             choices.Children.Add(sticker);
         }
+        ArrangeStickerChoices(choices, 5, GridLength.Auto);
         return choices;
     }
 
     Grid BuildEmojiChoices()
     {
-        const int emojiColumns = 8;
         Grid choices = new() { ColumnSpacing = 2, RowSpacing = 4 };
-        for (int column = 0; column < emojiColumns; column++)
-            choices.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-
         foreach (var item in ChatStickerPack.Emoji)
         {
             Button emoji = new() { FontFamily = ChatStickerPack.FontFamily, FontSize = 26, FontAttributes = FontAttributes.None,
                 FontAutoScalingEnabled = false, Text = item.Glyph.ToString(), StyleClass = ["Secondary"], Padding = 0,
                 MinimumWidthRequest = 0 };
             emoji.Clicked += (_, _) => InsertEmoji(item);
-            int index = choices.Children.Count;
-            int column = index % emojiColumns;
-            if (column == 0) choices.RowDefinitions.Add(new RowDefinition(new GridLength(48)));
-            Grid.SetRow(emoji, index / emojiColumns);
-            Grid.SetColumn(emoji, column);
             SetStickerChoiceLabel(emoji, item.Fallback);
             choices.Children.Add(emoji);
         }
+        ArrangeStickerChoices(choices, 8, new GridLength(48));
         return choices;
+    }
+
+    static void ArrangeStickerChoices(Grid choices, int maxColumns, GridLength rowHeight)
+    {
+        Arrange(maxColumns);
+#if ANDROID
+        // The picker can be narrower than the page when the tabs move alongside it.
+        choices.SizeChanged += (_, _) =>
+        {
+            if (choices.Width <= 0) return;
+            double spacing = choices.ColumnSpacing;
+            int columns = (int)((choices.Width + spacing) / (44 + spacing));
+            Arrange(Math.Clamp(columns, 1, maxColumns));
+        };
+#endif
+
+        void Arrange(int columns)
+        {
+            if (columns == choices.ColumnDefinitions.Count) return;
+            choices.ColumnDefinitions.Clear();
+            choices.RowDefinitions.Clear();
+            for (int i = 0; i < columns; i++)
+                choices.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            for (int i = 0; i < choices.Children.Count; i++)
+            {
+                if (i % columns == 0) choices.RowDefinitions.Add(new RowDefinition(rowHeight));
+                var button = (View)choices.Children[i];
+                Grid.SetRow(button, i / columns);
+                Grid.SetColumn(button, i % columns);
+            }
+        }
     }
 
     static void SetStickerChoiceLabel(View button, string description)

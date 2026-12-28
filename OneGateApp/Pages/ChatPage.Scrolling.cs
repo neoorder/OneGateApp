@@ -43,11 +43,26 @@ public partial class ChatPage
         }
     }
 
+    public bool ShowTimeAboveMessage { get; private set; }
+
     void OnMessagesLayoutChanged(object? sender, EventArgs e)
     {
+#if ANDROID
+        // If the keyboard leaves less than one row, keep the bubble at the bottom of the row.
+        if (sender == messageList)
+        {
+            bool above = messageList.Height is > 0 and < 104;
+            if (ShowTimeAboveMessage != above)
+            {
+                ShowTimeAboveMessage = above;
+                OnPropertyChanged(nameof(ShowTimeAboveMessage));
+            }
+        }
+#endif
         ScheduleAnimationRefresh();
         if (translationLayoutPending) { translationStableFrames = 0; return; }
 #if ANDROID
+        if (sender == messageList) NotifyScrollState();
         if (translationViewportSyncRequested && isVisible && HasLoaded && IsMessageListPresented && TryObserveAndroidTranslationLayout())
         {
             translationViewportSyncRequested = false;
@@ -103,7 +118,18 @@ public partial class ChatPage
     }
 
     public bool ShowLatestMessages => IsMessageListPresented && isVisible && IsChatEnabled && HasLoaded && Messages.Count > 0
-        && !translationLayoutPending && !followLatest;
+        && !translationLayoutPending && !followLatest && HasRoomForScrollButton();
+
+    bool HasRoomForScrollButton(bool second = false)
+    {
+#if ANDROID
+        // Floating buttons should never land on the reply preview or editor.
+        return messageList.Height >= (second ? 128 : 64);
+#else
+        return true;
+#endif
+    }
+
     public string LatestMessagesText => newMessageCount > 0
         ? string.Format(Strings.ChatNewMessages, newMessageCount > 99 ? "99+" : newMessageCount.ToString(CultureInfo.CurrentCulture))
         : Strings.ChatBackToLatest;

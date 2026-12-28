@@ -1322,8 +1322,8 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Bạn không thể gửi lời mời kết bạn đến địa chỉ của chính mình.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Lời nhắn kèm lời mời kết bạn quá dài. Hãy rút ngắn trước khi gửi.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Lời mời kết bạn</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Lời mời đã nhận</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Lời mời đã gửi</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Đã nhận</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Đã gửi</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Chưa có lời mời kết bạn</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Đang chờ bạn phản hồi</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Xem lời mời</value></data>

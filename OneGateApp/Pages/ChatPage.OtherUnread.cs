@@ -42,7 +42,7 @@ public partial class ChatPage
 
     void OnUnreadVisibilityChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ShowOtherUnread)) UpdateNavigationTitleSpacing();
+        if (e.PropertyName is nameof(ShowOtherUnread) or nameof(Width)) UpdateNavigationTitleSpacing();
     }
 
     void UpdateNavigationTitleSpacing()
@@ -56,6 +56,9 @@ public partial class ChatPage
             float density = container.Resources?.DisplayMetrics?.Density ?? 1;
             container.TranslationX = ShowOtherUnread ? -24 * density : 0;
         }
+#elif WINDOWS
+        if (Shell.GetTitleView(this) is Grid title)
+            title.ColumnDefinitions[0].Width = conversationListColumn.Width;
 #endif
     }
 
