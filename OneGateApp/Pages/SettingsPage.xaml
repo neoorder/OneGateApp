@@ -7,6 +7,13 @@
              Title="{x:Static og:Strings.Settings}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <OnPlatform x:TypeArguments="View">
+            <On Platform="WinUI">
+                <Label Text="{Binding Title}" StyleClass="DesktopSettingsHeading" />
+            </On>
+        </OnPlatform>
+    </Shell.TitleView>
     <ScrollView>
         <FlexLayout Direction="Row" Wrap="Wrap" Margin="{OnIdiom Desktop='10,12', Default=20}" AlignItems="Start" AlignContent="Start">
             <Border x:Name="primaryPanel" FlexLayout.Basis="420" FlexLayout.Grow="1" Margin="{OnIdiom Desktop='5,4', Default=0}" VerticalOptions="Start" StrokeShape="RoundRectangle 12"

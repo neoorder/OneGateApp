@@ -7,6 +7,13 @@
              Title="{x:Static og:Strings.AboutOneGate}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <OnPlatform x:TypeArguments="View">
+            <On Platform="WinUI">
+                <Label Text="{Binding Title}" StyleClass="DesktopSettingsHeading" />
+            </On>
+        </OnPlatform>
+    </Shell.TitleView>
     <Grid RowDefinitions="auto,auto,*" RowSpacing="20" Margin="20">
         <Image Source="logo_vertical.png" WidthRequest="128">
             <Image.Behaviors>
