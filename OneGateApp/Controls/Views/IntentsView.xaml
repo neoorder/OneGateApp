@@ -7,6 +7,14 @@
     <ContentView.Resources>
         <og:AddressConverter x:Key="AddressConverter" />
         <og:InWalletConverter x:Key="InWalletConverter" />
+        <Style TargetType="Label" Class="IntentCaption">
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="MaximumWidthRequest" Value="{OnPlatform Android=128}" />
+        </Style>
+        <Style TargetType="Label" Class="IntentIdentifier">
+            <Setter Property="HorizontalOptions" Value="End" />
+            <Setter Property="LineBreakMode" Value="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" />
+        </Style>
     </ContentView.Resources>
     <VerticalStackLayout Spacing="15" BindableLayout.ItemsSource="{Binding Intents, Source={RelativeSource AncestorType={x:Type og:IntentsView}}}">
         <BindableLayout.ItemTemplateSelector>
@@ -17,25 +25,25 @@
                 <Border StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource Panel}">
                     <VerticalStackLayout Padding="10,0">
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Transfer}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.Transfer}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
                                 <Label Text="{Binding DisplayAmount}" HorizontalOptions="End" />
-                                <Label StyleClass="Secondary" Text="{Binding Asset.Hash}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="Secondary, IntentIdentifier" Text="{Binding Asset.Hash}" />
                             </VerticalStackLayout>
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.From}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.From}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="{Binding From, Converter={StaticResource AddressConverter}}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="IntentIdentifier" Text="{Binding From, Converter={StaticResource AddressConverter}}" />
                                 <Label StyleClass="Secondary" Text="{Binding From, Converter={StaticResource InWalletConverter}}" HorizontalOptions="End" />
                             </VerticalStackLayout>
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.ReceivingAddress}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.ReceivingAddress}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="{Binding To, Converter={StaticResource AddressConverter}}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="IntentIdentifier" Text="{Binding To, Converter={StaticResource AddressConverter}}" />
                                 <Label StyleClass="Secondary" Text="{Binding To, Converter={StaticResource InWalletConverter}}" HorizontalOptions="End" />
                             </VerticalStackLayout>
                         </Grid>
@@ -46,7 +54,7 @@
                 <Border StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource Panel}">
                     <VerticalStackLayout Padding="10,0">
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Transfer}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.Transfer}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
                                 <Label Text="{Binding Asset.Name}" LineBreakMode="TailTruncation" HorizontalOptions="End" />
                                 <Label StyleClass="Secondary" LineBreakMode="TailTruncation" HorizontalOptions="End">
@@ -61,17 +69,17 @@
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.From}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.From}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="{Binding From, Converter={StaticResource AddressConverter}}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="IntentIdentifier" Text="{Binding From, Converter={StaticResource AddressConverter}}" />
                                 <Label StyleClass="Secondary" Text="{Binding From, Converter={StaticResource InWalletConverter}}" HorizontalOptions="End" />
                             </VerticalStackLayout>
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.ReceivingAddress}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.ReceivingAddress}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="{Binding To, Converter={StaticResource AddressConverter}}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="IntentIdentifier" Text="{Binding To, Converter={StaticResource AddressConverter}}" />
                                 <Label StyleClass="Secondary" Text="{Binding To, Converter={StaticResource InWalletConverter}}" HorizontalOptions="End" />
                             </VerticalStackLayout>
                         </Grid>
@@ -82,15 +90,15 @@
                 <Border StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource Panel}">
                     <VerticalStackLayout Padding="10,0">
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.ContractInvocation}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.ContractInvocation}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
                                 <Label Text="{Binding ContractName}" LineBreakMode="TailTruncation" HorizontalOptions="End" />
-                                <Label StyleClass="Secondary" Text="{Binding Hash}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                                <Label StyleClass="Secondary, IntentIdentifier" Text="{Binding Hash}" />
                             </VerticalStackLayout>
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
-                            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Operation}" VerticalOptions="Center" />
+                            <Label StyleClass="Secondary, IntentCaption" Text="{x:Static og:Strings.Operation}" />
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
                                 <Label Text="{Binding Method}" HorizontalOptions="End" />
                                 <Label StyleClass="Secondary" Text="{Binding ArgumentsString}" LineBreakMode="TailTruncation" HorizontalOptions="End" />
