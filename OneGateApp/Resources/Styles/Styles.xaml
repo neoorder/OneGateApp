@@ -343,20 +343,6 @@
 
     <toolkit:IsNullConverter x:Key="IsNullConverter" />
 
-    <Style TargetType="Image" Class="DefaultAvatar">
-        <Setter Property="Source">
-            <Setter.Value>
-                <FontImageSource FontFamily="Icons" Glyph="&#xe606;" Size="64" Color="{toolkit:AppThemeResource Brand}" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="Aspect" Value="AspectFit" />
-        <Setter Property="WidthRequest" Value="24" />
-        <Setter Property="HeightRequest" Value="24" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
-    </Style>
-
     <Style TargetType="Label" Class="Icon">
         <Setter Property="FontFamily" Value="Icons" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />

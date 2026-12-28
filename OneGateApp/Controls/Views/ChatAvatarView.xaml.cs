@@ -34,7 +34,7 @@ public partial class ChatAvatarView : Border
         SizeChanged += (_, _) =>
         {
             Initial.FontSize = Math.Max(14, Width * .4);
-            DefaultIcon.WidthRequest = DefaultIcon.HeightRequest = Math.Min(Width, Height) * .6;
+            if (Width > 0 && Height > 0) DefaultIcon.FontSize = Math.Min(Width, Height) * .6;
             Refresh();
         };
     }

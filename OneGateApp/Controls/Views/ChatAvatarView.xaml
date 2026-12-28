@@ -7,7 +7,8 @@
         WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}">
     <Grid>
         <Image x:Name="AnimalAvatar" Aspect="AspectFit" IsVisible="False" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False" />
-        <Image x:Name="DefaultIcon" StyleClass="DefaultAvatar" InputTransparent="True" />
+        <Label x:Name="DefaultIcon" StyleClass="Icon" Text="&#xe606;" FontAutoScalingEnabled="False"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" TextColor="{toolkit:AppThemeResource Brand}" InputTransparent="True" />
         <Label x:Name="Initial" FontSize="18" FontAttributes="Bold" TextColor="{toolkit:AppThemeResource Brand}"
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True" />
         <Image x:Name="AvatarImage" Aspect="AspectFill" IsVisible="False" InputTransparent="True" />
