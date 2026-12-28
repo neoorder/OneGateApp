@@ -34,8 +34,7 @@ public sealed class TransactionHistoryDataSource(HttpClient httpClient)
     public void PrefetchTransfers(string scriptHash, string address)
     {
         RequestSet requests = GetRequests(scriptHash, address);
-        _ = requests.OneGateNep17;
-        _ = requests.N3IndexTransfers;
+        requests.PrefetchTransfers();
     }
 
     RequestSet CreateRequests(string scriptHash, string address)
@@ -119,11 +118,11 @@ public sealed class TransactionHistoryDataSource(HttpClient httpClient)
 
     public sealed class RequestSet
     {
-        readonly Lazy<Task<JsonArray?>> oneGateSigned;
-        readonly Lazy<Task<JsonArray?>> oneGateNep17;
-        readonly Lazy<Task<JsonArray?>> oneGateNep11;
-        readonly Lazy<Task<JsonArray?>> n3IndexTransactions;
-        readonly Lazy<Task<JsonArray?>> n3IndexTransfers;
+        readonly CachedRequest oneGateSigned;
+        readonly CachedRequest oneGateNep17;
+        readonly CachedRequest oneGateNep11;
+        readonly CachedRequest n3IndexTransactions;
+        readonly CachedRequest n3IndexTransfers;
 
         internal RequestSet(
             Func<Task<JsonArray?>> oneGateSigned,
@@ -139,11 +138,35 @@ public sealed class TransactionHistoryDataSource(HttpClient httpClient)
             this.n3IndexTransfers = new(n3IndexTransfers);
         }
 
-        public Task<JsonArray?> OneGateSigned => oneGateSigned.Value;
-        public Task<JsonArray?> OneGateNep17 => oneGateNep17.Value;
-        public Task<JsonArray?> OneGateNep11 => oneGateNep11.Value;
-        public Task<JsonArray?> N3IndexTransactions => n3IndexTransactions.Value;
-        public Task<JsonArray?> N3IndexTransfers => n3IndexTransfers.Value;
+        internal void PrefetchTransfers()
+        {
+            _ = oneGateNep17.GetAsync(retryFailed: false);
+            _ = n3IndexTransfers.GetAsync(retryFailed: false);
+        }
+
+        public Task<JsonArray?> OneGateSigned => oneGateSigned.GetAsync();
+        public Task<JsonArray?> OneGateNep17 => oneGateNep17.GetAsync();
+        public Task<JsonArray?> OneGateNep11 => oneGateNep11.GetAsync();
+        public Task<JsonArray?> N3IndexTransactions => n3IndexTransactions.GetAsync();
+        public Task<JsonArray?> N3IndexTransfers => n3IndexTransfers.GetAsync();
+    }
+
+    sealed class CachedRequest(Func<Task<JsonArray?>> load)
+    {
+        readonly object gate = new();
+        Task<JsonArray?>? request;
+
+        public Task<JsonArray?> GetAsync(bool retryFailed = true)
+        {
+            lock (gate)
+            {
+                // Opening history can retry a failed prefetch. Keep in-flight and empty results.
+                if (request is null || retryFailed && request.IsCompleted
+                    && (!request.IsCompletedSuccessfully || request.Result is null))
+                    request = load();
+                return request;
+            }
+        }
     }
 
     sealed record CacheEntry(DateTimeOffset CreatedAt, RequestSet Requests);

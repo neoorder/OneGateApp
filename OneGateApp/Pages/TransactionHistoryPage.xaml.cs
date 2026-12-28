@@ -162,8 +162,7 @@ public partial class TransactionHistoryPage : ContentPage
                 Timestamp = ReadTimestamp(transaction, "block_time_ms", "blocktime", "timestamp"),
                 BlockIndex = ReadUInt32(transaction, "blockIndex", "block_index"),
                 Counterparty = NormalizeAddress(ReadString(transaction, "sender", "sender_address")),
-                NetworkFee = ReadInt64(transaction, "netfee", "net_fee"),
-                SystemFee = ReadInt64(transaction, "sysfee", "sys_fee"),
+                Fee = ReadFee(transaction),
                 VmState = ReadString(transaction, "vmstate", "vm_state"),
                 HasTransferDetails = false
             };
@@ -190,8 +189,7 @@ public partial class TransactionHistoryPage : ContentPage
                 Timestamp = ReadTimestamp(transfer, "timestamp_ms", "block_time_ms", "timestamp", "blocktime"),
                 BlockIndex = ReadUInt32(transfer, "blockIndex", "block_index"),
                 Counterparty = NormalizeAddress(counterparty),
-                NetworkFee = ReadInt64(transfer, "netfee", "net_fee"),
-                SystemFee = ReadInt64(transfer, "sysfee", "sys_fee"),
+                Fee = ReadFee(transfer),
                 VmState = ReadString(transfer, "vmstate", "vm_state"),
                 HasTransferDetails = true
             };
@@ -204,6 +202,7 @@ public partial class TransactionHistoryPage : ContentPage
         // Only show a counterparty when the available transfers identify a single one.
         bool hasTransfers = rows.Any(p => p.HasTransferDetails);
         var parties = rows.Where(p => p.HasTransferDetails == hasTransfers).Select(p => p.Counterparty);
+        var fees = rows.Select(p => p.Fee).Where(p => p.HasValue).Distinct().Take(2).ToArray();
         var states = rows.Select(p => p.VmState.ToUpperInvariant()).Where(p => p is "HALT" or "FAULT");
 
         return new RawAccountTransaction
@@ -212,8 +211,7 @@ public partial class TransactionHistoryPage : ContentPage
             Timestamp = rows.Max(p => p.Timestamp),
             BlockIndex = rows.Max(p => p.BlockIndex),
             Counterparty = SingleValue(parties),
-            NetworkFee = rows.Max(p => p.NetworkFee),
-            SystemFee = rows.Max(p => p.SystemFee),
+            Fee = fees.Length == 1 ? fees[0] : null,
             VmState = SingleValue(states),
             HasTransferDetails = hasTransfers
         };
@@ -224,8 +222,7 @@ public partial class TransactionHistoryPage : ContentPage
         string timeText = transaction.Timestamp > 0
             ? DateTimeOffset.FromUnixTimeMilliseconds(transaction.Timestamp).LocalDateTime.ToString("g", CultureInfo.CurrentCulture)
             : Strings.Time;
-        BigInteger fee = (BigInteger)Math.Max(0, transaction.NetworkFee) + Math.Max(0, transaction.SystemFee);
-        string? feeText = fee > 0
+        string? feeText = transaction.Fee is { } fee && fee > 0
             ? $"{new BigDecimal(fee, NativeContract.GAS.Decimals)} {NativeContract.GAS.Symbol}"
             : null;
         string? stateText = transaction.VmState switch
@@ -282,26 +279,34 @@ public partial class TransactionHistoryPage : ContentPage
         return "";
     }
 
+    static BigInteger? ReadFee(JsonObject obj)
+    {
+        // Keep both components from the same record, even when the indexes disagree.
+        long? networkFee = ReadInt64(obj, "netfee", "net_fee");
+        long? systemFee = ReadInt64(obj, "sysfee", "sys_fee");
+        return networkFee is >= 0 && systemFee is >= 0 ? (BigInteger)networkFee.Value + systemFee.Value : null;
+    }
+
     static long ReadTimestamp(JsonObject obj, params string[] keys)
     {
         // Ignore an unusable date before sorting and merging results from other sources.
         foreach (string key in keys)
         {
-            long timestamp = ReadInt64(obj, key);
+            long timestamp = ReadInt64(obj, key) ?? 0;
             if (timestamp > 0 && timestamp <= DateTimeOffset.MaxValue.ToUnixTimeMilliseconds())
                 return timestamp;
         }
         return 0;
     }
 
-    static long ReadInt64(JsonObject obj, params string[] keys)
+    static long? ReadInt64(JsonObject obj, params string[] keys)
     {
         foreach (string key in keys)
         {
             if (obj[key] is JsonValue value && long.TryParse(ReadJsonScalar(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out long result))
                 return result;
         }
-        return 0;
+        return null;
     }
 
     static uint? ReadUInt32(JsonObject obj, params string[] keys)
@@ -327,8 +332,7 @@ public partial class TransactionHistoryPage : ContentPage
         public required long Timestamp { get; init; }
         public uint? BlockIndex { get; init; }
         public required string Counterparty { get; init; }
-        public required long NetworkFee { get; init; }
-        public required long SystemFee { get; init; }
+        public BigInteger? Fee { get; init; }
         public required string VmState { get; init; }
         public required bool HasTransferDetails { get; init; }
     }
