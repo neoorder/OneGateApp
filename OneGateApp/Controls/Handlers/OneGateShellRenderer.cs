@@ -6,6 +6,7 @@ using NeoOrder.OneGate.Controls.Views;
 using System.Collections.Specialized;
 using System.ComponentModel;
 #if ANDROID
+using Google.Android.Material.AppBar;
 using Google.Android.Material.BottomNavigation;
 using NativeColor = Android.Graphics.Color;
 #else
@@ -57,6 +58,20 @@ public sealed class OneGateShellRenderer : ShellRenderer
     }
 
 #if ANDROID
+    protected override IShellToolbarAppearanceTracker CreateToolbarAppearanceTracker() => new ToolbarAppearanceTracker(this);
+
+    sealed class ToolbarAppearanceTracker(IShellContext context) : ShellToolbarAppearanceTracker(context)
+    {
+        public override void SetAppearance(AndroidX.AppCompat.Widget.Toolbar toolbar, IShellToolbarTracker toolbarTracker, ShellAppearance appearance)
+        {
+            base.SetAppearance(toolbar, toolbarTracker, appearance);
+
+            // On Android 15 and later the transparent status bar shows the area above the toolbar.
+            if (OperatingSystem.IsAndroidVersionAtLeast(35) && toolbar.Parent is AppBarLayout appBar && toolbar.Context is { } activity)
+                appBar.SetBackgroundColor(new NativeColor(activity.GetColor(Resource.Color.colorPrimary)));
+        }
+    }
+
     protected override IShellBottomNavViewAppearanceTracker CreateBottomNavViewAppearanceTracker(ShellItem shellItem)
         => new TabBadgeTracker(this, shellItem);
 
