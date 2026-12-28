@@ -36,6 +36,8 @@ public partial class SendTransactionPopup : MyPopup<bool>
     async void OnContinue(object? sender, EventArgs e)
     {
         if (sender is not SpinnerButton button) return;
+        // Keep the action row in place when the spinner hides the label.
+        button.MinimumWidthRequest = ((IView)button).Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
         using (button.EnterBusyState())
         {
             if (await walletAuthorizationService.RequestAuthorizationAsync(this.FindAncestor<Page>(), Strings.SendTransaction))
