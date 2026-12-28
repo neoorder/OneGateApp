@@ -218,7 +218,15 @@ public sealed partial class MessagingService
                         .ExecuteDeleteAsync();
                     await transaction.CommitAsync();
                     lock (draftsLock)
-                        if (draftMoves.GetValueOrDefault(key) == message.Id) draftMoves.Remove(key);
+                    {
+                        if (draftMoves.GetValueOrDefault(key) != message.Id) return;
+                        draftMoves.Remove(key);
+                        // Sending can commit the last edit that previously failed to save.
+                        if (!draftSaveErrors.Contains(key.LocalAccountId)
+                            || pendingDraftWrites.Keys.Any(p => p.AccountId == key.LocalAccountId)
+                            || draftMoves.Keys.Any(p => p.AccountId == key.LocalAccountId)) return;
+                    }
+                    SetDraftStorageError(key.LocalAccountId, loading: false, failed: false);
                 }
             }
             finally { if (transfer) draftStorageLock.Release(); }
