@@ -1322,8 +1322,8 @@ Adresse: {0}</value></data>
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Du kannst keine Freundschaftsanfrage an deine eigene Adresse senden.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Die Nachricht zur Anfrage ist zu lang. Kürze sie vor dem Senden.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Freundschaftsanfragen</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Empfangene Anfragen</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Gesendete Anfragen</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Erhalten</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Gesendet</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Keine Freundschaftsanfragen</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Warten auf deine Antwort</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Anfrage anzeigen</value></data>

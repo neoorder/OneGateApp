@@ -1322,8 +1322,8 @@
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Нельзя отправить заявку в друзья на свой адрес.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Сообщение к заявке слишком длинное. Сократите его перед отправкой.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Заявки в друзья</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Полученные заявки</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Отправленные заявки</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Входящие</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Исходящие</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Нет заявок в друзья</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Ожидание вашего ответа</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Посмотреть заявку</value></data>

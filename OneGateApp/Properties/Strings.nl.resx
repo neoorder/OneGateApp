@@ -1322,8 +1322,8 @@ Adres: {0}</value></data>
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Je kunt geen vriendschapsverzoek naar je eigen adres sturen.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Het bericht bij het verzoek is te lang. Kort het in voordat je het verstuurt.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Vriendschapsverzoeken</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Ontvangen verzoeken</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Verstuurde verzoeken</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Ontvangen</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Verstuurd</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Geen vriendschapsverzoeken</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Wachten op je reactie</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Verzoek bekijken</value></data>

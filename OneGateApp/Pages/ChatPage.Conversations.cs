@@ -113,7 +113,7 @@ public partial class ChatPage
         // Leave room for the conversation when the keyboard opens or the phone rotates.
         double height = chatLayout.Height;
         bool compact = height < 300 || (IsStickerPickerOpen && height < 540);
-        bool shortScreen = height < 216;
+        bool shortScreen = height < 216 || (IsStickerPickerOpen && height < 300);
         chatBody.RowSpacing = shortScreen ? 0 : compact ? 2 : 12;
         bool narrow = chatLayout.Width < 360;
         double inset = narrow ? 12 : 20;
@@ -132,6 +132,7 @@ public partial class ChatPage
         Grid.SetColumnSpan(draftQuote, inline ? 1 : 2);
         draftQuote.WidthRequest = inline ? Math.Min(160, chatLayout.Width / 4) : -1;
         draftQuote.Margin = inline ? new Thickness(0, 0, 8, 0) : new Thickness(0, 0, 0, shortScreen ? 0 : 6);
+        stickerPanel.Padding = inline ? new Thickness(8, 0) : new Thickness(8);
         Grid.SetColumnSpan(stickerTabs, inline ? 1 : 2);
         Grid.SetRow(stickerChoicesScroll, inline ? 0 : 1);
         Grid.SetColumn(stickerChoicesScroll, inline ? 1 : 0);

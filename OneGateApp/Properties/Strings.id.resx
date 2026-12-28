@@ -1322,8 +1322,8 @@ Alamat: {0}</value></data>
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Anda tidak dapat mengirim permintaan pertemanan ke alamat Anda sendiri.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Pesan permintaan terlalu panjang. Persingkat sebelum mengirimnya.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Permintaan pertemanan</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Permintaan masuk</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Permintaan dikirim</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Masuk</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Terkirim</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Tidak ada permintaan pertemanan</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Menunggu tanggapan Anda</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Lihat permintaan</value></data>

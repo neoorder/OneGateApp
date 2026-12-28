@@ -1322,8 +1322,8 @@ Adresse : {0}</value></data>
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Vous ne pouvez pas envoyer de demande d’amitié à votre propre adresse.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>Le message de la demande est trop long. Raccourcissez-le avant l’envoi.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Demandes d’amitié</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Demandes reçues</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Demandes envoyées</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Reçues</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Envoyées</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Aucune demande d’amitié</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>En attente de votre réponse</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>Voir la demande</value></data>

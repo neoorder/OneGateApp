@@ -540,6 +540,9 @@
                         Clicked="OnLatestMessagesClicked" HorizontalOptions="End" MinimumHeightRequest="44"
                         Padding="14,8" FontSize="13" CornerRadius="22" />
             </VerticalStackLayout>
+            <Border Grid.Row="3" IsVisible="{OnPlatform WinUI=True, Default=False}" InputTransparent="True"
+                    Margin="-8,-4,-8,-4" StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#303132}" />
             <VerticalStackLayout Grid.Row="3" Spacing="8" IsVisible="{Binding ShowContactRequired}">
                 <Label Text="{x:Static og:Strings.ChatContactRequired}" StyleClass="Secondary" />
                 <Button Text="{Binding ChatContact.ChatRequestText}" Clicked="OnRequestChatClicked" MinimumHeightRequest="44" />
@@ -568,7 +571,7 @@
                             SemanticProperties.Description="{x:Static og:Strings.ChatCancelReply}" ToolTipProperties.Text="{x:Static og:Strings.ChatCancelReply}" />
                 </Grid>
                 <Grid x:Name="composerRow" Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,auto,auto" ColumnSpacing="8">
-                    <Border x:Name="editorBorder" StrokeShape="RoundRectangle 10" Padding="10,0" VerticalOptions="End" BackgroundColor="{OnPlatform WinUI={toolkit:AppThemeResource Panel}, Default={toolkit:AppThemeResource TextBox}}">
+                    <Border x:Name="editorBorder" StrokeShape="RoundRectangle 10" Padding="10,0" VerticalOptions="End" BackgroundColor="{OnPlatform WinUI=Transparent, Default={toolkit:AppThemeResource TextBox}}">
                         <og:ChatEditor x:Name="messageEditor" Text="{Binding Draft, Mode=TwoWay}" Placeholder="{x:Static og:Strings.ChatMessagePlaceholder}"
                                 FontFamily="OneGateChat" Focused="OnStickerEditorFocused" SizeChanged="OnMessageEditorSizeChanged"
                                 AutoSize="TextChanges" FontSize="{OnPlatform WinUI=14, Default=15}" MinimumHeightRequest="{OnPlatform WinUI=40, Default=48}" MaximumHeightRequest="120" VerticalTextAlignment="Center"
@@ -604,8 +607,8 @@
                     <Button Grid.Column="2" Text="{x:Static og:Strings.ChatSend}" IsEnabled="{Binding CanSend}"
                             Clicked="OnSendClicked" HeightRequest="48" Padding="16,0" VerticalOptions="End" />
                 </Grid>
-                <Border Grid.Row="4" Grid.ColumnSpan="2" Margin="0,6,0,0" IsVisible="{Binding IsStickerPickerOpen}" StrokeShape="RoundRectangle 12"
-                        BackgroundColor="{toolkit:AppThemeResource Panel}" Padding="8">
+                <Border x:Name="stickerPanel" Grid.Row="4" Grid.ColumnSpan="2" Margin="0,6,0,0" IsVisible="{Binding IsStickerPickerOpen}" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{OnPlatform WinUI=Transparent, Default={toolkit:AppThemeResource Panel}}" Padding="8">
                     <Grid RowDefinitions="auto,auto" ColumnDefinitions="auto,*" RowSpacing="6" ColumnSpacing="6">
                         <FlexLayout x:Name="stickerTabs" Grid.ColumnSpan="2" HeightRequest="48">
                             <Button x:Name="emojiTab" Text="Emoji" FlexLayout.Grow="1" Padding="4,0" Margin="0,0,6,0" Clicked="OnEmojiTabClicked" />

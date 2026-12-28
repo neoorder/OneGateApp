@@ -37,22 +37,19 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="og:ChatRequestViewModel">
-                    <Grid ColumnDefinitions="44,*,44" RowDefinitions="auto,auto" ColumnSpacing="12" RowSpacing="10"
+                    <Grid ColumnDefinitions="*,44" RowDefinitions="auto,auto,auto" ColumnSpacing="12" RowSpacing="4"
                           Padding="12" Margin="0,0,0,8">
-                        <Border Grid.RowSpan="2" Grid.ColumnSpan="3" StyleClass="Card" Margin="-12" InputTransparent="True" />
-                        <Border Grid.ColumnSpan="3">
+                        <Border Grid.RowSpan="3" Grid.ColumnSpan="2" StyleClass="Card" Margin="-12" InputTransparent="True" />
+                        <Border Grid.ColumnSpan="2">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Buttons="Primary" Tapped="OnRequestTapped" CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="44,*,44" RowDefinitions="auto,auto" ColumnSpacing="12" RowSpacing="4">
+                            <Grid ColumnDefinitions="44,*" ColumnSpacing="12">
                                 <og:ChatAvatarView StrokeShape="RoundRectangle 12" WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}"
                                                    VerticalOptions="Start" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
-                                <VerticalStackLayout Grid.Column="1" Grid.ColumnSpan="2" Spacing="4" VerticalOptions="Center">
+                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                     <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontSize="{OnPlatform WinUI=15, Default=16}" FontFamily="{OnPlatform WinUI='Segoe UI Semibold', Android='sans-serif-medium', Default=OpenSansSemibold}" MaxLines="1" LineBreakMode="TailTruncation" />
                                     <Label Text="{Binding Note}" IsVisible="{Binding Note, Converter={StaticResource HasText}}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                </VerticalStackLayout>
-                                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="4" MinimumHeightRequest="44" VerticalOptions="Center">
-                                    <Label Text="{Binding Address}" StyleClass="Secondary" FontSize="12" LineBreakMode="CharacterWrap" />
                                     <Label StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap">
                                         <Label.FormattedText>
                                             <FormattedString>
@@ -65,15 +62,21 @@
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>
-                        <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18" WidthRequest="44" HeightRequest="44" VerticalOptions="End"
+                        <Label Grid.Row="1" Text="{Binding Address}" StyleClass="Secondary" FontSize="12"
+                               MinimumHeightRequest="44" VerticalTextAlignment="Center" LineBreakMode="CharacterWrap">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Buttons="Primary" Tapped="OnRequestTapped" CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                        <Button Grid.Row="1" Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18" WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
                                 SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
-                        <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,*" ColumnSpacing="10" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" MaximumWidthRequest="{OnPlatform WinUI=248}"
-                              IsVisible="{Binding CanRespond}" IsEnabled="{Binding CanUseRequests, Source={x:Reference Root}}">
-                            <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Padding="8,0"
+                        <FlexLayout Grid.Row="2" Grid.ColumnSpan="2" Wrap="Wrap" JustifyContent="End" AlignItems="Center"
+                                    IsVisible="{Binding CanRespond}" IsEnabled="{Binding CanUseRequests, Source={x:Reference Root}}">
+                            <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary, ChatCommand" MinimumWidthRequest="84" Margin="8,2,0,2"
                                     Clicked="OnIgnoreClicked" CommandParameter="{Binding .}" />
-                            <Button Grid.Column="1" Text="{x:Static og:Strings.ChatAcceptRequest}" MinimumHeightRequest="44" Padding="8,0"
+                            <Button Text="{x:Static og:Strings.ChatAcceptRequest}" StyleClass="ChatAction, ChatCommand" MinimumWidthRequest="84" Margin="8,2,0,2"
                                     Clicked="OnAcceptClicked" CommandParameter="{Binding .}" />
-                        </Grid>
+                        </FlexLayout>
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

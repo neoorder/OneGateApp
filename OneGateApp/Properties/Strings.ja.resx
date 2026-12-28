@@ -1322,8 +1322,8 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>自分のアドレスに友だち申請を送ることはできません。</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>申請メッセージが長すぎます。短くしてから送信してください。</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>友だち申請</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>受信した申請</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>送信した申請</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>受信</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>送信済み</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>友だち申請はありません</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>あなたの対応待ち</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>申請を確認</value></data>

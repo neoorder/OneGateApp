@@ -1322,8 +1322,8 @@ Adres: {0}</value></data>
   <data name="ChatCannotAddSelf" xml:space="preserve"><value>Kendi adresinize arkadaşlık isteği gönderemezsiniz.</value></data>
   <data name="ChatRequestNoteTooLong" xml:space="preserve"><value>İstek mesajı çok uzun. Göndermeden önce kısaltın.</value></data>
   <data name="ChatRequests" xml:space="preserve"><value>Arkadaşlık istekleri</value></data>
-  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Alınan istekler</value></data>
-  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Gönderilen istekler</value></data>
+  <data name="ChatRequestsIncoming" xml:space="preserve"><value>Gelen</value></data>
+  <data name="ChatRequestsOutgoing" xml:space="preserve"><value>Gönderilen</value></data>
   <data name="ChatRequestsEmpty" xml:space="preserve"><value>Arkadaşlık isteği yok</value></data>
   <data name="ChatRequestReceived" xml:space="preserve"><value>Yanıtınız bekleniyor</value></data>
   <data name="ChatViewRequest" xml:space="preserve"><value>İsteği görüntüle</value></data>
