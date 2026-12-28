@@ -191,7 +191,7 @@ public partial class ChatPage
                 bool usePending = pending is not null && (latest is null || pending.CreatedAt >= latest.Timestamp);
                 current = current with
                 {
-                    Text = usePending ? pending!.Text : latest!.CopyText,
+                    Text = usePending ? pending!.Text : latest!.Content.Text,
                     LastMessageAt = usePending ? pending!.CreatedAt : latest!.Timestamp,
                     HasMessages = true,
                     SendErrorState = usePending
