@@ -65,7 +65,7 @@
                             </Grid>
                         </Border>
                         <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18" WidthRequest="44" HeightRequest="44" VerticalOptions="End"
-                                SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
+                                SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Address}" />
                         <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,*" ColumnSpacing="12"
                               IsVisible="{Binding CanRespond}" IsEnabled="{Binding CanUseRequests, Source={x:Reference Root}}">
                             <Button Text="{x:Static og:Strings.ChatIgnoreRequest}" StyleClass="Secondary" MinimumHeightRequest="44" Padding="8,0"

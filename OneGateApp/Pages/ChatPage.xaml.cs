@@ -354,7 +354,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
                 || ChatContact.CanChat != contact.CanChat || ChatContact.HasOutgoingRequest != contact.HasOutgoingRequest
                 || ChatContact.ChatRequestText != contact.ChatRequestText || ChatContact.ChatRequestRoute != contact.ChatRequestRoute)
                 ChatContact = contact;
-            DisplayName = contact.DisplayName ?? Address;
+            DisplayName = contact.DisplayName ?? (Address.Length > 13 ? $"{Address[..6]}…{Address[^6..]}" : Address);
             NotifyState();
             RefreshOtherUnread();
             if (earlier || !HasLoaded) await ReadHistoryAsync(before, cancellation.Token);

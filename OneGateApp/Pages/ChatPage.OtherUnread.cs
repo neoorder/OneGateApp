@@ -42,7 +42,7 @@ public partial class ChatPage
 
     void OnUnreadVisibilityChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ShowOtherUnread)) UpdateNavigationTitleSpacing();
+        if (e.PropertyName is nameof(ShowOtherUnread) or nameof(Width)) UpdateNavigationTitleSpacing();
     }
 
     void UpdateNavigationTitleSpacing()
@@ -55,6 +55,12 @@ public partial class ChatPage
             // The native Back button retains its original position and full touch target.
             float density = container.Resources?.DisplayMetrics?.Density ?? 1;
             container.TranslationX = ShowOtherUnread ? -24 * density : 0;
+        }
+#elif WINDOWS
+        if (Shell.GetTitleView(this) is Grid title)
+        {
+            double inset = Math.Max(0, (Width - chatLayout.MaximumWidthRequest) / 2);
+            title.Padding = new Thickness(inset + conversationListColumn.Width.Value, 0, 0, 0);
         }
 #endif
     }
