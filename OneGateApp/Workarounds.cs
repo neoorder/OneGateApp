@@ -19,6 +19,18 @@ static class Workarounds
         });
     }
 
+    // MAUI applies the inactive title opacity to both the label and its wrapper on Windows.
+    public static void FixTitleBarOpacity()
+    {
+        Microsoft.Maui.Handlers.LabelHandler.Mapper.ModifyMapping(nameof(Label.Opacity), (handler, label, update) =>
+        {
+            if (label is Label { Parent.Parent: TitleBar })
+                Microsoft.Maui.Handlers.ViewHandler.MapOpacity(handler, label);
+            else
+                update?.Invoke(handler, label);
+        });
+    }
+
     public static void FixToolbar()
     {
         // Keep the names for assistive technology without displacing the page title in a narrow window.
