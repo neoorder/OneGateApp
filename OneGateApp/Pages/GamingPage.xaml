@@ -45,8 +45,8 @@
                         StyleClass="Icon"
                         Text="{Binding IsGalleryLayout, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xe792;&#xe7f4;}"
                         FontSize="22"
-                        WidthRequest="40"
-                        HeightRequest="40"
+                        WidthRequest="44"
+                        HeightRequest="44"
                         CornerRadius="10"
                         BackgroundColor="{toolkit:AppThemeResource TextBox}"
                         HorizontalOptions="End"
@@ -122,24 +122,24 @@
                                         <Grid Padding="16" ZIndex="2"
                                               ColumnDefinitions="*,auto"
                                               ColumnSpacing="12"
-                                              BackgroundColor="#99000000"
+                                              BackgroundColor="#A0000000"
                                               VerticalOptions="End">
                                             <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                                <VerticalStackLayout.Resources>
+                                                    <Style TargetType="Label">
+                                                        <Setter Property="FontFamily" Value="OpenSansRegular" />
+                                                        <Setter Property="TextColor" Value="White" />
+                                                        <Setter Property="MaxLines" Value="1" />
+                                                        <Setter Property="LineBreakMode" Value="TailTruncation" />
+                                                    </Style>
+                                                </VerticalStackLayout.Resources>
                                                 <Label Text="{Binding SpotlightGame.Name, Converter={StaticResource LocalizerConverter}}"
-                                                       TextColor="White"
-                                                       FontAttributes="Bold"
-                                                       FontSize="20"
-                                                       MaxLines="1"
-                                                       LineBreakMode="TailTruncation" />
+                                                       FontAttributes="Bold" FontSize="20" />
                                                 <Label Text="{Binding SpotlightGame.GameTypeDisplayName}"
-                                                       TextColor="#DDE4EE"
-                                                       FontSize="12"
-                                                       MaxLines="1"
-                                                       LineBreakMode="TailTruncation" />
+                                                       TextColor="#DDE4EE" FontSize="12" />
                                             </VerticalStackLayout>
                                             <Button Grid.Column="1"
                                                     Text="{x:Static og:Strings.Open}"
-                                                    TextColor="White"
                                                     Command="{x:Static og:Commands.LaunchDApp}"
                                                     CommandParameter="{Binding SpotlightGame}"
                                                     Padding="18,10"
@@ -219,10 +219,10 @@
                                                 SemanticProperties.Description="{x:Static og:Strings.AppDetails}"
                                                 Text="&#xe605;"
                                                 FontSize="16"
-                                                WidthRequest="32"
-                                                HeightRequest="32"
-                                                CornerRadius="16"
-                                                Margin="6"
+                                                WidthRequest="44"
+                                                HeightRequest="44"
+                                                CornerRadius="22"
+                                                Margin="4"
                                                 Padding="0"
                                                 BackgroundColor="{toolkit:AppThemeResource Panel}"
                                                 HorizontalOptions="End"
