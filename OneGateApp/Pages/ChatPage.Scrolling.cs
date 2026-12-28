@@ -137,6 +137,10 @@ public partial class ChatPage
         if (!atEnd && latestScrollRevision == scrollRevision) return;
         if (atEnd)
         {
+#if ANDROID
+            // An IME resize can report the end before the bubble is laid out. Keep the pending pre-draw check.
+            if (latestScrollRevision == scrollRevision && !IsLastMessageVisible(requireBubble: true)) return;
+#endif
             latestScrollRevision = null;
             explicitBottomScrollRevision = null;
         }
@@ -313,7 +317,7 @@ public partial class ChatPage
         MarkDisplayedMessagesRead(atLatest: true);
     }
 
-    bool IsLastMessageVisible()
+    bool IsLastMessageVisible(bool requireBubble = false)
     {
         if (!IsMessageListPresented || !messageList.IsLoaded || Messages.Count == 0) return false;
 #if ANDROID
@@ -327,11 +331,11 @@ public partial class ChatPage
         // A prepend can change the adapter indexes before the visible rows are laid out again.
         for (int i = 0; i < list.ChildCount; i++)
         {
-            if (list.GetChildAt(i) is { IsShown: true, Alpha: > 0 } row
-                && list.GetChildViewHolder(row) is TemplatedItemViewHolder { View.BindingContext: ChatMessageViewModel message }
-                && IsSameMessage(message, latest) && row.GetGlobalVisibleRect(bounds)
-                && Android.Graphics.Rect.Intersects(viewport, bounds))
-                return true;
+            if (list.GetChildAt(i) is not { IsShown: true, Alpha: > 0 } row
+                || list.GetChildViewHolder(row) is not TemplatedItemViewHolder { View: { BindingContext: ChatMessageViewModel message } item }
+                || !IsSameMessage(message, latest)) continue;
+            var view = requireBubble ? item.FindByName<Border>("MessageBubble")?.Handler?.PlatformView as Android.Views.View : row;
+            if (view?.GetGlobalVisibleRect(bounds) == true && Android.Graphics.Rect.Intersects(viewport, bounds)) return true;
         }
         return false;
 #else

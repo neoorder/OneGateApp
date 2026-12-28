@@ -15,7 +15,15 @@ public partial class ChatPage
         bool IsCurrent() => !switchingConversation && IsCurrentMessageContext(wallet, accountId, address);
         if (!IsMessageListPresented || !HasLoaded || IsChatContentCovered || !followLatest || accountId is null || !IsCurrent()) return;
         // Only a confirmed viewport can advance this boundary; loading and write completion cannot.
-        if (atLatest) lastDisplayedSequence = LastSavedSequence ?? 0;
+        if (atLatest)
+        {
+            long latest = LastSavedSequence ?? 0;
+#if ANDROID
+            // The IME can leave only the timestamp or padding of the last row on screen.
+            if (latest > lastDisplayedSequence && !IsLastMessageVisible(requireBubble: true)) return;
+#endif
+            lastDisplayedSequence = latest;
+        }
         long sequence = lastDisplayedSequence;
         if (IsLoading || readCancellation is not null || sequence <= lastReadSequence) return;
 
