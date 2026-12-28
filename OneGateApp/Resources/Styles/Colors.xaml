@@ -23,19 +23,19 @@
     <Color x:Key="WalletCardEnd">#0BA878</Color>
 
     <toolkit:AppThemeColor x:Key="Primary" Light="{StaticResource Black}" Dark="#F4F7FB" />
-    <toolkit:AppThemeColor x:Key="Secondary" Light="{StaticResource Gray500}" Dark="#A2AAB8" />
-    <toolkit:AppThemeColor x:Key="Tertiary" Light="{StaticResource Gray400}" Dark="#727C8C" />
+    <toolkit:AppThemeColor x:Key="Secondary" Light="#5A6576" Dark="#B6C3D6" />
+    <toolkit:AppThemeColor x:Key="Tertiary" Light="#636E7D" Dark="#A1B1C7" />
     <toolkit:AppThemeColor x:Key="Success" Light="#19B36B" Dark="#5CE0A0" />
-    <toolkit:AppThemeColor x:Key="Danger" Light="#D63E49" Dark="#FF6F7B" />
-    <toolkit:AppThemeColor x:Key="Brand" Light="{StaticResource NeoGreen}" Dark="{StaticResource NeoGreenBright}" />
-    <toolkit:AppThemeColor x:Key="BrandMuted" Light="#DDF8EF" Dark="#123A32" />
-    <toolkit:AppThemeColor x:Key="Link" Light="{StaticResource NeoBlue}" Dark="#78A3FF" />
-    <toolkit:AppThemeColor x:Key="Accent" Light="{StaticResource White}" Dark="{StaticResource Gray950}" />
-    <toolkit:AppThemeColor x:Key="PageBackground" Light="#F5F7FA" Dark="#090D12" />
-    <toolkit:AppThemeColor x:Key="Panel" Light="{StaticResource White}" Dark="#111820" />
-    <toolkit:AppThemeColor x:Key="PanelAlt" Light="#F9FBFD" Dark="#18212B" />
-    <toolkit:AppThemeColor x:Key="TextBox" Light="#EEF2F6" Dark="#1D2631" />
-    <toolkit:AppThemeColor x:Key="Stroke" Light="{StaticResource Gray200}" Dark="#263241" />
-    <toolkit:AppThemeColor x:Key="SelectedTabBackground" Light="{StaticResource White}" Dark="{StaticResource WalletCardMid}" />
+    <toolkit:AppThemeColor x:Key="Danger" Light="#C53340" Dark="#FF8996" />
+    <toolkit:AppThemeColor x:Key="Brand" Light="#007658" Dark="{StaticResource NeoGreenBright}" />
+    <toolkit:AppThemeColor x:Key="BrandMuted" Light="#DDF8EF" Dark="#134C43" />
+    <toolkit:AppThemeColor x:Key="Link" Light="{StaticResource NeoBlue}" Dark="#92B9FF" />
+    <toolkit:AppThemeColor x:Key="Accent" Light="{StaticResource White}" Dark="#1C2736" />
+    <toolkit:AppThemeColor x:Key="PageBackground" Light="#F5F7FA" Dark="#131A24" />
+    <toolkit:AppThemeColor x:Key="Panel" Light="{StaticResource White}" Dark="#263346" />
+    <toolkit:AppThemeColor x:Key="PanelAlt" Light="#F9FBFD" Dark="#1D2838" />
+    <toolkit:AppThemeColor x:Key="TextBox" Light="#EEF2F6" Dark="#2F3D51" />
+    <toolkit:AppThemeColor x:Key="Stroke" Light="{StaticResource Gray200}" Dark="#3A4A5F" />
+    <toolkit:AppThemeColor x:Key="SelectedTabBackground" Light="{StaticResource White}" Dark="#394D66" />
 
 </ResourceDictionary>
