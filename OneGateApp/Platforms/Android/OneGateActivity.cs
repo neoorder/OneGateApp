@@ -53,6 +53,8 @@ public abstract class OneGateActivity : MauiAppCompatActivity
     void ApplySystemBarStyle()
     {
         bool isDarkTheme = (Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+            Window!.SetStatusBarColor(new global::Android.Graphics.Color(GetColor(Resource.Color.colorPrimary)));
         var controller = WindowCompat.GetInsetsController(Window, Window!.DecorView);
         controller?.AppearanceLightStatusBars = !isDarkTheme;
         controller?.AppearanceLightNavigationBars = !isDarkTheme;
