@@ -93,14 +93,18 @@
         <ToolbarItem Text="{x:Static og:Strings.ChatSearchMessages}" Order="Secondary"
                      IsEnabled="{Binding CanOpenMessageSearch}" Clicked="OnOpenMessageSearchClicked" />
     </ContentPage.ToolbarItems>
-    <Grid x:Name="chatLayout" SizeChanged="OnChatLayoutSizeChanged" MaximumWidthRequest="1200" HorizontalOptions="Fill"
+    <Grid x:Name="chatLayout" Margin="{OnPlatform WinUI='12,6,12,12'}" SizeChanged="OnChatLayoutSizeChanged" MaximumWidthRequest="1200" HorizontalOptions="Fill"
           HandlerChanged="OnChatLayoutHandlerChanged" HandlerChanging="OnChatLayoutHandlerChanging">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="conversationListColumn" Width="0" />
             <ColumnDefinition x:Name="conversationDividerColumn" Width="0" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <ContentView x:Name="conversationPane" IsVisible="{Binding UseConversationPane}">
+        <Border Grid.ColumnSpan="3" StyleClass="DesktopChatSurface"
+                Background="{AppThemeBinding Light={StaticResource WorkspaceLight}, Dark={StaticResource WorkspaceDark}}" />
+        <Border IsVisible="{OnPlatform WinUI={Binding UseConversationPane}, Default=False}" InputTransparent="True"
+                BackgroundColor="{toolkit:AppThemeResource Panel}" StrokeThickness="0" StrokeShape="RoundRectangle 18,0,18,0" />
+        <ContentView x:Name="conversationPane" IsVisible="{Binding UseConversationPane}" Margin="{OnPlatform WinUI='0,8'}">
             <ContentView.Resources>
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
                     <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="12" Padding="20,8,16,12"
@@ -183,12 +187,12 @@
                                                         BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="End" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                                 <og:Badge Count="{Binding UnreadCount}" />
                                             </Grid>
-                                            <Label Grid.Column="1" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1" Text="{Binding Title}" FontSize="{OnPlatform WinUI=16, Default=15}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
                                             <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                                <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="10" VerticalTextAlignment="Center" />
-                                                <Label Text="{Binding TimeText}" StyleClass="Secondary" FontSize="11" VerticalTextAlignment="Center" />
+                                                <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=13, Default=10}" VerticalTextAlignment="Center" />
+                                                <Label Text="{Binding TimeText}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" />
                                             </HorizontalStackLayout>
-                                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="13" LineBreakMode="TailTruncation">
+                                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=15, Default=13}" LineBreakMode="TailTruncation">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding ShowSendError}" Value="True">
                                                         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
@@ -259,7 +263,7 @@
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="og:ChatMessageViewModel">
                         <Grid RowDefinitions="auto,auto" Padding="0,6,0,10" SizeChanged="OnMessagesLayoutChanged">
-                            <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary" FontSize="12"
+                            <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary, ChatTime" FontSize="{OnPlatform WinUI=13, Default=12}"
                                    HorizontalTextAlignment="Center" Margin="0,6,0,12" />
                             <Grid Grid.Row="1" ColumnDefinitions="36,*,36" ColumnSpacing="8">
                                 <og:ChatAvatarView Address="{Binding SenderAccountId}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10" VerticalOptions="Start">
@@ -375,7 +379,7 @@
                                         </og:DeferredContentView>
                                         <Grid IsVisible="{Binding ShowText}">
                                             <Label TextType="Text" LineBreakMode="CharacterWrap"
-                                                   BindingContextChanged="OnMessageTextBindingContextChanged">
+                                                   FontSize="{OnPlatform WinUI=16, Default=14}" BindingContextChanged="OnMessageTextBindingContextChanged">
                                                 <Label.Behaviors>
                                                     <og:PressBehavior BindingContext="{Binding Source={x:Reference MessageBubble}, Path=BindingContext, x:DataType=Border}"
                                                                       IsEnabled="{OnPlatform Default=False, Android={Binding CanShowActions}}"
@@ -502,9 +506,9 @@
                                             <Setter Property="HorizontalOptions" Value="End" />
                                         </DataTrigger>
                                     </Grid.Triggers>
-                                    <Label Text="{Binding CreatedAt}" FontSize="11" StyleClass="Secondary"
+                                    <Label Text="{Binding CreatedAt}" StyleClass="Secondary, ChatTime"
                                            MaxLines="1" LineBreakMode="NoWrap" VerticalTextAlignment="Center" />
-                                    <Label Grid.Column="1" Text="{Binding SendStatusText}" FontSize="11" StyleClass="Secondary"
+                                    <Label Grid.Column="1" Text="{Binding SendStatusText}" StyleClass="Secondary, ChatTime"
                                            ToolTipProperties.Text="{Binding SendStatusText}"
                                            MaxLines="1" LineBreakMode="TailTruncation" VerticalTextAlignment="Center">
                                         <Label.IsVisible>
@@ -529,6 +533,9 @@
                         Clicked="OnLatestMessagesClicked" HorizontalOptions="End" MinimumHeightRequest="44"
                         Padding="14,8" FontSize="13" CornerRadius="22" />
             </VerticalStackLayout>
+            <Border Grid.Row="3" IsVisible="{OnPlatform WinUI=True, Default=False}" InputTransparent="True"
+                    Margin="-16,-8,-16,-8" StrokeThickness="1" Stroke="{toolkit:AppThemeResource Stroke}"
+                    StrokeShape="RoundRectangle 15" BackgroundColor="{toolkit:AppThemeResource Panel}" />
             <VerticalStackLayout Grid.Row="3" Spacing="8" IsVisible="{Binding ShowContactRequired}">
                 <Label Text="{x:Static og:Strings.ChatContactRequired}" StyleClass="Secondary" />
                 <Button Text="{Binding ChatContact.ChatRequestText}" Clicked="OnRequestChatClicked" MinimumHeightRequest="44" />
@@ -667,7 +674,7 @@
                                                                   Command="{Binding Source={x:Reference Root}, Path=OpenSearchResultCommand, x:DataType=og:ChatPage}" />
                                         </Grid.GestureRecognizers>
                                         <Label Text="{Binding Sender}" TextType="Text" FontAttributes="Bold" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="1" Text="{Binding CreatedAt}" FontSize="11" StyleClass="Secondary" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="1" Text="{Binding CreatedAt}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" />
                                         <Label Grid.Row="1" Grid.ColumnSpan="2" FormattedText="{Binding FormattedPreview}" MaxLines="3" LineBreakMode="TailTruncation" />
                                         <BoxView Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="1" />
                                     </Grid>

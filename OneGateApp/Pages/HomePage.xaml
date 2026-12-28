@@ -8,6 +8,8 @@
              Title="{x:Static og:Strings.Home}"
              BindingContext="{Binding Source={RelativeSource Self}}">
     <ContentPage.Resources>
+        <x:Double x:Key="IllustratedEmptyHeight">300</x:Double>
+        <toolkit:CompareConverter x:Key="CompactInbox" ComparisonOperator="Smaller" ComparingValue="{StaticResource IllustratedEmptyHeight}" />
         <toolkit:MathExpressionConverter x:Key="MathExpressionConverter" />
         <toolkit:IsEqualConverter x:Key="IsEqualConverter" />
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
@@ -56,8 +58,10 @@
         <ToolbarItem Order="Secondary" Text="{x:Static og:Strings.ChatMyInvitation}" IsEnabled="{Binding IsChatEnabled}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="chat-invitation" />
         <ToolbarItem Order="Secondary" Text="{x:Static og:Strings.Settings}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="settings" />
     </ContentPage.ToolbarItems>
-    <Grid Margin="20,0">
+    <Grid Margin="{OnPlatform WinUI='12,6,12,12', Default='20,0'}" Padding="{OnPlatform WinUI='20,16'}">
         <Grid IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 0}}">
+            <Border StyleClass="DesktopChatSurface" Margin="-20,-16"
+                    Background="{AppThemeBinding Light={StaticResource WorkspaceLight}, Dark={StaticResource WorkspaceDark}}" />
             <ScrollView IsVisible="{Binding IsChatEnabled, Converter={StaticResource InvertedBoolConverter}}">
                 <VerticalStackLayout Spacing="16" Padding="0,32" MaximumWidthRequest="400" HorizontalOptions="Center" VerticalOptions="Center">
                     <Label Text="{x:Static og:Strings.HomeMessagesTitle}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
@@ -117,10 +121,19 @@
                         <Button Text="{x:Static og:Strings.Retry}" StyleClass="Link" HorizontalOptions="Start" IsEnabled="{Binding IsChatBusy, Converter={StaticResource InvertedBoolConverter}}" Clicked="OnConversationsRetryClicked" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
-                <CollectionView Grid.Row="2" ItemsSource="{Binding Conversations}" HandlerChanged="OnConversationListHandlerChanged" SelectionMode="None" ItemsUpdatingScrollMode="KeepScrollOffset">
+                <CollectionView x:Name="inboxList" Grid.Row="2" ItemsSource="{Binding Conversations}" HandlerChanged="OnConversationListHandlerChanged" SelectionMode="None" ItemsUpdatingScrollMode="KeepScrollOffset">
                     <CollectionView.EmptyView>
                         <Grid BindingContext="{x:Reference Root}" IsVisible="{Binding HasLoadedConversations}" Padding="20">
                             <VerticalStackLayout Spacing="16" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Image Source="{OnPlatform WinUI=chat_sticker_panda_wave_poster.png}" HeightRequest="100" WidthRequest="100"
+                                       AutomationProperties.ExcludedWithChildren="True"
+                                       IsVisible="{OnPlatform WinUI={Binding HasConversationFilter, Converter={StaticResource InvertedBoolConverter}}, Default=False}">
+                                    <Image.Triggers>
+                                        <DataTrigger TargetType="Image" Binding="{Binding Height, Source={x:Reference inboxList}, x:DataType=CollectionView, Converter={StaticResource CompactInbox}}" Value="True">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                    </Image.Triggers>
+                                </Image>
                                 <Label Text="{Binding ConversationsEmptyTitle}" FontSize="20" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                                 <Button Text="{x:Static og:Strings.ChatShowAllConversations}" IsVisible="{Binding HasConversationFilter}" StyleClass="Link"
                                         HorizontalOptions="Center" Clicked="OnClearConversationFilterClicked" />
@@ -154,12 +167,12 @@
                                     <og:ChatAvatarView StrokeShape="RoundRectangle 12" WidthRequest="44" HeightRequest="44" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                     <og:Badge Count="{Binding UnreadCount}" />
                                 </Grid>
-                                <Label Grid.Column="1" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Grid.Column="1" Text="{Binding Title}" FontSize="{OnPlatform WinUI=16, Default=15}" FontAttributes="Bold" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
                                 <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                    <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="10" VerticalTextAlignment="Center" />
-                                    <Label Text="{Binding TimeText}" StyleClass="Secondary" FontSize="11" VerticalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                    <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=13, Default=10}" VerticalTextAlignment="Center" />
+                                    <Label Text="{Binding TimeText}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
                                 </HorizontalStackLayout>
-                                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="13" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False">
+                                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=15, Default=13}" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False">
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding ShowSendError}" Value="True">
                                             <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
@@ -175,6 +188,7 @@
             </Grid>
         </Grid>
         <Grid RowDefinitions="auto,auto,auto,*" IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 1}}">
+            <Border Grid.RowSpan="4" StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource Panel}" />
             <Border IsVisible="{Binding IsContactSearchVisible}" StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="12,0" Margin="0,0,0,12">
                 <Entry x:Name="contactSearch" Text="{Binding ContactSearchText}" Placeholder="{x:Static og:Strings.SearchAddressBook}" ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False" />
             </Border>
@@ -206,7 +220,7 @@
                                             <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" AutomationProperties.IsInAccessibleTree="False" />
                                             <Label Grid.Column="1" Text="{Binding ChatStatus}" IsVisible="{Binding IsContactChatEnabled, Source={x:Reference Root}}" StyleClass="Secondary" FontSize="11" VerticalTextAlignment="Center" />
                                         </Grid>
-                                        <Label Text="{Binding Address}" StyleClass="Secondary" FontSize="12" LineBreakMode="MiddleTruncation" AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Text="{Binding Address}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=14, Default=12}" LineBreakMode="MiddleTruncation" AutomationProperties.IsInAccessibleTree="False" />
                                         <Label Text="{Binding Note}" StyleClass="Secondary" FontSize="12" LineBreakMode="TailTruncation" IsVisible="{Binding Note, Converter={StaticResource IsStringNotNullOrWhiteSpaceConverter}}" />
                                     </VerticalStackLayout>
                                     <Grid.GestureRecognizers>
@@ -222,6 +236,8 @@
             </RefreshView>
             <ActivityIndicator Grid.Row="3" IsRunning="{Binding ShowContactsLoading}" IsVisible="{Binding ShowContactsLoading}" HorizontalOptions="Center" VerticalOptions="Start" Margin="0,12" InputTransparent="True" />
         </Grid>
+        <Border StyleClass="DesktopChatSurface" Margin="-20,-16" BackgroundColor="{toolkit:AppThemeResource PanelAlt}"
+                IsVisible="{OnPlatform WinUI={Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 2}}, Default=False}" />
         <RefreshView IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 2}}" IsRefreshing="{Binding LoadingService.IsReloading}" Command="{Binding LoadingService}">
             <CollectionView ItemsSource="{Binding News}" EmptyView="{x:Static og:Strings.DefaultEmptyViewMessage}" MinimumHeightRequest="20" SelectionMode="Single" SizeChanged="OnNewsSizeChanged">
                 <CollectionView.Header>

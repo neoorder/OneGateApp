@@ -558,6 +558,29 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
     </Style>
 
+    <LinearGradientBrush x:Key="WorkspaceLight" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#D4EFE8" Offset="0" />
+        <GradientStop Color="#EDF5F7" Offset="0.52" />
+        <GradientStop Color="#D7E6F8" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="WorkspaceDark" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0F2C34" Offset="0" />
+        <GradientStop Color="#131F30" Offset="0.52" />
+        <GradientStop Color="#252D48" Offset="1" />
+    </LinearGradientBrush>
+
+    <Style Class="DesktopChatSurface" TargetType="Border">
+        <Setter Property="IsVisible" Value="{OnPlatform WinUI=True, Default=False}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Stroke}" />
+    </Style>
+
+    <Style Class="ChatTime" TargetType="Label">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=11}" />
+        <Setter Property="FontFamily" Value="{OnPlatform WinUI=OpenSansSemibold, Default=OpenSansRegular}" />
+    </Style>
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
         <Setter Property="Shell.BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
         <Setter Property="Shell.ForegroundColor" Value="{toolkit:AppThemeResource Primary}" />
