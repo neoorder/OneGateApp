@@ -92,7 +92,7 @@ public sealed partial class MessagingService
     {
         cancellationToken.ThrowIfCancellationRequested();
         // Commit local edits/deletions before retrying restoration. Canceling the wait must not discard a save.
-        await FlushChatDraftsAsync().WaitAsync(cancellationToken);
+        await Task.Run(() => SaveChatDraftsAsync(localAccountId)).WaitAsync(cancellationToken);
         await Task.Run(() => LoadChatDraftsAsync(localAccountId, cancellationToken, force: true), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         NotifyChanged();
@@ -186,31 +186,44 @@ public sealed partial class MessagingService
             draftSaveDelay?.Cancel();
             draftSaveDelay?.Dispose();
             draftSaveDelay = null;
-            return pendingDraftWrites.Count == 0 ? Task.CompletedTask : Task.Run(SaveChatDraftsAsync);
+            return pendingDraftWrites.Count == 0 ? Task.CompletedTask : Task.Run(() => SaveChatDraftsAsync());
         }
     }
 
-    async Task SaveChatDraftsAsync()
+    async Task SaveChatDraftsAsync(string? onlyAccountId = null)
     {
         await draftStorageLock.WaitAsync();
-        Dictionary<(string AccountId, string Address), (StoredChatDraft? Draft, Guid MoveId)> snapshot;
-        lock (draftsLock)
-            snapshot = pendingDraftWrites.ToDictionary(p => p.Key, p => (p.Value, draftMoves.GetValueOrDefault(p.Key)));
         try
         {
-            if (snapshot.Count == 0) return;
+            ILookup<string, (string Address, StoredChatDraft? Draft, Guid MoveId)> snapshot;
+            lock (draftsLock)
+                snapshot = pendingDraftWrites
+                    .Where(p => onlyAccountId is null || p.Key.AccountId == onlyAccountId)
+                    .ToLookup(p => p.Key.AccountId, p => (p.Key.Address, p.Value, draftMoves.GetValueOrDefault(p.Key)));
+
+            // A failed transaction must leave other accounts free to save.
+            foreach (var account in snapshot)
+                await SaveAccountDraftsAsync(account.Key, account);
+        }
+        finally { draftStorageLock.Release(); }
+    }
+
+    async Task SaveAccountDraftsAsync(string accountId, IEnumerable<(string Address, StoredChatDraft? Draft, Guid MoveId)> drafts)
+    {
+        try
+        {
             using var scope = scopeFactory.CreateScope();
             var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             await using var transaction = await database.Database.BeginTransactionAsync();
-            foreach (var (key, (draft, _)) in snapshot)
+            foreach (var (address, draft, _) in drafts)
             {
                 if (draft is null)
-                    await database.ChatDrafts.Where(p => p.LocalAccountId == key.AccountId && p.PeerAddress == key.Address)
+                    await database.ChatDrafts.Where(p => p.LocalAccountId == accountId && p.PeerAddress == address)
                         .ExecuteDeleteAsync();
                 else
                     await database.Database.ExecuteSqlAsync($"""
                         INSERT INTO [ChatDrafts]([LocalAccountId], [PeerAddress], [Text], [UpdatedAt], [ReplyToSenderAccountId], [ReplyToMessageId])
-                        VALUES({key.AccountId}, {key.Address}, {draft.Text}, {draft.UpdatedAt.UtcDateTime},
+                        VALUES({accountId}, {address}, {draft.Text}, {draft.UpdatedAt.UtcDateTime},
                             {draft.ReplyTo?.Sender}, {draft.ReplyTo?.MessageId})
                         ON CONFLICT([LocalAccountId], [PeerAddress]) DO UPDATE SET
                             [Text] = excluded.[Text], [UpdatedAt] = excluded.[UpdatedAt],
@@ -219,25 +232,23 @@ public sealed partial class MessagingService
             }
             await transaction.CommitAsync();
             lock (draftsLock)
-                foreach (var (key, (draft, moveId)) in snapshot)
+                foreach (var (address, draft, moveId) in drafts)
                 {
+                    var key = (accountId, address);
                     if (pendingDraftWrites.TryGetValue(key, out var current) && current == draft)
                         pendingDraftWrites.Remove(key);
                     // A newer edit may still be pending, but this commit supersedes the captured move.
                     if (draftMoves.TryGetValue(key, out var owner) && owner == moveId)
                         draftMoves.Remove(key);
                 }
-            foreach (string accountId in snapshot.Keys.Select(p => p.AccountId).Distinct())
-                SetDraftStorageError(accountId, loading: false, failed: false);
+            SetDraftStorageError(accountId, loading: false, failed: false);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"[Meshline] Draft saving failed: {ex}");
             // Keep dirty entries for the next edit, navigation or app lifecycle save attempt.
-            foreach (string accountId in snapshot.Keys.Select(p => p.AccountId).Distinct())
-                SetDraftStorageError(accountId, loading: false, failed: true);
+            SetDraftStorageError(accountId, loading: false, failed: true);
         }
-        finally { draftStorageLock.Release(); }
     }
 
     void SetDraftStorageError(string accountId, bool loading, bool failed)
