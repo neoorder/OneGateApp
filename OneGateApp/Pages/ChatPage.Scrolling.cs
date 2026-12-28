@@ -43,8 +43,22 @@ public partial class ChatPage
         }
     }
 
+    public bool ShowTimeAboveMessage { get; private set; }
+
     void OnMessagesLayoutChanged(object? sender, EventArgs e)
     {
+#if ANDROID
+        // If the keyboard leaves less than one row, keep the bubble at the bottom of the row.
+        if (sender == messageList)
+        {
+            bool above = messageList.Height is > 0 and < 104;
+            if (ShowTimeAboveMessage != above)
+            {
+                ShowTimeAboveMessage = above;
+                OnPropertyChanged(nameof(ShowTimeAboveMessage));
+            }
+        }
+#endif
         ScheduleAnimationRefresh();
         if (translationLayoutPending) { translationStableFrames = 0; return; }
 #if ANDROID

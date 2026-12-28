@@ -113,16 +113,17 @@ public partial class ChatPage
         // Leave room for the conversation when the keyboard opens or the phone rotates.
         double height = chatLayout.Height;
         bool compact = height < 300 || (IsStickerPickerOpen && height < 540);
-        chatBody.RowSpacing = compact ? 2 : 12;
+        bool shortScreen = height < 216;
+        chatBody.RowSpacing = shortScreen ? 0 : compact ? 2 : 12;
         bool narrow = chatLayout.Width < 360;
         double inset = narrow ? 12 : 20;
         composerRow.ColumnSpacing = narrow ? 4 : 8;
         editorBorder.Padding = new Thickness(narrow ? 6 : 10, 0);
-        chatBody.Padding = compact ? new Thickness(inset, 0, inset, 4) : new Thickness(inset, 8, inset, 12);
+        chatBody.Padding = compact ? new Thickness(inset, 0, inset, shortScreen ? 0 : 4) : new Thickness(inset, 8, inset, 12);
         connectionNotice.LineBreakMode = compact ? LineBreakMode.TailTruncation : LineBreakMode.WordWrap;
         replyTitle.IsVisible = !compact;
         replyPreview.MaxLines = compact ? 1 : 2;
-        messageEditor.MaximumHeightRequest = compact ? 60 : Math.Clamp(height - 200, 60, 120);
+        messageEditor.MaximumHeightRequest = shortScreen ? 48 : compact ? 60 : Math.Clamp(height - 200, 60, 120);
         stickerChoicesScroll.HeightRequest = Math.Clamp(height - 360, 60, 216);
 
         // On short, wide screens place the quote beside the editor and the tabs beside the stickers.
@@ -130,7 +131,7 @@ public partial class ChatPage
         Grid.SetRow(draftQuote, inline ? 3 : 2);
         Grid.SetColumnSpan(draftQuote, inline ? 1 : 2);
         draftQuote.WidthRequest = inline ? Math.Min(160, chatLayout.Width / 4) : -1;
-        draftQuote.Margin = inline ? new Thickness(0, 0, 8, 0) : new Thickness(0, 0, 0, 6);
+        draftQuote.Margin = inline ? new Thickness(0, 0, 8, 0) : new Thickness(0, 0, 0, shortScreen ? 0 : 6);
         Grid.SetColumnSpan(stickerTabs, inline ? 1 : 2);
         Grid.SetRow(stickerChoicesScroll, inline ? 0 : 1);
         Grid.SetColumn(stickerChoicesScroll, inline ? 1 : 0);
