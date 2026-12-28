@@ -40,7 +40,7 @@
                 <DataTemplate x:DataType="og:BlockedChatContact">
                     <Border Style="{StaticResource ChatSettingsCard}" Padding="12">
                         <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="10">
-                            <og:ChatAvatarView DisplayName="{Binding Name}" WidthRequest="40" HeightRequest="40"
+                            <og:ChatAvatarView UseDefaultOnly="True" Address="{Binding Address}" WidthRequest="40" HeightRequest="40"
                                                VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                             <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
                                 <Label Text="{Binding Name}" IsVisible="{Binding HasName}" FontSize="15" FontAttributes="Bold"

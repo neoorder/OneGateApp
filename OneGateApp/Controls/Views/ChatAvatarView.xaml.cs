@@ -14,6 +14,7 @@ public partial class ChatAvatarView : Border
     public string? Address { get => (string?)GetValue(AddressProperty); set => SetValue(AddressProperty, value); }
     public string? DisplayName { get => (string?)GetValue(DisplayNameProperty); set => SetValue(DisplayNameProperty, value); }
     public bool IsSelf { get => (bool)GetValue(IsSelfProperty); set => SetValue(IsSelfProperty, value); }
+    public bool UseDefaultOnly { get; set; }
     MessagingService? messaging;
     ChatAvatarService? images;
     Page? page;
@@ -44,6 +45,11 @@ public partial class ChatAvatarView : Border
     {
         if (loaded) return;
         loaded = true;
+        if (UseDefaultOnly)
+        {
+            Refresh();
+            return;
+        }
         messaging = Handler?.MauiContext?.Services.GetService<MessagingService>();
         images = Handler?.MauiContext?.Services.GetService<ChatAvatarService>();
         if (messaging is not null)
