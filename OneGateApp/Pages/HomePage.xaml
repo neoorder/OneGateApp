@@ -18,13 +18,12 @@
                     <VisualStateGroup x:Name="CheckedStates">
                         <VisualState x:Name="Checked">
                             <VisualState.Setters>
-                                <Setter TargetName="sectionLabel" Property="Label.TextColor" Value="{toolkit:AppThemeResource Brand}" />
+                                <Setter TargetName="sectionLabel" Property="Label.TextColor" Value="{Binding BackgroundColor, Source={x:Reference selectionIndicator}, x:DataType=BoxView}" />
                                 <Setter TargetName="selectionIndicator" Property="Opacity" Value="1" />
                             </VisualState.Setters>
                         </VisualState>
                         <VisualState x:Name="Unchecked">
                             <VisualState.Setters>
-                                <Setter TargetName="sectionLabel" Property="Label.TextColor" Value="{toolkit:AppThemeResource Secondary}" />
                                 <Setter TargetName="selectionIndicator" Property="Opacity" Value="0" />
                             </VisualState.Setters>
                         </VisualState>

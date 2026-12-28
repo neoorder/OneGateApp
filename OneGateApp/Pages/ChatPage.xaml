@@ -13,6 +13,8 @@
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
         <og:TransparentColorConverter x:Key="TransparentColor" />
+        <SolidColorBrush x:Key="BubbleStrokeLight" Color="{OnPlatform WinUI=#91BAB8, Default=Transparent}" />
+        <SolidColorBrush x:Key="BubbleStrokeDark" Color="{OnPlatform WinUI=#44617B, Default=Transparent}" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:VariableMultiValueConverter x:Key="AllTrue" ConditionType="All" />
         <Style x:Key="SelectedStickerPickerTab" TargetType="Button">
@@ -153,18 +155,16 @@
                                         </FlyoutBase.ContextFlyout>
                                         <VisualStateManager.VisualStateGroups>
                                             <VisualStateGroup x:Name="CommonStates">
-                                                <VisualState x:Name="Normal">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
+                                                <VisualState x:Name="Normal" />
                                                 <VisualState x:Name="Selected">
                                                     <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
+                                                        <Setter TargetName="selection" Property="VisualElement.IsVisible" Value="True" />
                                                     </VisualState.Setters>
                                                 </VisualState>
                                             </VisualStateGroup>
                                         </VisualStateManager.VisualStateGroups>
+                                        <Border x:Name="selection" IsVisible="False" BackgroundColor="{toolkit:AppThemeResource BrandMuted}"
+                                                StrokeShape="RoundRectangle 10" StrokeThickness="0" InputTransparent="True" />
                                         <!-- Keep touch feedback separate from the row's selected background. -->
                                         <Grid ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,1" ColumnSpacing="8" RowSpacing="6" Padding="8,12,0,0">
                                             <Grid.GestureRecognizers>
@@ -301,8 +301,9 @@
                                         </DataTemplate>
                                     </og:DeferredContentView.ContentTemplate>
                                 </og:DeferredContentView>
-                                <Border x:Name="MessageBubble" Grid.Column="1" StrokeShape="RoundRectangle 14" Padding="0" BackgroundColor="{toolkit:AppThemeResource Panel}"
-                                        Stroke="Transparent" StrokeThickness="1" Loaded="OnMessageBubbleLoaded">
+                                <Border x:Name="MessageBubble" Grid.Column="1" StrokeShape="RoundRectangle 14" Padding="0" BindingContextChanged="OnMessageBubbleBindingContextChanged"
+                                        Stroke="{AppThemeBinding Light={StaticResource BubbleStrokeLight}, Dark={StaticResource BubbleStrokeDark}}"
+                                        StrokeThickness="1" Loaded="OnMessageBubbleLoaded">
                                     <Border.Resources>
                                         <LinearGradientBrush x:Key="FullTextFade" StartPoint="0,0" EndPoint="0,1">
                                             <GradientStop Color="{Binding Source={x:Reference MessageBubble}, Path=BackgroundColor, x:DataType=Border, Converter={StaticResource TransparentColor}}" Offset="0" />
@@ -341,9 +342,6 @@
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IsQuoteHighlighted}" Value="True">
                                             <Setter Property="Stroke" Value="{toolkit:AppThemeResource Brand}" />
-                                        </DataTrigger>
-                                        <DataTrigger TargetType="Border" Binding="{Binding IsOutgoing}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <!-- Keep gesture feedback separate from the themed bubble. -->

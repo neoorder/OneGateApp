@@ -100,9 +100,10 @@
         </Setter>
     </Style>
 
+    <!-- Theme bindings keep the implicit button background from replacing transparent styles on a theme change. -->
     <Style TargetType="Button" Class="Link">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Link}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="FontAttributes" Value="None" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="MinimumWidthRequest" Value="0" />
@@ -125,7 +126,7 @@
 
     <Style TargetType="Button" Class="Danger">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="BorderWidth" Value="1"/>
         <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Danger}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -146,7 +147,7 @@
 
     <Style TargetType="Button" Class="Icon">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Primary}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="FontFamily" Value="Icons" />
         <Setter Property="FontAttributes" Value="None" />
         <Setter Property="Padding" Value="0" />
@@ -313,7 +314,7 @@
     </Style>
 
     <Style TargetType="Label" Class="Badge">
-        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource White}}" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="FontAutoScalingEnabled" Value="False" />
