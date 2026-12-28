@@ -9,7 +9,7 @@
         <og:TabBarBackgroundColorConverter x:Key="TabBarBackgroundColorConverter" />
     </ContentView.Resources>
     <Border StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="4" HorizontalOptions="Start">
-        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:TabBar}}}">
+        <ScrollView x:Name="tabScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:TabBar}}}">
             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Tabs}" Spacing="{Binding Spacing}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate>

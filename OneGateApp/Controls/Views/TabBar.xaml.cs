@@ -103,7 +103,8 @@ public partial class TabBar : ContentView
 
     void Tab_Tapped(object? sender, TappedEventArgs e)
     {
-        if (sender is Border { Content: Label label })
-            SelectedTab = label.Text;
+        if (sender is not Border { Content: Label label } tab) return;
+        SelectedTab = label.Text;
+        _ = tabScroll.ScrollToAsync(tab, ScrollToPosition.MakeVisible, animated: false);
     }
 }
