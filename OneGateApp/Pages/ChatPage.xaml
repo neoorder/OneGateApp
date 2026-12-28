@@ -25,15 +25,17 @@
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:VariableMultiValueConverter x:Key="AllTrue" ConditionType="All" />
         <Style x:Key="SelectedStickerPickerTab" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
-            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Accent}" />
-            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=14}" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontAttributes" Value="None" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DDF8EF, Dark=#134C43}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ChatActionLight}, Dark={StaticResource NeoGreenBright}}" />
         </Style>
         <Style x:Key="UnselectedStickerPickerTab" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Panel}" />
-            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Primary}" />
-            <Setter Property="BorderWidth" Value="1" />
-            <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Stroke}" />
+            <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=14}" />
+            <Setter Property="FontAttributes" Value="None" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         </Style>
         <FileImageSource x:Key="GoogleTranslationLightImage" File="translated_by_google.png" />
         <FileImageSource x:Key="GoogleTranslationDarkImage" File="translated_by_google_dark.png" />
@@ -536,9 +538,6 @@
                         Clicked="OnLatestMessagesClicked" HorizontalOptions="End" MinimumHeightRequest="44"
                         Padding="14,8" FontSize="13" CornerRadius="22" />
             </VerticalStackLayout>
-            <Border Grid.Row="3" IsVisible="{OnPlatform WinUI=True, Default=False}" InputTransparent="True"
-                    Margin="-8,-4,-8,-4" StrokeThickness="0"
-                    StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource Panel}" />
             <VerticalStackLayout Grid.Row="3" Spacing="8" IsVisible="{Binding ShowContactRequired}">
                 <Label Text="{x:Static og:Strings.ChatContactRequired}" StyleClass="Secondary" />
                 <Button Text="{Binding ChatContact.ChatRequestText}" Clicked="OnRequestChatClicked" MinimumHeightRequest="44" />

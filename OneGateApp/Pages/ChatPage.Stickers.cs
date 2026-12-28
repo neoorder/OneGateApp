@@ -150,7 +150,7 @@ public partial class ChatPage
         foreach (var item in ChatStickerPack.Emoji)
         {
             Button emoji = new() { FontFamily = ChatStickerPack.FontFamily, FontSize = 26, FontAttributes = FontAttributes.None,
-                FontAutoScalingEnabled = false, Text = item.Glyph.ToString(), StyleClass = ["Secondary"], Padding = 0,
+                FontAutoScalingEnabled = false, Text = item.Glyph.ToString(), StyleClass = ["Icon"], Padding = 0,
                 MinimumWidthRequest = 0 };
             emoji.Clicked += (_, _) => InsertEmoji(item);
             int index = choices.Children.Count;
