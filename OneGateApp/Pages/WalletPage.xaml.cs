@@ -37,24 +37,20 @@ public partial class WalletPage : ContentPage
     {
         ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         base.OnAppearing();
-        RefreshWhenIdle(this, EventArgs.Empty);
+        LoadingService.LoadFinished += RefreshIfNeeded;
+        RefreshIfNeeded();
     }
 
-    void OnPageDisappearing(object? sender, EventArgs e)
+    protected override void OnDisappearing()
     {
-        LoadingService.CanExecuteChanged -= RefreshWhenIdle;
+        LoadingService.LoadFinished -= RefreshIfNeeded;
+        base.OnDisappearing();
     }
 
-    void RefreshWhenIdle(object? sender, EventArgs e)
+    void RefreshIfNeeded()
     {
-        // ShouldRefresh consumes the flag. Leave it intact until a load can actually start.
-        LoadingService.CanExecuteChanged -= RefreshWhenIdle;
-        if (LoadingService.IsLoading)
-        {
-            LoadingService.CanExecuteChanged += RefreshWhenIdle;
-            return;
-        }
-        if (this.ShouldRefresh())
+        // ShouldRefresh consumes the flag, so only check it when a load can start.
+        if (!LoadingService.IsLoading && this.ShouldRefresh())
             LoadingService.BeginLoad();
     }
 

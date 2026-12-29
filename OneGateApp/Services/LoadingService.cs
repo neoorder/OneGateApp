@@ -12,6 +12,9 @@ public partial class LoadingService(params Func<Task>[] loadActions) : ICommand,
     public event EventHandler? CanExecuteChanged;
     public event EventHandler? Loaded;
 
+    // Raised after the service becomes idle, on both success and failure.
+    internal event Action? LoadFinished;
+
     public bool IsLoading { get; private set { field = value; OnPropertyChanged(); } }
     public bool IsReloading { get; private set { field = value; OnPropertyChanged(); } }
 
@@ -35,9 +38,13 @@ public partial class LoadingService(params Func<Task>[] loadActions) : ICommand,
         {
             await Toast.Show(ex.Message);
         }
-        IsLoading = false;
-        if (reload) IsReloading = false;
-        CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        finally
+        {
+            IsLoading = false;
+            if (reload) IsReloading = false;
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+            LoadFinished?.Invoke();
+        }
     }
 
     bool ICommand.CanExecute(object? parameter)
