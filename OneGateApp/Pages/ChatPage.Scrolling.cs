@@ -126,10 +126,13 @@ public partial class ChatPage
         // A zero-height viewport during an IME resize is not a scroll away from the bottom.
         if (messageList.Handler?.PlatformView is not AndroidX.RecyclerView.Widget.RecyclerView { Height: > 0 }) return;
 #endif
+#if ANDROID || WINDOWS
+        // A scroll event from the old viewport can resume auto-follow before the jump runs.
+        if (explicitScrollRevision == scrollRevision && explicitBottomScrollRevision != scrollRevision) return;
+#endif
         bool atEnd = IsAtLatestMessage(e.LastVisibleItemIndex);
         bool layoutChanged = false;
 #if WINDOWS
-        if (explicitScrollRevision == scrollRevision && explicitBottomScrollRevision != scrollRevision) return;
         layoutChanged = UpdateScrollLayout(e.VerticalDelta < 0);
         // Resizing or remeasuring rows changes the extent without a user scroll.
         if (layoutChanged && followLatest && !atEnd)
