@@ -168,8 +168,7 @@ public partial class ChatPage
     {
         // Queueing can refresh the list synchronously. Until the first layout, keep its intended position.
         bool wasFollowing = followLatest;
-        bool scrollToEnd = Messages.Count == 0 || (IsMessageListPresented ? IsLastMessageVisible()
-            : wasFollowing && initialScrollAnchor is null && requestedQuote is null && quoteNavigation is null);
+        bool scrollToEnd = Messages.Count == 0 || (IsMessageListPresented ? IsLastMessageVisible() : ShouldOpenAtLatest);
         followLatest = false;
         try { queue(); }
         catch { followLatest = wasFollowing; throw; }

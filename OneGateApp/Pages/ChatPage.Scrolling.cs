@@ -65,14 +65,15 @@ public partial class ChatPage
         else QueueLatestMessageScroll();
     }
 
+    bool ShouldOpenAtLatest => followLatest && initialScrollAnchor is null && requestedQuote is null && quoteNavigation is null;
+
     bool CanPresentInitialMessages()
     {
         if (!HasLoaded) return false;
 #if ANDROID
         // Local history can be positioned before send states and reply previews finish loading.
         // Keep the full layout pass for a restored position or an explicit quote.
-        if (Messages.Count > 0 && followLatest && initialScrollAnchor is null
-            && requestedQuote is null && quoteNavigation is null) return true;
+        if (Messages.Count > 0 && ShouldOpenAtLatest) return true;
 #endif
         return !IsLoading;
     }
@@ -172,15 +173,13 @@ public partial class ChatPage
             CancelQuoteNavigation();
             if (!atEnd) StopFollowingLatest();
         }
-        if (!atEnd && latestScrollRevision == scrollRevision) return;
-        if (atEnd)
+        if (latestScrollRevision == scrollRevision)
         {
+            if (!atEnd) return;
 #if ANDROID
             // An IME resize can report the end before the bubble is laid out. Keep the pending pre-draw check.
-            if (latestScrollRevision == scrollRevision && !IsLastMessageVisible(requireBubble: true)) return;
+            if (!IsLastMessageVisible(requireBubble: true)) return;
 #endif
-            latestScrollRevision = null;
-            explicitBottomScrollRevision = null;
         }
         UpdateVisibleMessages(e.FirstVisibleItemIndex, e.LastVisibleItemIndex, atEnd);
         // Only an upward movement near the start loads another local page. Errors require explicit retry.
@@ -192,7 +191,12 @@ public partial class ChatPage
     {
         firstVisibleIndex = Math.Max(0, first);
         followLatest = atEnd;
-        if (followLatest) ClearNewMessageHint();
+        if (atEnd)
+        {
+            latestScrollRevision = null;
+            explicitBottomScrollRevision = null;
+            ClearNewMessageHint();
+        }
         else if (!IsChatContentCovered && first >= 0 && firstNewMessageSequence is { } sequence)
         {
             var firstNew = Messages.FirstOrDefault(message => !message.IsPending && message.LocalSequence == sequence);
@@ -206,14 +210,14 @@ public partial class ChatPage
 
     void StopFollowingLatest()
     {
+#if WINDOWS
+        // A delayed scroll event from a quote jump must not change the anchor again.
+        if (ShouldFollowLayout()) SetScrollMode(NativeScrollMode.KeepScrollOffset);
+#endif
         // Browsing upward cancels queued layout following and message-refresh scrolling.
         scrollRevision++;
         latestScrollRevision = null;
         followLatest = false;
-#if WINDOWS
-        // Preserve the offset as WinUI remeasures a variable-height list while browsing.
-        SetScrollMode(NativeScrollMode.KeepScrollOffset);
-#endif
     }
 
     void RecordNewMessages(IEnumerable<ChatMessageViewModel> messages)
@@ -287,46 +291,38 @@ public partial class ChatPage
             panel.ItemsUpdatingScrollMode = mode;
     }
 
-    // A virtualized jump can report the end while the destination rows still have estimated heights.
     void ScrollToReadingAnchor(NativeListView list, ChatMessageViewModel target)
     {
         SetScrollMode(NativeScrollMode.KeepItemsInView);
         int revision = scrollRevision;
         explicitScrollRevision = revision;
-        // Stop if an unloaded or continuously changing layout never settles.
-        const int maxFrames = 12;
-        int frames = 0;
-        double? alignedExtent = null;
-        CompositionTarget.Rendering += Align;
+        bool firstFrame = true;
+        if (Align(out _)) CompositionTarget.Rendering += OnMeasured;
+        else explicitScrollRevision = null;
 
-        void Align(object? sender, object args)
+        bool Align(out int index)
         {
-            int index = Messages.IndexOf(target);
+            index = Messages.IndexOf(target);
+            if (index < 0 || list.Items.Count != Messages.Count) return false;
+            list.ScrollIntoView(list.Items[index], Microsoft.UI.Xaml.Controls.ScrollIntoViewAlignment.Leading);
+            list.UpdateLayout();
+            return true;
+        }
+
+        void OnMeasured(object? sender, object args)
+        {
             if (revision == scrollRevision && isVisible && IsMessageListPresented && !IsChatContentCovered
                 && !translationLayoutPending && list.IsLoaded && ReferenceEquals(messageList.Handler?.PlatformView, list)
-                && index >= 0 && list.Items.Count == Messages.Count
-                && FindNativeScrollViewer(list) is { ViewportHeight: > 0 } scroll)
+                && Align(out int index))
             {
+                // WinUI replaces estimated row heights on the first frame. Confirm on the next one.
+                if (firstFrame) { firstFrame = false; return; }
+                UpdateScrollLayout();
                 var (first, last) = GetVisibleMessageRange();
-                bool atEnd = IsAtLatestMessage(last);
-                var row = list.ContainerFromIndex(index) as Microsoft.UI.Xaml.FrameworkElement;
-                double y = row?.TransformToVisual(scroll).TransformPoint(new()).Y ?? double.NaN;
-                bool inPlace = first >= 0 && first <= index && index <= last && row?.ActualHeight > 0
-                    && (Math.Abs(y) <= 1 || (atEnd && y >= 0 && y < scroll.ViewportHeight));
-                // A single frame can still include rows of estimated height.
-                if (inPlace && alignedExtent == scroll.ExtentHeight)
-                {
-                    UpdateScrollLayout();
-                    UpdateVisibleMessages(first, last, atEnd);
-                }
-                else if (++frames < maxFrames)
-                {
-                    alignedExtent = inPlace ? scroll.ExtentHeight : null;
-                    if (!inPlace) list.ScrollIntoView(list.Items[index], Microsoft.UI.Xaml.Controls.ScrollIntoViewAlignment.Leading);
-                    return;
-                }
+                if (first >= 0 && index >= first && index <= last)
+                    UpdateVisibleMessages(first, last, IsAtLatestMessage(last));
             }
-            CompositionTarget.Rendering -= Align;
+            CompositionTarget.Rendering -= OnMeasured;
             if (explicitScrollRevision == revision) explicitScrollRevision = null;
         }
     }
@@ -432,16 +428,10 @@ public partial class ChatPage
     void ConfirmLatestMessagesDisplayed(int firstVisibleItemIndex)
     {
         if (!IsMessageListPresented) return;
-        latestScrollRevision = null;
-        explicitBottomScrollRevision = null;
-        firstVisibleIndex = Math.Max(0, firstVisibleItemIndex);
-        followLatest = true;
 #if WINDOWS
         UpdateScrollLayout();
 #endif
-        ClearNewMessageHint();
-        NotifyScrollState();
-        MarkDisplayedMessagesRead(atLatest: true);
+        UpdateVisibleMessages(firstVisibleItemIndex, Messages.Count - 1, atEnd: true);
     }
 
     bool IsLastMessageVisible(bool requireBubble = false)
