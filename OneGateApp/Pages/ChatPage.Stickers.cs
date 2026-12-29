@@ -236,7 +236,7 @@ public partial class ChatPage
     void OnReplayStickerClicked(object? sender, EventArgs e)
     {
         if (sender is Button { Parent: Grid grid, BindingContext: ChatMessageViewModel row }
-            && row.Sticker is { } sticker && Messages.Contains(row) && IsAnimationInViewport(grid))
+            && row.Sticker is { } sticker && Messages.Contains(row) && IsInMessageViewport(grid))
         {
             newAnimations.Remove(row);
             PlayChatAnimation(grid, sticker);
@@ -262,42 +262,16 @@ public partial class ChatPage
 
     void RefreshChatAnimation()
     {
-        if (playingBubble is { } current && !IsAnimationInViewport(current)) StopChatAnimation();
+        if (playingBubble is { } current && !IsInMessageViewport(current)) StopChatAnimation();
         if (playingBubble is not null || newAnimations.Count == 0) return;
         foreach (var grid in animationBubbles)
         {
             if (grid.BindingContext is not ChatMessageViewModel { Sticker: { } sticker } row
-                || !newAnimations.Contains(row) || !IsAnimationInViewport(grid)) continue;
+                || !newAnimations.Contains(row) || !IsInMessageViewport(grid)) continue;
             newAnimations.Remove(row);
             PlayChatAnimation(grid, sticker);
             break;
         }
-    }
-
-    bool IsAnimationInViewport(Grid grid)
-    {
-        if (!isVisible || !IsMessageListPresented || IsChatContentCovered || !grid.IsLoaded || !grid.IsVisible
-            || grid.Width <= 0 || grid.Height <= 0) return false;
-#if ANDROID
-        if (grid.Handler?.PlatformView is not Android.Views.View row || messageList.Handler?.PlatformView is not Android.Views.View list)
-            return false;
-        using Android.Graphics.Rect bounds = new();
-        using Android.Graphics.Rect item = new();
-        return list.GetGlobalVisibleRect(bounds) && row.GetGlobalVisibleRect(item)
-            && item.Top < bounds.Bottom && item.Bottom > bounds.Top && item.Left < bounds.Right && item.Right > bounds.Left;
-#elif IOS || MACCATALYST
-        return grid.Handler?.PlatformView is UIKit.UIView row && messageList.Handler?.PlatformView is UIKit.UIView list
-            && row.Window is not null && ReferenceEquals(row.Window, list.Window)
-            && row.ConvertRectToView(row.Bounds, list).IntersectsWith(list.Bounds);
-#elif WINDOWS
-        if (grid.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement row
-            || messageList.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement list
-            || row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, list.XamlRoot)) return false;
-        var bounds = row.TransformToVisual(list).TransformBounds(new(0, 0, row.ActualWidth, row.ActualHeight));
-        return bounds.Top < list.ActualHeight && bounds.Bottom > 0 && bounds.Left < list.ActualWidth && bounds.Right > 0;
-#else
-        return false;
-#endif
     }
 
     void PlayChatAnimation(Grid grid, ChatGifSticker sticker)
@@ -315,7 +289,7 @@ public partial class ChatPage
             var animation = (ChatStickerAnimationView)grid.Children[1];
             await animation.PlayAsync(sticker.Animation, () =>
             {
-                if (!IsAnimationInViewport(grid)) StopChatAnimation();
+                if (!IsInMessageViewport(grid)) StopChatAnimation();
                 else ((Image)grid.Children[0]).IsVisible = false;
             }, cancellation.Token);
         }

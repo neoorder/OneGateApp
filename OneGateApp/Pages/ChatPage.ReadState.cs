@@ -18,10 +18,8 @@ public partial class ChatPage
         if (atLatest)
         {
             long latest = LastSavedSequence ?? 0;
-#if ANDROID
-            // The IME can leave only the timestamp or padding of the last row on screen.
+            // At the bottom, only the timestamp or padding of the last row may be visible.
             if (latest > lastDisplayedSequence && !IsLastMessageVisible(requireBubble: true)) return;
-#endif
             lastDisplayedSequence = latest;
         }
         long sequence = lastDisplayedSequence;

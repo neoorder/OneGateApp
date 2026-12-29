@@ -395,6 +395,34 @@ public partial class ChatPage
         UpdateVisibleMessages(firstVisibleItemIndex, Messages.Count - 1, atEnd: true);
     }
 
+    bool IsInMessageViewport(VisualElement view)
+    {
+        if (!isVisible || !IsMessageListPresented || IsChatContentCovered || !view.IsLoaded || !view.IsVisible
+            || view.Width <= 0 || view.Height <= 0) return false;
+#if ANDROID
+        if (view.Handler?.PlatformView is not Android.Views.View row || messageList.Handler?.PlatformView is not Android.Views.View list)
+            return false;
+        using Android.Graphics.Rect bounds = new();
+        using Android.Graphics.Rect item = new();
+        return list.GetGlobalVisibleRect(bounds) && row.GetGlobalVisibleRect(item)
+            && Android.Graphics.Rect.Intersects(bounds, item);
+#elif IOS || MACCATALYST
+        return view.Handler?.PlatformView is UIKit.UIView row && messageList.NativeList is { } list
+            && row.Window is not null && ReferenceEquals(row.Window, list.Window)
+            && row.ConvertRectToView(row.Bounds, list).IntersectsWith(list.Bounds);
+#elif WINDOWS
+        // The scroll viewport can resize before the outer ListView reports its new height.
+        if (view.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement row
+            || messageList.Handler?.PlatformView is not NativeListView list
+            || FindNativeScrollViewer(list) is not { ViewportHeight: > 0 } scroll
+            || row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, scroll.XamlRoot)) return false;
+        var bounds = row.TransformToVisual(scroll).TransformBounds(new(0, 0, row.ActualWidth, row.ActualHeight));
+        return bounds.Top < scroll.ViewportHeight && bounds.Bottom > 0 && bounds.Left < scroll.ViewportWidth && bounds.Right > 0;
+#else
+        return false;
+#endif
+    }
+
     bool IsLastMessageVisible(bool requireBubble = false)
     {
         if (!IsMessageListPresented || !messageList.IsLoaded || Messages.Count == 0) return false;
@@ -417,6 +445,16 @@ public partial class ChatPage
         }
         return false;
 #else
+        if (requireBubble)
+        {
+            foreach (var child in ((IVisualTreeElement)messageList).GetVisualChildren())
+            {
+                if (child is View item && ReferenceEquals(item.BindingContext, Messages[^1])
+                    && item.FindByName<Border>("MessageBubble") is { } bubble && IsInMessageViewport(bubble))
+                    return true;
+            }
+            return false;
+        }
         var (first, last) = GetVisibleMessageRange();
         int latest = Messages.Count - 1;
         return first >= 0 && first <= latest && latest <= last;
