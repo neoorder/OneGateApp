@@ -6,7 +6,6 @@ using Microsoft.Maui.Controls.Handlers.Items;
 #elif WINDOWS
 using Microsoft.UI.Xaml.Media;
 using NativeListView = Microsoft.UI.Xaml.Controls.ListViewBase;
-using NativeScrollMode = Microsoft.UI.Xaml.Controls.ItemsUpdatingScrollMode;
 using NativeScrollViewer = Microsoft.UI.Xaml.Controls.ScrollViewer;
 #endif
 
@@ -22,7 +21,7 @@ public partial class ChatPage
     ChatMessageViewModel? initialScrollAnchor;
     int scrollRevision;
 #if WINDOWS
-    (double ExtentHeight, double ViewportHeight, double VerticalOffset)? lastScrollLayout;
+    (double ExtentHeight, double ViewportHeight)? lastScrollLayout;
     NativeScrollViewer? observedScrollViewer;
     long scrollExtentToken;
 #elif ANDROID
@@ -65,7 +64,7 @@ public partial class ChatPage
         else QueueLatestMessageScroll();
     }
 
-    bool ShouldOpenAtLatest => followLatest && initialScrollAnchor is null && requestedQuote is null && quoteNavigation is null;
+    bool ShouldOpenAtLatest => followLatest && requestedQuote is null && quoteNavigation is null;
 
     bool CanPresentInitialMessages()
     {
@@ -85,40 +84,22 @@ public partial class ChatPage
             StartInitialMessagePresentation();
     }
 
-    bool ShouldFollowLayout()
-    {
-#if WINDOWS
-        // Back to latest remains active until the last row is actually visible.
-        if (explicitBottomScrollRevision == scrollRevision) return true;
-#endif
-        return followLatest;
-    }
-
     void QueueLatestMessageScroll()
     {
-        bool CanScroll() => IsMessageListPresented && isVisible && HasLoaded && ShouldFollowLayout()
-            && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0 && Messages.Count > 0;
-
-        if (translationLayoutPending || explicitScrollRevision == scrollRevision
-            || latestScrollRevision == scrollRevision || !CanScroll()) return;
+        if (translationLayoutPending || explicitScrollRevision == scrollRevision) return;
+        if (!IsMessageListPresented || !isVisible || !HasLoaded || !followLatest || Messages.Count == 0
+            || !messageList.IsLoaded || messageList.Width <= 0 || messageList.Height <= 0
+            || latestScrollRevision == scrollRevision) return;
         int revision = scrollRevision;
         latestScrollRevision = revision;
         Dispatcher.Dispatch(() =>
         {
             if (latestScrollRevision != revision) return;
             latestScrollRevision = null;
-            if (revision != scrollRevision || !CanScroll()) return;
-#if WINDOWS
-            // The native offset can move up before MAUI reports the scroll that cancels following.
-            if (HasScrolledUp())
-            {
-                CancelQuoteNavigation();
-                StopFollowingLatest();
-                NotifyScrollState();
-                return;
-            }
-#endif
-            ScrollMessageIntoView(Messages[^1], scrollToEnd: true);
+            if (revision == scrollRevision && IsMessageListPresented && isVisible && HasLoaded && followLatest
+                && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0
+                && Messages.LastOrDefault() is { } target)
+                ScrollMessageIntoView(target, scrollToEnd: true);
         });
     }
 
@@ -150,37 +131,37 @@ public partial class ChatPage
         if (translationLayoutPending) return;
         if (!IsMessageListPresented || !isVisible || !HasLoaded || Messages.Count == 0 || e.LastVisibleItemIndex < 0) return;
 #if ANDROID
-        // Opening the IME can report a different visible range at zero height without a user scroll.
+        // A zero-height viewport during an IME resize is not a scroll away from the bottom.
         if (messageList.Handler?.PlatformView is not AndroidX.RecyclerView.Widget.RecyclerView { Height: > 0 }) return;
 #endif
         bool atEnd = IsAtLatestMessage(e.LastVisibleItemIndex);
-        bool scrollingUp = e.VerticalDelta < 0;
         bool layoutChanged = false;
 #if WINDOWS
         if (explicitScrollRevision == scrollRevision && explicitBottomScrollRevision != scrollRevision) return;
-        // A remeasurement can hide the upward movement behind a small positive delta.
-        scrollingUp |= HasScrolledUp();
-        layoutChanged = UpdateScrollLayout(scrollingUp);
+        layoutChanged = UpdateScrollLayout(e.VerticalDelta < 0);
         // Resizing or remeasuring rows changes the extent without a user scroll.
-        if (layoutChanged && ShouldFollowLayout() && !atEnd)
+        if (layoutChanged && followLatest && !atEnd)
         {
             QueueLatestMessageScroll();
             return;
         }
 #endif
-        if (scrollingUp && !layoutChanged)
+        if (e.VerticalDelta < 0 && !layoutChanged)
         {
             CancelQuoteNavigation();
-            if (!atEnd) StopFollowingLatest();
+            if (!atEnd)
+            {
+                // Browsing upward cancels queued layout following and message-refresh scrolling.
+                scrollRevision++;
+                latestScrollRevision = null;
+            }
         }
-        if (latestScrollRevision == scrollRevision)
-        {
-            if (!atEnd) return;
 #if ANDROID
-            // An IME resize can report the end before the bubble is laid out. Keep the pending pre-draw check.
-            if (!IsLastMessageVisible(requireBubble: true)) return;
+        // The queued pre-draw check will confirm the bubble after the viewport settles.
+        if (latestScrollRevision == scrollRevision) return;
+#else
+        if (!atEnd && latestScrollRevision == scrollRevision) return;
 #endif
-        }
         UpdateVisibleMessages(e.FirstVisibleItemIndex, e.LastVisibleItemIndex, atEnd);
         // Only an upward movement near the start loads another local page. Errors require explicit retry.
         if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
@@ -206,18 +187,6 @@ public partial class ChatPage
         }
         NotifyScrollState();
         MarkDisplayedMessagesRead(atLatest: atEnd);
-    }
-
-    void StopFollowingLatest()
-    {
-#if WINDOWS
-        // A delayed scroll event from a quote jump must not change the anchor again.
-        if (ShouldFollowLayout()) SetScrollMode(NativeScrollMode.KeepScrollOffset);
-#endif
-        // Browsing upward cancels queued layout following and message-refresh scrolling.
-        scrollRevision++;
-        latestScrollRevision = null;
-        followLatest = false;
     }
 
     void RecordNewMessages(IEnumerable<ChatMessageViewModel> messages)
@@ -285,15 +254,8 @@ public partial class ChatPage
     }
 
 #if WINDOWS
-    void SetScrollMode(NativeScrollMode mode)
-    {
-        if (messageList.Handler?.PlatformView is NativeListView { ItemsPanelRoot: Microsoft.UI.Xaml.Controls.ItemsStackPanel panel })
-            panel.ItemsUpdatingScrollMode = mode;
-    }
-
     void ScrollToReadingAnchor(NativeListView list, ChatMessageViewModel target)
     {
-        SetScrollMode(NativeScrollMode.KeepItemsInView);
         int revision = scrollRevision;
         explicitScrollRevision = revision;
         bool firstFrame = true;
@@ -331,7 +293,6 @@ public partial class ChatPage
     void ScrollMessageIntoView(ChatMessageViewModel target, bool scrollToEnd)
     {
 #if WINDOWS
-        SetScrollMode(NativeScrollMode.KeepItemsInView);
         if (scrollToEnd)
         {
             if (messageList.Handler?.PlatformView is not NativeListView { IsLoaded: true } list || list.Items.Count == 0) return;
@@ -396,12 +357,6 @@ public partial class ChatPage
             return;
         }
         if (!PositionLatestMessage(list, layout, itemCount, layout.FindLastVisibleItemPosition() - headerCount)) return;
-        // A short list may never scroll again after inserting a fully transparent row.
-        if (list.IsAnimating && !IsLastMessageVisible(requireBubble: true))
-        {
-            list.PostInvalidateOnAnimation();
-            return;
-        }
         StopLatestMessageScrollConfirmation();
         ConfirmLatestMessagesDisplayed(layout.FindFirstVisibleItemPosition() - headerCount);
     }
@@ -409,7 +364,13 @@ public partial class ChatPage
     bool PositionLatestMessage(AndroidX.RecyclerView.Widget.RecyclerView list,
         AndroidX.RecyclerView.Widget.LinearLayoutManager layout, int itemCount, int last)
     {
-        if (IsAtLatestMessage(last)) return true;
+        if (IsAtLatestMessage(last))
+        {
+            // An inserted row can still be transparent, with no further scroll event to confirm the read.
+            if (!list.IsAnimating || IsLastMessageVisible(requireBubble: true)) return true;
+            list.PostInvalidateOnAnimation();
+            return false;
+        }
         if (layout.FindViewByPosition(itemCount - 1) is not { } end)
             layout.ScrollToPositionWithOffset(itemCount - 1, 0);
         else
@@ -633,12 +594,7 @@ public partial class ChatPage
         IsMessageListPresented = true;
         ScheduleAnimationRefresh();
         if (Messages.Count > 0 && IsAtLatestMessage(last)) ConfirmLatestMessagesDisplayed(first);
-        else
-        {
-            NotifyScrollState();
-            // Revealing the list can request another layout before the viewport is confirmed.
-            if (anchor is null && followLatest) QueueLatestMessageScroll();
-        }
+        else NotifyScrollState();
     }
 
     void StopInitialMessagePresentation()
@@ -682,23 +638,17 @@ public partial class ChatPage
         });
     }
 
-    bool HasScrolledUp()
-        => observedScrollViewer is { } scroll && lastScrollLayout is { } layout
-            && Math.Abs(layout.ViewportHeight - scroll.ViewportHeight) <= 1
-            && scroll.VerticalOffset < layout.VerticalOffset - 1 && !IsAtScrollEnd(scroll);
-
     bool UpdateScrollLayout(bool scrollingUp = false)
     {
         if (messageList.Handler?.PlatformView is not NativeListView list
             || FindNativeScrollViewer(list) is not { ViewportHeight: > 0 } scroll) return false;
         ObserveScrollExtent(scroll);
-        var previous = lastScrollLayout;
-        lastScrollLayout = (scroll.ExtentHeight, scroll.ViewportHeight, scroll.VerticalOffset);
-        if (previous is not { } layout) return false;
-        if (Math.Abs(layout.ViewportHeight - scroll.ViewportHeight) > 1) return true;
-        // An upward scroll can remeasure virtualized rows in the same event.
-        return Math.Abs(layout.ExtentHeight - scroll.ExtentHeight) > 1
-            && (!scrollingUp || IsAtScrollEnd(scroll));
+        // Virtualized rows can change height during a real upward scroll.
+        bool changed = lastScrollLayout is { } previous
+            && (Math.Abs(previous.ViewportHeight - scroll.ViewportHeight) > 1
+                || !scrollingUp && Math.Abs(previous.ExtentHeight - scroll.ExtentHeight) > 1);
+        lastScrollLayout = (scroll.ExtentHeight, scroll.ViewportHeight);
+        return changed;
     }
 
     static NativeScrollViewer? FindNativeScrollViewer(Microsoft.UI.Xaml.DependencyObject parent)
