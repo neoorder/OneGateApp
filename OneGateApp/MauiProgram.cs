@@ -57,6 +57,15 @@ public static class MauiProgram
 #endif
 #if ANDROID
                 handlers.AddHandler<DatePicker, OneGateDatePickerHandler>();
+#elif WINDOWS
+                Microsoft.Maui.Controls.Handlers.ShellHandler.Mapper.ModifyMapping(nameof(IFlyoutView.IsPresented), static (handler, shell, update) =>
+                {
+                    // Ignore a late pane close from compact mode once the sidebar is locked open.
+                    if (shell is AppShell { FlyoutBehavior: FlyoutBehavior.Locked, FlyoutIsPresented: false })
+                        shell.FlyoutIsPresented = true;
+                    else
+                        update?.Invoke(handler, shell);
+                });
 #endif
             })
             .ConfigureFonts(fonts =>

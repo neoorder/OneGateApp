@@ -18,7 +18,8 @@
     </Shell.Resources>
     <Shell.ItemTemplate>
         <DataTemplate x:DataType="BaseShellItem">
-            <Grid HeightRequest="{OnPlatform Default=44, Android=50, WinUI=40}" ColumnSpacing="0" RowSpacing="0">
+            <Grid HeightRequest="{OnPlatform Default=44, Android=50, WinUI=40}" ColumnSpacing="0" RowSpacing="0"
+                  SemanticProperties.Description="{OnPlatform WinUI={Binding Title}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{OnPlatform Default=50, Android=54, WinUI=40}" />
                     <ColumnDefinition Width="*" />

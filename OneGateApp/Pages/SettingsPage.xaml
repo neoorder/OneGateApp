@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.SettingsPage"
              Title="{x:Static og:Strings.Settings}"
              BindingContext="{Binding Source={RelativeSource Self}}"
@@ -15,15 +14,11 @@
         </OnPlatform>
     </Shell.TitleView>
     <ScrollView>
-        <FlexLayout Direction="Row" Wrap="Wrap" Margin="{OnIdiom Desktop='10,12', Default=20}" AlignItems="Start" AlignContent="Start">
-            <Border x:Name="primaryPanel" FlexLayout.Basis="420" FlexLayout.Grow="1" Margin="{OnIdiom Desktop='5,4', Default=0}" VerticalOptions="Start" StrokeShape="RoundRectangle 12"
-                    Padding="{OnIdiom Desktop='16,12', Default=0}" BackgroundColor="{OnIdiom Desktop={toolkit:AppThemeResource Panel}, Default=Transparent}">
-                <og:SettingsView x:Name="primarySettings" IsGrouped="True" />
-            </Border>
-            <Border x:Name="otherPanel" FlexLayout.Basis="420" FlexLayout.Grow="1" Margin="5,4" VerticalOptions="Start" IsVisible="{OnIdiom Desktop=True, Default=False}"
-                    StrokeShape="RoundRectangle 12" Padding="16,12" BackgroundColor="{toolkit:AppThemeResource Panel}">
-                <og:SettingsView x:Name="otherSettings" IsGrouped="True" />
-            </Border>
+        <FlexLayout Direction="Row" Wrap="Wrap" Margin="{OnIdiom Desktop='10,12', Default='16,12'}" AlignItems="Start" AlignContent="Start">
+            <og:SettingsView x:Name="primarySettings" IsGrouped="True" FlexLayout.Basis="420" FlexLayout.Grow="1"
+                             Margin="{OnIdiom Desktop='5,4', Default=0}" VerticalOptions="Start" />
+            <og:SettingsView x:Name="otherSettings" IsGrouped="True" FlexLayout.Basis="420" FlexLayout.Grow="1"
+                             Margin="5,4" VerticalOptions="Start" IsVisible="{OnIdiom Desktop=True, Default=False}" />
         </FlexLayout>
     </ScrollView>
 </ContentPage>

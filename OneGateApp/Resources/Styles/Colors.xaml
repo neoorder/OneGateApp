@@ -15,6 +15,13 @@
     <Color x:Key="Gray900">#20242E</Color>
     <Color x:Key="Gray950">#0B0F14</Color>
 
+    <OnPlatform x:Key="SecondaryLight" x:TypeArguments="Color" Default="#5A6576">
+        <On Platform="WinUI" Value="#23364B" />
+    </OnPlatform>
+    <Color x:Key="SecondaryDark">#B6C3D6</Color>
+    <Color x:Key="DangerLight">#A32333</Color>
+    <Color x:Key="DangerDark">#FFA1AB</Color>
+
     <Color x:Key="NeoGreen">#00B884</Color>
     <Color x:Key="NeoGreenBright">#46F2C2</Color>
     <Color x:Key="NeoBlue">#2563EB</Color>

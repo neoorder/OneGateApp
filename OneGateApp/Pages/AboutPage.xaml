@@ -14,13 +14,16 @@
             </On>
         </OnPlatform>
     </Shell.TitleView>
-    <Grid RowDefinitions="auto,auto,*" RowSpacing="20" Margin="20">
-        <Image Source="logo_vertical.png" WidthRequest="128">
-            <Image.Behaviors>
-                <toolkit:IconTintColorBehavior TintColor="{toolkit:AppThemeResource Primary}" />
-            </Image.Behaviors>
-        </Image>
-        <Label Grid.Row="1" StyleClass="Secondary" Text="{Binding AppInfo.VersionString}" HorizontalOptions="Center" />
-        <og:SettingsView Grid.Row="2" Settings="{Binding SettingEntries}" />
-    </Grid>
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <Image Source="logo_vertical.png" WidthRequest="128">
+                <Image.Behaviors>
+                    <toolkit:IconTintColorBehavior TintColor="{toolkit:AppThemeResource Primary}" />
+                </Image.Behaviors>
+            </Image>
+            <Label TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                   Text="{Binding AppInfo.VersionString}" HorizontalOptions="Center" />
+            <og:SettingsView Settings="{Binding SettingEntries}" />
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

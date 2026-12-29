@@ -13,5 +13,7 @@
             </On>
         </OnPlatform>
     </Shell.TitleView>
-    <og:SettingsView Margin="20" IsGrouped="True" Settings="{Binding SettingEntries}" />
+    <ScrollView Margin="20">
+        <og:SettingsView IsGrouped="True" Settings="{Binding SettingEntries}" />
+    </ScrollView>
 </ContentPage>
