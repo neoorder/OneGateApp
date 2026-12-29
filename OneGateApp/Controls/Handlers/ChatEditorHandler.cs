@@ -28,13 +28,6 @@ internal sealed class ChatEditorHandler : EditorHandler
 
     sealed class NativeChatEditor(Android.Content.Context context) : MauiAppCompatEditText(context)
     {
-        public override void SetSelection(int start, int stop)
-        {
-            // MAUI restores the selection on read-only changes, even when an untouched editor has none.
-            if (start == -1 && stop == -1) return;
-            base.SetSelection(start, stop);
-        }
-
         public override bool OnTextContextMenuItem(int id)
         {
             bool cutting = id == Android.Resource.Id.Cut;
