@@ -133,6 +133,10 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         InitializeComponent();
 #if ANDROID
         messageList.HandlerChanged += OnTranslationHandlerChanged;
+#elif WINDOWS
+        // Centering either grid can blur the WinUI message list at fractional display scales.
+        chatLayout.ClearValue(MaximumWidthRequestProperty);
+        chatBody.ClearValue(MaximumWidthRequestProperty);
 #endif
     }
 

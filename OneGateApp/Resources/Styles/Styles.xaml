@@ -652,7 +652,7 @@
     </Style>
     <Style Class="ChatTime" TargetType="Label">
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="TextColor" Value="{OnPlatform WinUI={AppThemeBinding Light=#414F59, Dark=#AEC0CA}, Default={toolkit:AppThemeResource Secondary}}" />
+        <Setter Property="TextColor" Value="{OnPlatform WinUI={AppThemeBinding Light=#39464F, Dark=#AEC0CA}, Default={toolkit:AppThemeResource Secondary}}" />
     </Style>
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
         <Setter Property="Shell.BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
