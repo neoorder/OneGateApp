@@ -22,6 +22,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     bool openingDetails;
     MessagingChangeKind reloadPending;
     string? receiveError;
+    string? sendStatusError;
     bool earlierRequested;
     bool isLoadingEarlier;
     bool hasLoadedContact;
@@ -103,11 +104,11 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         {
             field = value;
             OnPropertyChanged(nameof(ErrorNotice));
-            OnPropertyChanged(nameof(CanRetryInitialHistory));
+            OnPropertyChanged(nameof(CanRetryHistory));
         }
     }
-    public string? ErrorNotice => ErrorText ?? receiveError;
-    public bool CanRetryInitialHistory => !HasLoaded && !IsLoading && ErrorText is not null;
+    public string? ErrorNotice => sendStatusError ?? ErrorText ?? receiveError;
+    public bool CanRetryHistory => !IsLoading && (sendStatusError is not null || !HasLoaded && ErrorText is not null);
     public string BusyText { get; private set { field = value; OnPropertyChanged(); } } = Strings.Loading;
 
     public ChatPage(MessagingService messagingService, AddressBookService addressBookService, IWalletProvider walletProvider,
@@ -230,9 +231,10 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         NotifyState();
     });
 
-    async void OnRetryInitialHistoryClicked(object? sender, EventArgs e)
+    async void OnRetryHistoryClicked(object? sender, EventArgs e)
     {
-        if (CanRetryInitialHistory) await LoadAsync();
+        if (CanRetryHistory)
+            await LoadAsync(changes: HasLoaded ? MessagingChangeKind.SendStatus : MessagingChangeKind.Records);
     }
 
     void OnMessagingChanged(object? sender, MessagingChangedEventArgs e)
@@ -521,6 +523,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         HasMore = false;
         earlierRequested = false;
         EarlierMessagesError = null;
+        sendStatusError = null;
         UpdateReceiveNotice(null);
         ChatContact = null;
         hasLoadedContact = false;
@@ -553,7 +556,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(ShowContactRequired));
         OnPropertyChanged(nameof(ChatContact));
         OnPropertyChanged(nameof(CanOpenContactDetails));
-        OnPropertyChanged(nameof(CanRetryInitialHistory));
+        OnPropertyChanged(nameof(ErrorNotice));
+        OnPropertyChanged(nameof(CanRetryHistory));
         OnPropertyChanged(nameof(CanCompose));
         OnPropertyChanged(nameof(CanSend));
         OnPropertyChanged(nameof(CanOpenMessageSearch));

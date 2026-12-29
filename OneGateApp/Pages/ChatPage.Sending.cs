@@ -246,8 +246,20 @@ public partial class ChatPage
     async Task ReadSendStatusesAsync(CancellationToken cancellationToken)
     {
         if (!Messages.Any(message => message.IsOutgoing && !message.IsPending)) return;
-        var statuses = await messagingService.GetChatSendStatusesAsync(localAccountId!, Address, cancellationToken);
+        Dictionary<string, MessageSendStatus> statuses;
+        try
+        {
+            statuses = await messagingService.GetChatSendStatusesAsync(localAccountId!, Address, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested
+            && IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address))
+        {
+            // Keep the loaded history usable without treating a failed lookup as an empty outbox.
+            sendStatusError = ex.Message;
+            return;
+        }
         cancellationToken.ThrowIfCancellationRequested();
+        sendStatusError = null;
         foreach (var message in Messages.Where(message => message.IsOutgoing && !message.IsPending))
             message.UpdateSendStatus(statuses.GetValueOrDefault(message.MessageId!));
     }
