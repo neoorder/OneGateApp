@@ -5,7 +5,6 @@
              x:Class="NeoOrder.OneGate.Pages.ChangeWalletNamePage"
              Title="{x:Static og:Strings.WalletName}"
              SafeAreaEdges="All"
-             BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
     <Grid RowDefinitions="*,Auto" Margin="20">
         <VerticalStackLayout Spacing="20">
