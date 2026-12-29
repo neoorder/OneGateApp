@@ -8,7 +8,7 @@
     <VerticalStackLayout Spacing="15" MaximumWidthRequest="450">
         <Grid ColumnDefinitions="*,auto">
             <Label Text="{x:Static og:Strings.Report}" FontAttributes="Bold" />
-            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" Clicked="OnCancel" />
+            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" SemanticProperties.Description="{x:Static og:Strings.Cancel}" Clicked="OnCancel" />
         </Grid>
         <Label Text="{x:Static og:Strings.ReportDAppText}" />
         <Picker x:Name="pickerReason" Title="{x:Static og:Strings.ReportReason}" ItemsSource="{Binding Reasons}" ItemDisplayBinding="{Binding Text}" SelectedItem="{Binding SelectedReason}" />
@@ -29,7 +29,7 @@
         <Grid ColumnDefinitions="*,auto,*" Margin="-15">
             <Button Grid.Column="0" StyleClass="Secondary" Text="{x:Static og:Strings.Cancel}" BorderWidth="0" Clicked="OnCancel" />
             <BoxView Grid.Column="1" WidthRequest="1" VerticalOptions="Fill" />
-            <og:Submit Grid.Column="2" Text="{x:Static og:Strings.Report}" TextColor="#5676e7" ButtonColor="Transparent" Submitted="OnSubmit" />
+            <og:Submit Grid.Column="2" Text="{x:Static og:Strings.Report}" StyleClass="Link" Submitted="OnSubmit" />
         </Grid>
     </VerticalStackLayout>
 </og:MyPopup>

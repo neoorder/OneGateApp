@@ -8,44 +8,55 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
     </ContentPage.Resources>
-    <Grid RowDefinitions="*,auto,auto" Margin="20" RowSpacing="12">
+    <Grid RowDefinitions="*,auto,auto" Padding="20" RowSpacing="12" MaximumWidthRequest="600" VerticalOptions="{OnPlatform WinUI=Start, Default=Fill}">
         <ScrollView IsEnabled="{Binding CanEdit}">
             <VerticalStackLayout Spacing="20">
-            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Address}" />
-            <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
-                <ContentView Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                    <Entry Text="{Binding Contact.Address}" IsReadOnly="True" og:Border.IsVisible="False" />
-                </ContentView>
-            </Border>
-            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Label}" />
-            <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
-                <ContentView Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                    <Entry x:Name="entryLabel" Text="{Binding Contact.Label}" og:Border.IsVisible="False" />
-                </ContentView>
-            </Border>
-            <og:ValidationMessage Title="{x:Static og:Strings.Label}" Margin="0,-16,0,0" Target="{x:Reference entryLabel}">
-                <og:Custom Validate="OnValidateLabelDuplicity" />
-            </og:ValidationMessage>
-            <Label StyleClass="Secondary" Text="{x:Static og:Strings.Note}" />
-            <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
-                <ContentView Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
-                    <Editor Text="{Binding Contact.Note}" AutoSize="TextChanges" HeightRequest="80" og:Border.IsVisible="False" />
-                </ContentView>
-            </Border>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static og:Strings.Address}" StyleClass="Secondary" />
+                    <Border StyleClass="Card" Padding="12,6,4,6">
+                        <Grid ColumnDefinitions="*,44" ColumnSpacing="8">
+                            <Label Text="{Binding Contact.Address}" FontSize="13" LineBreakMode="CharacterWrap" VerticalOptions="Center" />
+                            <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="18"
+                                    WidthRequest="44" HeightRequest="44" VerticalOptions="Center"
+                                    SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}"
+                                    Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding Contact.Address}" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static og:Strings.Label}" StyleClass="Secondary" />
+                    <Border StyleClass="Field, ChatField">
+                        <Entry x:Name="entryLabel" Text="{Binding Contact.Label}" og:Border.IsVisible="False"
+                               SemanticProperties.Description="{x:Static og:Strings.Label}" />
+                    </Border>
+                    <og:ValidationMessage Title="{x:Static og:Strings.Label}" Target="{x:Reference entryLabel}">
+                        <og:Custom Validate="OnValidateLabelDuplicity" />
+                    </og:ValidationMessage>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{x:Static og:Strings.Note}" StyleClass="Secondary" />
+                    <Border StyleClass="Field, ChatField">
+                        <Editor Text="{Binding Contact.Note}" AutoSize="TextChanges" MinimumHeightRequest="80" og:Border.IsVisible="False"
+                                SemanticProperties.Description="{x:Static og:Strings.Note}" />
+                    </Border>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
         <VerticalStackLayout Grid.Row="1" Spacing="8">
             <ActivityIndicator IsRunning="{Binding IsWorking}" IsVisible="{Binding IsWorking}" HeightRequest="24" />
             <Label Text="{Binding ErrorText}" StyleClass="Danger" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
         </VerticalStackLayout>
-        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="20" IsEnabled="{Binding CanEdit}">
-            <Button StyleClass="Danger" Text="{x:Static og:Strings.Delete}" Clicked="OnDelete"
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" HorizontalOptions="{OnPlatform WinUI=End, Default=Fill}" MaximumWidthRequest="{OnPlatform WinUI=276}" IsEnabled="{Binding CanEdit}">
+            <Button StyleClass="Danger, ChatCommand" Text="{x:Static og:Strings.Delete}" Clicked="OnDelete"
                     IsVisible="{Binding IsNewContact, Converter={StaticResource Not}}" />
-            <og:Submit Grid.Column="1" Text="{x:Static og:Strings.OK}" Submitted="OnSubmitted">
+            <og:Submit Grid.Column="1" Text="{x:Static og:Strings.OK}" StyleClass="ChatAction" FontSize="{OnPlatform WinUI=13, Default=15}" FontAttributes="None" MinimumWidthRequest="{OnPlatform WinUI=108}" Submitted="OnSubmitted">
                 <og:Submit.Triggers>
                     <DataTrigger TargetType="og:Submit" Binding="{Binding IsNewContact}" Value="True">
                         <Setter Property="Grid.Column" Value="0" />

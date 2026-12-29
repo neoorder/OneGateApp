@@ -4,7 +4,7 @@
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
              x:Class="NeoOrder.OneGate.Controls.Views.CheckBoxWithLabel">
     <Grid ColumnDefinitions="auto,*" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:CheckBoxWithLabel}}}">
-        <CheckBox IsChecked="{Binding IsChecked}" VerticalOptions="Center" CheckedChanged="OnCheckedChanged" />
+        <CheckBox SemanticProperties.Description="{Binding Text}" IsChecked="{Binding IsChecked}" VerticalOptions="Center" CheckedChanged="OnCheckedChanged" />
         <Label Grid.Column="1" Text="{Binding Text}" VerticalOptions="Center">
             <Label.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnLabelTapped" />

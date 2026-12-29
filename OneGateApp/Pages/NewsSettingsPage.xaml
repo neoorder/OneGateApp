@@ -26,7 +26,7 @@
                         <Border StrokeShape="Ellipse" BackgroundColor="#e9eaee" WidthRequest="100" HeightRequest="100">
                             <Image Source="empty.png" WidthRequest="32" HeightRequest="32" />
                         </Border>
-                        <Label Text="{x:Static og:Strings.NoRssText}" TextColor="#9c9da1" HorizontalOptions="Center" />
+                        <Label Text="{x:Static og:Strings.NoRssText}" StyleClass="Secondary" HorizontalOptions="Center" />
                     </VerticalStackLayout>
                 </Grid>
             </CollectionView.EmptyView>
@@ -34,7 +34,7 @@
                 <DataTemplate x:DataType="og:CategroySetting">
                     <Grid ColumnDefinitions="*,auto" MinimumHeightRequest="44">
                         <Label Text="{Binding Categroy}" VerticalOptions="Center" />
-                        <Switch Grid.Column="1" IsToggled="{Binding IsEnabled}" VerticalOptions="Center" Toggled="OnSwitchToggled" />
+                        <Switch SemanticProperties.Description="{Binding Categroy}" Grid.Column="1" IsToggled="{Binding IsEnabled}" VerticalOptions="Center" Toggled="OnSwitchToggled" />
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

@@ -9,10 +9,13 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
     </ContentPage.Resources>
-    <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="12" Margin="20,8,20,0" MaximumWidthRequest="720" HorizontalOptions="Fill">
+    <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="0" Padding="16,8,16,0" MaximumWidthRequest="600" HorizontalOptions="Fill">
         <og:TabBar x:Name="requestDirectionTabs" Spacing="4" IsVisible="{Binding IsChatEnabled}">
             <og:TabBar.Tabs>
                 <x:Array Type="{x:Type x:String}">
@@ -21,16 +24,16 @@
                 </x:Array>
             </og:TabBar.Tabs>
         </og:TabBar>
-        <VerticalStackLayout Grid.Row="1" Spacing="8" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}">
+        <VerticalStackLayout Grid.Row="1" Margin="0,12,0,0" Spacing="8" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}">
             <Label Text="{Binding ErrorText}" StyleClass="Danger" />
-            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" HorizontalOptions="Start" MinimumHeightRequest="44"
+            <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary, ChatCommand" HorizontalOptions="Start"
                     IsEnabled="{Binding CanRetry}" Clicked="OnRetryClicked" />
         </VerticalStackLayout>
-        <HorizontalStackLayout Grid.Row="2" Spacing="10" HorizontalOptions="Center" IsVisible="{Binding ShowLoading}">
+        <HorizontalStackLayout Grid.Row="2" Margin="0,12,0,0" Spacing="10" HorizontalOptions="Center" IsVisible="{Binding ShowLoading}">
             <ActivityIndicator WidthRequest="20" HeightRequest="20" IsRunning="{Binding ShowLoading}" />
             <Label Text="{Binding BusyText}" StyleClass="Secondary" VerticalTextAlignment="Center" />
         </HorizontalStackLayout>
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Requests}" IsVisible="{Binding IsChatEnabled}" SelectionMode="None">
+        <CollectionView Grid.Row="3" Margin="0,12,0,0" ItemsSource="{Binding Requests}" IsVisible="{Binding IsChatEnabled}" SelectionMode="None">
             <CollectionView.EmptyView>
                 <Label BindingContext="{x:Reference Root}" Text="{x:Static og:Strings.ChatRequestsEmpty}" IsVisible="{Binding ShowEmpty}"
                        StyleClass="Secondary" HorizontalTextAlignment="Center" VerticalOptions="Center" Margin="20" />

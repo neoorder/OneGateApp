@@ -6,25 +6,28 @@
              Title="{x:Static og:Strings.ScanQRCode}"
              Shell.TabBarIsVisible="False">
     <ContentPage.Resources>
+        <Color x:Key="CameraOverlay">#B3000000</Color>
         <og:StringSelectConverter x:Key="StringSelectConverter" />
     </ContentPage.Resources>
     <Grid>
         <ContentView x:Name="cameraHost" />
-        <Grid x:Name="cameraControls" IsVisible="False">
-            <Label Text="{x:Static og:Strings.RecognizeQRCode}" TextColor="White" HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,120" />
-            <ImageButton Source="{FontImageSource &#xe607;, FontFamily=Icons}"
-                         HorizontalOptions="Start"
-                         VerticalOptions="End"
-                         Margin="60,0,0,60"
+        <Grid x:Name="cameraControls" IsVisible="False" VerticalOptions="End" Margin="48,0,48,48"
+              ColumnDefinitions="*,*" RowDefinitions="auto,44" RowSpacing="16">
+            <Border Grid.ColumnSpan="2" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource CameraOverlay}"
+                    HorizontalOptions="Center" Padding="14,7">
+                <Label Text="{x:Static og:Strings.RecognizeQRCode}" TextColor="{AppThemeBinding Light=White, Dark=White}"
+                       HorizontalTextAlignment="Center" />
+            </Border>
+            <ImageButton Grid.Row="1" HorizontalOptions="Start" WidthRequest="44" Padding="10" CornerRadius="22"
+                         BackgroundColor="{StaticResource CameraOverlay}" Source="{FontImageSource &#xe607;, FontFamily=Icons, Color=White}"
                          SemanticProperties.Description="{x:Static og:Strings.ScanFromPhotoLibrary}"
                          Clicked="OnPickPhotoClicked" />
-            <ImageButton HorizontalOptions="End"
-                         VerticalOptions="End"
-                         Margin="0,0,60,60"
+            <ImageButton Grid.Row="1" Grid.Column="1" HorizontalOptions="End" WidthRequest="44" Padding="10" CornerRadius="22"
+                         BackgroundColor="{StaticResource CameraOverlay}"
                          SemanticProperties.Description="{x:Static og:Strings.ToggleFlashlight}"
                          Clicked="OnTorchClicked">
                 <ImageButton.Source>
-                    <FontImageSource Glyph="{Binding IsTorchOn, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xe623;&#xe621;}" FontFamily="Icons" />
+                    <FontImageSource Glyph="{Binding IsTorchOn, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xe623;&#xe621;}" FontFamily="Icons" Color="White" />
                 </ImageButton.Source>
             </ImageButton>
         </Grid>

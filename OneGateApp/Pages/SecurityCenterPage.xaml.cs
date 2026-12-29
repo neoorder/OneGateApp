@@ -129,7 +129,7 @@ public partial class SecurityCenterPage : ContentPage
             await Toast.Show(Strings.BiometricUnavailableText);
             return;
         }
-        string route = IsBiometricEnabled ? "//home/settings/biometric/disable" : "//home/settings/biometric/create";
+        string route = IsBiometricEnabled ? $"//{AppShell.SettingsRoute}/biometric/disable" : $"//{AppShell.SettingsRoute}/biometric/create";
         await Shell.Current.GoToAsync(route);
     }
 }

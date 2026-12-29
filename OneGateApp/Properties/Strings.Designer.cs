@@ -2520,6 +2520,33 @@ namespace NeoOrder.OneGate.Properties {
         }
 
         /// <summary>
+        ///   查找类似 Add or remove favorite 的本地化字符串。
+        /// </summary>
+        internal static string ToggleFavorite {
+            get {
+                return ResourceManager.GetString("ToggleFavorite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Create shortcut 的本地化字符串。
+        /// </summary>
+        internal static string CreateShortcut {
+            get {
+                return ResourceManager.GetString("CreateShortcut", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Show or hide balance 的本地化字符串。
+        /// </summary>
+        internal static string ToggleBalanceVisibility {
+            get {
+                return ResourceManager.GetString("ToggleBalanceVisibility", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Scan 的本地化字符串。
         /// </summary>
         internal static string ScanQRCode {

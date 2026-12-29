@@ -10,7 +10,7 @@
         <VerticalStackLayout Margin="20" Spacing="16">
             <Grid ColumnDefinitions="*,auto" MinimumHeightRequest="44" ColumnSpacing="16">
                 <Label Text="{x:Static og:Strings.AllowRestrictedContent}" FontSize="16" VerticalOptions="Center" />
-                <Switch Grid.Column="1" IsToggled="{Binding AllowRestrictedContent}" IsEnabled="{Binding IsSettingsLoaded}" VerticalOptions="Center" Toggled="OnAllowRestrictedContentToggled" />
+                <Switch SemanticProperties.Description="{x:Static og:Strings.AllowRestrictedContent}" Grid.Column="1" IsToggled="{Binding AllowRestrictedContent}" IsEnabled="{Binding IsSettingsLoaded}" VerticalOptions="Center" Toggled="OnAllowRestrictedContentToggled" />
             </Grid>
             <Label StyleClass="Secondary" Text="{x:Static og:Strings.AllowRestrictedContentDescription}" />
             <VerticalStackLayout IsVisible="{Binding IsBirthDateSelectionVisible}" Spacing="12">

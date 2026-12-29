@@ -127,9 +127,16 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         OpenSearchResultCommand = new(OpenSearchResult);
         OpenConversationCommand = new(async conversation => await OpenConversationAsync(conversation));
         ConversationActionsCommand = new(async conversation => await ShowConversationActionsAsync(conversation));
+#if WINDOWS
+        Resources["TextBox"] = Application.Current!.Resources["DesktopChatField"];
+#endif
         InitializeComponent();
 #if ANDROID
         messageList.HandlerChanged += OnTranslationHandlerChanged;
+#elif WINDOWS
+        // Centering either grid can blur the WinUI message list at fractional display scales.
+        chatLayout.ClearValue(MaximumWidthRequestProperty);
+        chatBody.ClearValue(MaximumWidthRequestProperty);
 #endif
     }
 

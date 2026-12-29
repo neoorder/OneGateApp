@@ -10,19 +10,19 @@
              Shell.TabBarIsVisible="False">
     <ScrollView>
         <Grid Padding="20" RowDefinitions="auto,*,auto" RowSpacing="18" MinimumHeightRequest="{Binding Height, Source={RelativeSource AncestorType={x:Type ContentPage}}}">
-            <Border x:Name="qrCodeCard" Padding="18" BackgroundColor="{AppThemeBinding Light=White, Dark=Black}" StrokeShape="RoundRectangle 8">
+            <Border x:Name="qrCodeCard" Padding="18" BackgroundColor="{toolkit:AppThemeResource Panel}" StrokeShape="RoundRectangle 8">
                 <Border.Shadow>
                     <Shadow Brush="Black" Offset="0,8" Radius="12" Opacity="0.18" />
                 </Border.Shadow>
                 <VerticalStackLayout Spacing="12">
                     <Label Text="{x:Static og:Strings.ReceiveQRCodeTitle}" FontAttributes="Bold" HorizontalOptions="Center" />
                     <ContentView WidthRequest="228" HeightRequest="228" HorizontalOptions="Center">
-                        <zxing:BarcodeGeneratorView Format="QrCode" Value="{Binding AddressUri}" />
+                        <zxing:BarcodeGeneratorView Format="QrCode" Value="{Binding AddressUri}" ForegroundColor="Black" BackgroundColor="White" />
                     </ContentView>
                     <Label Text="{Binding Wallet.Name}" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
                         <Label StyleClass="Secondary" Text="{Binding DefaultAccount.Address}" LineBreakMode="MiddleTruncation" VerticalOptions="Center" />
-                        <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="20" Padding="10" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding DefaultAccount.Address}" />
+                        <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="20" Padding="10" WidthRequest="44" HeightRequest="44" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding DefaultAccount.Address}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

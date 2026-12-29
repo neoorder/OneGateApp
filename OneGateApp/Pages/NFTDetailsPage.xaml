@@ -29,7 +29,7 @@
                         </Image.Behaviors>
                     </Image>
                 </Border>
-                <Border StrokeShape="RoundRectangle 8" BackgroundColor="{AppThemeBinding Light=White, Dark=Black}">
+                <Border StrokeShape="RoundRectangle 8" BackgroundColor="{toolkit:AppThemeResource Panel}">
                     <VerticalStackLayout Padding="20,0">
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="10" Padding="0,20">
                             <Label StyleClass="Secondary" Text="{x:Static og:Strings.Name}" VerticalOptions="Center" />

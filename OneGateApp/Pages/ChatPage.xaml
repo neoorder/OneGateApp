@@ -5,6 +5,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Pages.ChatPage"
              x:DataType="og:ChatPage"
+             StyleClass="ChatWorkspace"
              x:Name="Root"
              Title="{Binding DisplayName}"
              SafeAreaEdges="All"
@@ -13,18 +14,28 @@
     <ContentPage.Resources>
         <toolkit:IsStringNotNullOrWhiteSpaceConverter x:Key="HasText" />
         <og:TransparentColorConverter x:Key="TransparentColor" />
+        <toolkit:AppThemeColor x:Key="IncomingBubble" Light="#FFFFFF" Dark="#303132" />
+        <toolkit:AppThemeColor x:Key="OutgoingBubble" Light="#95EC69" Dark="#145832" />
+        <toolkit:AppThemeColor x:Key="BubbleLink" Light="#0D487C" Dark="#B5D9FF" />
+        <Style Class="BubbleCaption" TargetType="Label">
+            <Setter Property="TextColor" Value="{OnPlatform WinUI={AppThemeBinding Light=#283F32, Dark=#D4DED5}, Default={toolkit:AppThemeResource Secondary}}" />
+        </Style>
+        <SolidColorBrush x:Key="BubbleStrokeLight" Color="{OnPlatform WinUI=#DDDEDE, Default=Transparent}" />
+        <SolidColorBrush x:Key="BubbleStrokeDark" Color="{OnPlatform WinUI=#3A3B3C, Default=Transparent}" />
         <toolkit:InvertedBoolConverter x:Key="Not" />
         <toolkit:VariableMultiValueConverter x:Key="AllTrue" ConditionType="All" />
         <Style x:Key="SelectedStickerPickerTab" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Primary}" />
-            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Accent}" />
-            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=14}" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontAttributes" Value="None" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DDF8EF, Dark=#134C43}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ChatActionLight}, Dark={StaticResource NeoGreenBright}}" />
         </Style>
         <Style x:Key="UnselectedStickerPickerTab" TargetType="Button">
-            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Panel}" />
-            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Primary}" />
-            <Setter Property="BorderWidth" Value="1" />
-            <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Stroke}" />
+            <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=14}" />
+            <Setter Property="FontAttributes" Value="None" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         </Style>
         <FileImageSource x:Key="GoogleTranslationLightImage" File="translated_by_google.png" />
         <FileImageSource x:Key="GoogleTranslationDarkImage" File="translated_by_google_dark.png" />
@@ -49,6 +60,7 @@
             <Setter Property="VerticalOptions" Value="Fill" />
         </Style>
         <Style x:Key="FullTextLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource BubbleLink}, Default={toolkit:AppThemeResource Link}}" />
             <Setter Property="Text" Value="{x:Static og:Strings.ChatViewFullText}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="MinimumWidthRequest" Value="44" />
@@ -93,37 +105,37 @@
         <ToolbarItem Text="{x:Static og:Strings.ChatSearchMessages}" Order="Secondary"
                      IsEnabled="{Binding CanOpenMessageSearch}" Clicked="OnOpenMessageSearchClicked" />
     </ContentPage.ToolbarItems>
-    <Grid x:Name="chatLayout" SizeChanged="OnChatLayoutSizeChanged" MaximumWidthRequest="1200" HorizontalOptions="Fill"
+    <Grid x:Name="chatLayout" Margin="{OnPlatform WinUI='12,6,12,12'}" SizeChanged="OnChatLayoutSizeChanged" MaximumWidthRequest="1200" HorizontalOptions="Fill"
           HandlerChanged="OnChatLayoutHandlerChanged" HandlerChanging="OnChatLayoutHandlerChanging">
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="conversationListColumn" Width="0" />
             <ColumnDefinition x:Name="conversationDividerColumn" Width="0" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <ContentView x:Name="conversationPane" IsVisible="{Binding UseConversationPane}">
+        <Border Grid.ColumnSpan="3" StyleClass="DesktopChatSurface"
+                BackgroundColor="{AppThemeBinding Light=#EDEDED, Dark=#1A1B1C}" />
+        <Border IsVisible="{OnPlatform WinUI={Binding UseConversationPane}, Default=False}" InputTransparent="True"
+                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#252627}" StrokeThickness="0" StrokeShape="RoundRectangle 10,0,10,0" />
+        <ContentView x:Name="conversationPane" IsVisible="{Binding UseConversationPane}" Margin="{OnPlatform WinUI='0,8'}">
             <ContentView.Resources>
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
-                    <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="12" Padding="20,8,16,12"
+                    <Grid RowDefinitions="auto,auto,auto,*" RowSpacing="{OnPlatform WinUI=6, Default=12}" Padding="{OnPlatform WinUI='12,0,12,8', Default='20,8,16,12'}"
                           IsEnabled="{Binding ShowForwardRecipientPicker, Converter={StaticResource Not}}"
                           AutomationProperties.ExcludedWithChildren="{Binding ShowForwardRecipientPicker}">
                         <Label Text="{x:Static og:Strings.HomeMessages}" FontSize="20" FontAttributes="Bold" Margin="0,0,0,8" />
                         <Grid Grid.Row="1" ColumnDefinitions="*,auto" ColumnSpacing="8">
-                            <Border StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="12,0">
-                                <Entry Text="{Binding ConversationSearchText, Mode=TwoWay}" Placeholder="{x:Static og:Strings.Search}"
-                                       ClearButtonVisibility="WhileEditing" HeightRequest="44" og:Border.IsVisible="False"
-                                       HandlerChanged="OnChatEntryHandlerChanged" HandlerChanging="OnChatEntryHandlerChanging" />
+                            <Border StyleClass="ChatSearch">
+                                <Grid ColumnDefinitions="auto,*">
+                                    <Label StyleClass="Icon" Text="&#xe751;" TextColor="{toolkit:AppThemeResource Secondary}" FontSize="14" VerticalOptions="Center" />
+                                    <Entry Grid.Column="1" StyleClass="ChatSearch" Text="{Binding ConversationSearchText, Mode=TwoWay}" Placeholder="{x:Static og:Strings.Search}"
+                                           ClearButtonVisibility="WhileEditing" og:Border.IsVisible="False"
+                                           HandlerChanged="OnChatEntryHandlerChanged" HandlerChanging="OnChatEntryHandlerChanging" />
+                                </Grid>
                             </Border>
-                            <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary" FontSize="13" Padding="10,0"
-                                    HeightRequest="44" MinimumHeightRequest="44" IsEnabled="{Binding IsChatEnabled}" Clicked="OnConversationFilterClicked"
-                                    SemanticProperties.Hint="{x:Static og:Strings.ChatConversationFilter}" ToolTipProperties.Text="{x:Static og:Strings.ChatConversationFilter}">
-                                <Button.Triggers>
-                                    <DataTrigger TargetType="Button" Binding="{Binding HasConversationTypeFilter}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Brand}" />
-                                        <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Brand}" />
-                                    </DataTrigger>
-                                </Button.Triggers>
-                            </Button>
+                            <Button Grid.Column="1" Text="{Binding ConversationFilterText}" StyleClass="Secondary, ChatFilter"
+                                    og:ConversationFilter.IsActive="{Binding HasConversationTypeFilter}"
+                                    IsEnabled="{Binding IsChatEnabled}" Clicked="OnConversationFilterClicked"
+                                    SemanticProperties.Hint="{x:Static og:Strings.ChatConversationFilter}" ToolTipProperties.Text="{x:Static og:Strings.ChatConversationFilter}" />
                         </Grid>
                         <VerticalStackLayout Grid.Row="2" Spacing="8" IsVisible="{Binding ConversationsError, Converter={StaticResource HasText}}">
                             <Label Text="{Binding ConversationsError}" StyleClass="Danger" LineBreakMode="WordWrap" />
@@ -153,20 +165,21 @@
                                         </FlyoutBase.ContextFlyout>
                                         <VisualStateManager.VisualStateGroups>
                                             <VisualStateGroup x:Name="CommonStates">
-                                                <VisualState x:Name="Normal">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
+                                                <VisualState x:Name="Normal" />
                                                 <VisualState x:Name="Selected">
                                                     <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
+                                                        <Setter TargetName="selection" Property="VisualElement.IsVisible" Value="True" />
                                                     </VisualState.Setters>
                                                 </VisualState>
                                             </VisualStateGroup>
                                         </VisualStateManager.VisualStateGroups>
+                                        <Border x:Name="selection" IsVisible="False" BackgroundColor="{OnPlatform WinUI={AppThemeBinding Light=#E1F1EA, Dark=#294339}, Default={toolkit:AppThemeResource BrandMuted}}"
+                                                StrokeShape="RoundRectangle 7" StrokeThickness="0" InputTransparent="True">
+                                            <BoxView IsVisible="{OnPlatform WinUI=True, Default=False}" WidthRequest="3" HeightRequest="22"
+                                                     HorizontalOptions="Start" VerticalOptions="Center" BackgroundColor="{AppThemeBinding Light={StaticResource ChatActionLight}, Dark={StaticResource ChatActionDark}}" />
+                                        </Border>
                                         <!-- Keep touch feedback separate from the row's selected background. -->
-                                        <Grid ColumnDefinitions="52,*,auto" RowDefinitions="auto,auto,1" ColumnSpacing="8" RowSpacing="6" Padding="8,12,0,0">
+                                        <Grid ColumnDefinitions="{OnPlatform WinUI='46,*,auto', Default='52,*,auto'}" RowDefinitions="auto,auto,auto" ColumnSpacing="8" RowSpacing="{OnPlatform WinUI=3, Default=6}" Padding="{OnPlatform WinUI='10,7,10,0', Default='8,12,0,0'}">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Buttons="Primary" CommandParameter="{Binding .}"
                                                                       Command="{OnPlatform Default={Binding Source={x:Reference Root}, Path=OpenConversationCommand, x:DataType=og:ChatPage}, Android={x:Null}, iOS={x:Null}}" />
@@ -178,24 +191,24 @@
                                                                        Command="{Binding Source={x:Reference Root}, Path=OpenConversationCommand, x:DataType=og:ChatPage}" CommandParameter="{Binding .}"
                                                                        LongPressCommand="{Binding Source={x:Reference Root}, Path=ConversationActionsCommand, x:DataType=og:ChatPage}" LongPressCommandParameter="{Binding .}" />
                                             </Grid.Behaviors>
-                                            <Grid Grid.RowSpan="2" WidthRequest="52" HeightRequest="52" VerticalOptions="Center">
-                                                <og:ChatAvatarView StrokeShape="RoundRectangle 12" WidthRequest="44" HeightRequest="44"
-                                                        BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="End" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
+                                            <Grid Grid.RowSpan="2" WidthRequest="{OnPlatform WinUI=46, Default=52}" HeightRequest="{OnPlatform WinUI=46, Default=52}" VerticalOptions="Center">
+                                                <og:ChatAvatarView StrokeShape="RoundRectangle 10" WidthRequest="{OnPlatform WinUI=38, Default=44}" HeightRequest="{OnPlatform WinUI=38, Default=44}"
+                                                        BackgroundColor="{toolkit:AppThemeResource BrandMuted}" HorizontalOptions="Start" VerticalOptions="Center" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                                 <og:Badge Count="{Binding UnreadCount}" />
                                             </Grid>
-                                            <Label Grid.Column="1" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1" Text="{Binding ListTitle}" StyleClass="ChatListTitle" />
                                             <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
-                                                <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="10" VerticalTextAlignment="Center" />
-                                                <Label Text="{Binding TimeText}" StyleClass="Secondary" FontSize="11" VerticalTextAlignment="Center" />
+                                                <Label Text="{x:Static og:Strings.ChatPinned}" IsVisible="{Binding IsPinned}" StyleClass="Secondary" FontSize="{OnPlatform WinUI=11, Default=10}" VerticalTextAlignment="Center" />
+                                                <Label Text="{Binding TimeText}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" />
                                             </HorizontalStackLayout>
-                                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="Secondary" FontSize="13" LineBreakMode="TailTruncation">
+                                            <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Preview}" StyleClass="ConversationPreview" FontSize="13" LineBreakMode="TailTruncation">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding ShowSendError}" Value="True">
-                                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
+                                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
-                                            <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" HeightRequest="1" Margin="0,6,0,0" />
+                                            <BoxView Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" StyleClass="ConversationDivider" />
                                         </Grid>
                                     </Grid>
                                 </DataTemplate>
@@ -208,7 +221,7 @@
             </ContentView.Resources>
         </ContentView>
         <BoxView Grid.Column="1" WidthRequest="1" IsVisible="{Binding UseConversationPane}" />
-        <Grid Grid.Column="2" RowDefinitions="auto,auto,*,auto" RowSpacing="12" Padding="20,8,20,12" MaximumWidthRequest="800" HorizontalOptions="Fill"
+        <Grid x:Name="chatBody" Grid.Column="2" RowDefinitions="auto,auto,*,auto" RowSpacing="12" Padding="20,8,20,12" MaximumWidthRequest="800" HorizontalOptions="Fill"
               IsEnabled="{Binding IsChatContentCovered, Converter={StaticResource Not}}" InputTransparent="{Binding IsChatContentCovered}"
               AutomationProperties.ExcludedWithChildren="{Binding IsChatContentCovered}">
             <VerticalStackLayout Spacing="8">
@@ -258,8 +271,8 @@
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="og:ChatMessageViewModel">
-                        <Grid RowDefinitions="auto,auto" Padding="0,6,0,10" SizeChanged="OnMessagesLayoutChanged">
-                            <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary" FontSize="12"
+                        <Grid RowDefinitions="auto,auto" Padding="0,4,0,6" SizeChanged="OnMessagesLayoutChanged">
+                            <Label Text="{Binding DateText}" IsVisible="{Binding ShowDateSeparator}" StyleClass="Secondary, ChatTime" FontSize="12"
                                    HorizontalTextAlignment="Center" Margin="0,6,0,12" />
                             <Grid Grid.Row="1" ColumnDefinitions="36,*,36" ColumnSpacing="8">
                                 <og:ChatAvatarView Address="{Binding SenderAccountId}" WidthRequest="36" HeightRequest="36" StrokeShape="RoundRectangle 10" VerticalOptions="Start">
@@ -301,8 +314,9 @@
                                         </DataTemplate>
                                     </og:DeferredContentView.ContentTemplate>
                                 </og:DeferredContentView>
-                                <Border x:Name="MessageBubble" Grid.Column="1" StrokeShape="RoundRectangle 14" Padding="0" BackgroundColor="{toolkit:AppThemeResource Panel}"
-                                        Stroke="Transparent" StrokeThickness="1" Loaded="OnMessageBubbleLoaded">
+                                <Border x:Name="MessageBubble" Grid.Column="1" StrokeShape="RoundRectangle 10" VerticalOptions="Start" Padding="0" BindingContextChanged="OnMessageBubbleBindingContextChanged"
+                                        Stroke="{AppThemeBinding Light={StaticResource BubbleStrokeLight}, Dark={StaticResource BubbleStrokeDark}}"
+                                        StrokeThickness="1" Loaded="OnMessageBubbleLoaded">
                                     <Border.Resources>
                                         <LinearGradientBrush x:Key="FullTextFade" StartPoint="0,0" EndPoint="0,1">
                                             <GradientStop Color="{Binding Source={x:Reference MessageBubble}, Path=BackgroundColor, x:DataType=Border, Converter={StaticResource TransparentColor}}" Offset="0" />
@@ -342,12 +356,9 @@
                                         <DataTrigger TargetType="Border" Binding="{Binding IsQuoteHighlighted}" Value="True">
                                             <Setter Property="Stroke" Value="{toolkit:AppThemeResource Brand}" />
                                         </DataTrigger>
-                                        <DataTrigger TargetType="Border" Binding="{Binding IsOutgoing}" Value="True">
-                                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource BrandMuted}" />
-                                        </DataTrigger>
                                     </Border.Triggers>
                                     <!-- Keep gesture feedback separate from the themed bubble. -->
-                                    <VerticalStackLayout Spacing="8" Padding="12,10" BackgroundColor="Transparent">
+                                    <VerticalStackLayout Spacing="8" Padding="{OnPlatform WinUI='11,7', Default='12,9'}" BackgroundColor="Transparent">
                                         <VerticalStackLayout.Behaviors>
                                             <og:PressBehavior BindingContext="{Binding Source={x:Reference MessageBubble}, Path=BindingContext, x:DataType=Border}"
                                                                    IsEnabled="{OnPlatform Default={Binding CanShowActions}, WinUI=False, MacCatalyst=False}" LongPressDuration="600" DisallowTouchThreshold="10"
@@ -365,8 +376,8 @@
                                                         </Grid.GestureRecognizers>
                                                         <BoxView WidthRequest="3" BackgroundColor="{toolkit:AppThemeResource Brand}" />
                                                         <VerticalStackLayout Grid.Column="1" Spacing="3">
-                                                            <Label Text="{Binding ReplyTitle}" TextType="Text" FontSize="11" StyleClass="Secondary" LineBreakMode="TailTruncation" />
-                                                            <Label Text="{Binding ReplyPreview}" TextType="Text" FontSize="12" StyleClass="Secondary"
+                                                            <Label Text="{Binding ReplyTitle}" TextType="Text" FontSize="{OnPlatform WinUI=13, Default=11}" StyleClass="BubbleCaption" LineBreakMode="TailTruncation" />
+                                                            <Label Text="{Binding ReplyPreview}" TextType="Text" FontSize="{OnPlatform WinUI=14, Default=12}" StyleClass="BubbleCaption"
                                                                    MaxLines="2" LineBreakMode="TailTruncation" />
                                                         </VerticalStackLayout>
                                                     </Grid>
@@ -375,7 +386,7 @@
                                         </og:DeferredContentView>
                                         <Grid IsVisible="{Binding ShowText}">
                                             <Label TextType="Text" LineBreakMode="CharacterWrap"
-                                                   BindingContextChanged="OnMessageTextBindingContextChanged">
+                                                   FontSize="14" BindingContextChanged="OnMessageTextBindingContextChanged">
                                                 <Label.Behaviors>
                                                     <og:PressBehavior BindingContext="{Binding Source={x:Reference MessageBubble}, Path=BindingContext, x:DataType=Border}"
                                                                       IsEnabled="{OnPlatform Default=False, Android={Binding CanShowActions}}"
@@ -399,7 +410,7 @@
                                                             <Button StyleClass="Link, FullTextAction"
                                                                     SemanticProperties.Description="{x:Static og:Strings.ChatViewFullText}" ToolTipProperties.Text="{x:Static og:Strings.ChatViewFullText}"
                                                                     CommandParameter="{Binding .}" Clicked="OnReadMessageClicked" />
-                                                            <Label Style="{StaticResource FullTextLabel}" StyleClass="Link" AutomationProperties.IsInAccessibleTree="False" />
+                                                            <Label Style="{StaticResource FullTextLabel}" AutomationProperties.IsInAccessibleTree="False" />
                                                         </Grid>
                                                     </DataTemplate>
                                                 </og:DeferredContentView.ContentTemplate>
@@ -415,7 +426,7 @@
                                                                AutomationProperties.IsInAccessibleTree="False" />
                                                         <og:ChatStickerAnimationView IsVisible="False" InputTransparent="True"
                                                                                      AutomationProperties.IsInAccessibleTree="False" />
-                                                        <Button BackgroundColor="Transparent" BorderWidth="0" Padding="0"
+                                                        <Button BackgroundColor="{AppThemeBinding Light=Transparent, Dark=Transparent}" BorderWidth="0" Padding="0"
                                                                 Clicked="OnReplayStickerClicked" SemanticProperties.Description="{Binding StickerDescription}"
                                                                 SemanticProperties.Hint="{x:Static og:Strings.ChatReplaySticker}"
                                                                 ToolTipProperties.Text="{x:Static og:Strings.ChatReplaySticker}" />
@@ -423,33 +434,31 @@
                                                 </DataTemplate>
                                             </og:DeferredContentView.ContentTemplate>
                                         </og:DeferredContentView>
-                                        <Label Text="{x:Static og:Strings.ChatAttachmentsNotShown}" FontSize="12" StyleClass="Secondary" IsVisible="{Binding HasAttachments}" />
+                                        <Label Text="{x:Static og:Strings.ChatAttachmentsNotShown}" FontSize="12" StyleClass="BubbleCaption" IsVisible="{Binding HasAttachments}" />
                                         <og:DeferredContentView IsVisible="{Binding Translation.IsVisible, TargetNullValue=False, FallbackValue=False}">
                                             <og:DeferredContentView.ContentTemplate>
                                                 <DataTemplate x:DataType="og:ChatMessageViewModel">
                                                     <Grid RowDefinitions="auto,auto,auto" RowSpacing="2">
-                                                        <Grid ColumnDefinitions="*,auto" ColumnSpacing="8" MinimumHeightRequest="24">
-                                                            <BoxView HeightRequest="1" VerticalOptions="Center" BackgroundColor="{toolkit:AppThemeResource Stroke}" />
-                                                            <ImageButton Grid.Column="1" Padding="0" WidthRequest="16" MinimumWidthRequest="16" HeightRequest="24" MinimumHeightRequest="24"
-                                                                         VerticalOptions="Center"
-                                                                         SemanticProperties.Description="{Binding Translation.ToggleDescription}"
-                                                                         IsEnabled="{Binding Translation.IsBusy, Converter={StaticResource Not}}"
-                                                                         CommandParameter="{Binding .}" Clicked="OnToggleTranslationClicked">
-                                                                <ImageButton.Source>
-                                                                    <FontImageSource FontFamily="Icons" Glyph="{Binding Translation.ToggleGlyph}" Size="16" Color="{toolkit:AppThemeResource Secondary}" />
-                                                                </ImageButton.Source>
-                                                            </ImageButton>
-                                                        </Grid>
-                                                        <Grid Grid.Row="1" ColumnDefinitions="*,auto" ColumnSpacing="8" MinimumHeightRequest="24">
-                                                            <Label Text="{Binding Translation.Label}" FontSize="12" StyleClass="Secondary" VerticalOptions="Center"
-                                                                   MaxLines="1" LineBreakMode="MiddleTruncation" ToolTipProperties.Text="{Binding Translation.Label}" />
-                                                            <ImageButton Grid.Column="1" Padding="0" WidthRequest="16" MinimumWidthRequest="16" HeightRequest="24" MinimumHeightRequest="24"
+                                                        <BoxView HeightRequest="1" BackgroundColor="{toolkit:AppThemeResource Stroke}" />
+                                                        <Grid Grid.Row="1" ColumnDefinitions="*,auto,auto">
+                                                            <Label Text="{Binding Translation.Label}" FontSize="12" StyleClass="BubbleCaption" VerticalOptions="Center"
+                                                                   MaxLines="2" LineBreakMode="TailTruncation" ToolTipProperties.Text="{Binding Translation.Label}" />
+                                                            <ImageButton Grid.Column="1" Padding="14" WidthRequest="44" HeightRequest="44"
                                                                          VerticalOptions="Center"
                                                                          IsVisible="{Binding Translation.HasResult, FallbackValue=False}"
                                                                          SemanticProperties.Description="{x:Static og:Strings.TranslationCopy}" ToolTipProperties.Text="{x:Static og:Strings.TranslationCopy}"
                                                                          CommandParameter="{Binding .}" Clicked="OnCopyTranslationClicked">
                                                                 <ImageButton.Source>
                                                                     <FontImageSource FontFamily="Icons" Glyph="&#xe664;" Size="16" Color="{toolkit:AppThemeResource Secondary}" />
+                                                                </ImageButton.Source>
+                                                            </ImageButton>
+                                                            <ImageButton Grid.Column="2" Padding="14" WidthRequest="44" HeightRequest="44"
+                                                                         VerticalOptions="Center"
+                                                                         SemanticProperties.Description="{Binding Translation.ToggleDescription}"
+                                                                         IsEnabled="{Binding Translation.IsBusy, Converter={StaticResource Not}}"
+                                                                         CommandParameter="{Binding .}" Clicked="OnToggleTranslationClicked">
+                                                                <ImageButton.Source>
+                                                                    <FontImageSource FontFamily="Icons" Glyph="{Binding Translation.ToggleGlyph}" Size="16" Color="{toolkit:AppThemeResource Secondary}" />
                                                                 </ImageButton.Source>
                                                             </ImageButton>
                                                         </Grid>
@@ -470,14 +479,14 @@
                                                                                 <Grid ColumnDefinitions="auto,*" ColumnSpacing="8" MinimumHeightRequest="20" VerticalOptions="End" InputTransparent="True">
                                                                                     <Image Style="{StaticResource GoogleTranslationAttribution}" VerticalOptions="Center"
                                                                                            IsVisible="{OnPlatform Android=True, Default=False}" />
-                                                                                    <Label Grid.Column="1" Style="{StaticResource FullTextLabel}" StyleClass="Link" AutomationProperties.IsInAccessibleTree="False" />
+                                                                                    <Label Grid.Column="1" Style="{StaticResource FullTextLabel}" AutomationProperties.IsInAccessibleTree="False" />
                                                                                 </Grid>
                                                                             </Grid>
                                                                         </DataTemplate>
                                                                     </og:DeferredContentView.ContentTemplate>
                                                                 </og:DeferredContentView>
                                                             </Grid>
-                                                            <Label Text="{Binding Translation.Notice}" TextType="Text" StyleClass="Secondary" IsVisible="{Binding Translation.HasNotice, FallbackValue=False}" />
+                                                            <Label Text="{Binding Translation.Notice}" TextType="Text" StyleClass="BubbleCaption" IsVisible="{Binding Translation.HasNotice, FallbackValue=False}" />
                                                             <Image Style="{StaticResource GoogleTranslationAttribution}"
                                                                    IsVisible="{OnPlatform Android={Binding Translation.HasResult, FallbackValue=False}, Default=False}">
                                                                 <Image.Triggers>
@@ -487,7 +496,7 @@
                                                                 </Image.Triggers>
                                                             </Image>
                                                             <Button Text="{OnPlatform Android={x:Static og:Strings.TranslateWithGoogle}, Default={x:Static og:Strings.Retry}}"
-                                                                    StyleClass="Link" FontSize="12" MinimumHeightRequest="28" HorizontalOptions="Start"
+                                                                    StyleClass="Link" TextColor="{OnPlatform WinUI={toolkit:AppThemeResource BubbleLink}, Default={toolkit:AppThemeResource Link}}" FontSize="12" MinimumHeightRequest="28" HorizontalOptions="Start"
                                                                     IsVisible="{Binding Translation.CanRetry, FallbackValue=False}" CommandParameter="{Binding .}" Clicked="OnTranslateMessageClicked" />
                                                         </VerticalStackLayout>
                                                     </Grid>
@@ -502,9 +511,9 @@
                                             <Setter Property="HorizontalOptions" Value="End" />
                                         </DataTrigger>
                                     </Grid.Triggers>
-                                    <Label Text="{Binding CreatedAt}" FontSize="11" StyleClass="Secondary"
+                                    <Label Text="{Binding CreatedAt}" StyleClass="Secondary, ChatTime"
                                            MaxLines="1" LineBreakMode="NoWrap" VerticalTextAlignment="Center" />
-                                    <Label Grid.Column="1" Text="{Binding SendStatusText}" FontSize="11" StyleClass="Secondary"
+                                    <Label Grid.Column="1" Text="{Binding SendStatusText}" StyleClass="Secondary, ChatTime"
                                            ToolTipProperties.Text="{Binding SendStatusText}"
                                            MaxLines="1" LineBreakMode="TailTruncation" VerticalTextAlignment="Center">
                                         <Label.IsVisible>
@@ -564,7 +573,7 @@
                                 IsReadOnly="{Binding CanCompose, Converter={StaticResource Not}}" og:Border.IsVisible="False"
                                 SemanticProperties.Description="{x:Static og:Strings.ChatMessagePlaceholder}" />
                     </Border>
-                    <Grid Grid.Column="1" WidthRequest="44" HeightRequest="48" VerticalOptions="End">
+                    <Grid Grid.Column="1" WidthRequest="44" HeightRequest="{OnPlatform WinUI=40, Default=48}" VerticalOptions="End">
                         <Button StyleClass="Icon" AutomationId="ChatStickerToggle" IsEnabled="{Binding CanCompose}"
                                 Clicked="OnToggleStickerPicker" SemanticProperties.Description="{x:Static og:Strings.ChatStickers}"
                                 ToolTipProperties.Text="{x:Static og:Strings.ChatStickers}">
@@ -575,8 +584,8 @@
                                 </DataTrigger>
                             </Button.Triggers>
                         </Button>
-                        <Path WidthRequest="25" HeightRequest="25" HorizontalOptions="Center" VerticalOptions="Center" Aspect="Uniform"
-                              Stroke="{toolkit:AppThemeResource Primary}" StrokeThickness="1.7" StrokeLineCap="Round"
+                        <Path WidthRequest="22" HeightRequest="22" HorizontalOptions="Center" VerticalOptions="Center" Aspect="Uniform"
+                              Stroke="{toolkit:AppThemeResource Secondary}" StrokeThickness="1.6" StrokeLineCap="Round"
                               InputTransparent="True" AutomationProperties.IsInAccessibleTree="False"
                               Data="M 12,2.5 A 9.5,9.5 0 0 1 12,21.5 A 9.5,9.5 0 0 1 12,2.5 Z M 8.5,9.4 L 8.5,9.7 M 15.5,9.4 L 15.5,9.7 M 8,13.6 Q 12,17.8 16,13.6">
                             <Path.Triggers>
@@ -604,11 +613,11 @@
                 </Border>
             </VerticalStackLayout>
         </Grid>
-        <ContentView x:Name="messageReaderView" Grid.Column="2" IsVisible="{Binding ShowMessageReader}">
+        <ContentView x:Name="messageReaderView" Grid.Column="2" IsVisible="{Binding ShowMessageReader}"
+                     BackgroundColor="{toolkit:AppThemeResource PageBackground}">
             <ContentView.Resources>
                 <DataTemplate x:Key="DeferredContent" x:DataType="og:ChatPage">
-                    <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8"
-                          HorizontalOptions="Fill" BackgroundColor="{toolkit:AppThemeResource PageBackground}">
+                    <Grid Padding="20,8,20,12" MaximumWidthRequest="800" RowDefinitions="auto,*" RowSpacing="8" HorizontalOptions="Fill">
                         <Image Style="{StaticResource GoogleTranslationAttribution}" IsVisible="{Binding MessageReaderGoogleAttribution}" />
                         <Border Grid.Row="1" StrokeShape="RoundRectangle 12" Padding="12" BackgroundColor="{toolkit:AppThemeResource Panel}">
                             <!-- Re-measure the viewport: Disabled can retain an oversized Editor measurement on Windows. -->
@@ -667,7 +676,7 @@
                                                                   Command="{Binding Source={x:Reference Root}, Path=OpenSearchResultCommand, x:DataType=og:ChatPage}" />
                                         </Grid.GestureRecognizers>
                                         <Label Text="{Binding Sender}" TextType="Text" FontAttributes="Bold" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="1" Text="{Binding CreatedAt}" FontSize="11" StyleClass="Secondary" VerticalTextAlignment="Center" />
+                                        <Label Grid.Column="1" Text="{Binding CreatedAt}" StyleClass="Secondary, ChatTime" VerticalTextAlignment="Center" />
                                         <Label Grid.Row="1" Grid.ColumnSpan="2" FormattedText="{Binding FormattedPreview}" MaxLines="3" LineBreakMode="TailTruncation" />
                                         <BoxView Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="1" />
                                     </Grid>
@@ -709,11 +718,11 @@
                                     </CollectionView.EmptyView>
                                     <CollectionView.ItemTemplate>
                                         <DataTemplate x:DataType="og:ChatForwardRecipient">
-                                            <Grid ColumnDefinitions="44,*" RowDefinitions="auto,auto,1" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0">
+                                            <Grid ColumnDefinitions="44,*" RowDefinitions="auto,auto,auto" ColumnSpacing="12" RowSpacing="6" Padding="0,12,0,0">
                                                 <og:ChatAvatarView Grid.RowSpan="2" StrokeShape="RoundRectangle 12" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" WidthRequest="44" HeightRequest="44" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                                                 <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" Grid.Column="1" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
                                                 <Label Grid.Row="1" Grid.Column="1" Text="{Binding Address}" FontSize="12" StyleClass="Secondary" LineBreakMode="CharacterWrap" />
-                                                <BoxView Grid.Row="2" Grid.ColumnSpan="2" HeightRequest="1" Margin="0,6,0,0" />
+                                                <BoxView Grid.Row="2" Grid.ColumnSpan="2" StyleClass="ConversationDivider" />
                                             </Grid>
                                         </DataTemplate>
                                     </CollectionView.ItemTemplate>

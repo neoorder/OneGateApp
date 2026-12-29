@@ -13,7 +13,7 @@
     <VerticalStackLayout Spacing="15">
         <Grid ColumnDefinitions="*,auto">
             <Label Text="{Binding Title}" FontAttributes="Bold" MaxLines="1" />
-            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" Clicked="OnCancel" />
+            <Button Grid.Column="1" StyleClass="Icon" Text="&#xe6b5;" FontSize="24" Margin="-10" Padding="10" SemanticProperties.Description="{x:Static og:Strings.Cancel}" Clicked="OnCancel" />
         </Grid>
         <Label Text="{Binding Message}" IsVisible="{Binding Message, Converter={StaticResource IsNotNullConverter}}" />
         <Label IsVisible="{Binding Domain, Converter={StaticResource IsNotNullConverter}}">
@@ -34,7 +34,7 @@
         <Grid ColumnDefinitions="*,auto,*" Margin="-15">
             <Button Grid.Column="0" StyleClass="Secondary" Text="{x:Static og:Strings.Cancel}" BorderWidth="0" Clicked="OnCancel" />
             <BoxView Grid.Column="1" WidthRequest="1" VerticalOptions="Fill" />
-            <og:Submit Grid.Column="2" Text="{Binding AuthorizeText}" TextColor="#5676e7" ButtonColor="Transparent" Submitted="OnAuthorize" />
+            <og:Submit Grid.Column="2" Text="{Binding AuthorizeText}" StyleClass="Link" Submitted="OnAuthorize" />
         </Grid>
     </VerticalStackLayout>
 </og:MyPopup>

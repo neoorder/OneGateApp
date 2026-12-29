@@ -9,6 +9,9 @@
              SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -42,13 +45,8 @@
                             </Grid>
                         </Grid>
                         <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                            <Label Text="{Binding NicknameText}" FontSize="20" FontAttributes="Bold" LineBreakMode="CharacterWrap">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Nickname, Converter={StaticResource HasText}}" Value="False">
-                                        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Secondary}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                            <Label Text="{Binding Nickname}" IsVisible="{Binding Nickname, Converter={StaticResource HasText}}"
+                                   StyleClass="ChatProfileName" LineBreakMode="CharacterWrap" />
                             <Grid ColumnDefinitions="*,44" ColumnSpacing="8" IsVisible="{Binding Address, Converter={StaticResource HasText}}">
                                 <Label Text="{Binding Address}" Style="{StaticResource ChatSettingsCaption}" VerticalOptions="Center"
                                        LineBreakMode="MiddleTruncation" MaxLines="1" SemanticProperties.Description="{Binding Address}" />
@@ -92,7 +90,7 @@
                         <Label Text="{x:Static og:Strings.ChatBioHint}" Style="{StaticResource ChatSettingsCaption}" />
                         <FlexLayout JustifyContent="End" Wrap="Wrap" IsEnabled="{Binding CanEdit}">
                             <Button Text="{x:Static og:Strings.Cancel}" StyleClass="Secondary" Margin="0,0,8,8" Clicked="OnCancelBioClicked" />
-                            <Button Text="{x:Static og:Strings.ChatSaveBio}" Margin="0,0,0,8" Clicked="OnSaveBioClicked" />
+                            <Button Text="{x:Static og:Strings.ChatSaveBio}" StyleClass="ChatAction" Margin="0,0,0,8" Clicked="OnSaveBioClicked" />
                         </FlexLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>

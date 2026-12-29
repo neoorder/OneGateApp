@@ -294,6 +294,15 @@
   <data name="Introduction" xml:space="preserve">
     <value>説明</value>
   </data>
+  <data name="ToggleFavorite" xml:space="preserve">
+    <value>お気に入りに追加または削除</value>
+  </data>
+  <data name="CreateShortcut" xml:space="preserve">
+    <value>ショートカットを作成</value>
+  </data>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>残高の表示と非表示を切り替える</value>
+  </data>
   <data name="ScanQRCode" xml:space="preserve">
     <value>スキャン</value>
   </data>

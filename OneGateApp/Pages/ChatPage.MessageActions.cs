@@ -1,4 +1,6 @@
+using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Extensions;
 using Neo.Wallets;
 using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Models;
@@ -8,6 +10,17 @@ namespace NeoOrder.OneGate.Pages;
 
 public partial class ChatPage
 {
+    void OnMessageBubbleBindingContextChanged(object? sender, EventArgs e)
+    {
+        if (sender is not Microsoft.Maui.Controls.Border { BindingContext: ChatMessageViewModel message } bubble) return;
+#if WINDOWS
+        var color = Resources[message.IsOutgoing ? "OutgoingBubble" : "IncomingBubble"];
+#else
+        var color = Application.Current!.Resources[message.IsOutgoing ? "BrandMuted" : "Panel"];
+#endif
+        bubble.SetAppThemeColor(BackgroundColorProperty, (AppThemeColor)color);
+    }
+
     void OnMessageBubbleLoaded(object? sender, EventArgs e)
     {
 #if WINDOWS || MACCATALYST

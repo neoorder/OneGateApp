@@ -15,6 +15,7 @@ public sealed class ContactViewModel(Contact contact, string chatStatus, bool ca
 
     public bool IsSaved { get; } = isSaved;
     public string Address { get; } = contact.Address;
+    public string ShortAddress => Address.Length > 11 ? $"{Address[..5]}…{Address[^5..]}" : Address;
     public string Label { get; } = contact.Label;
     public string? DisplayName { get; } = displayName ?? MessagingService.ResolveChatDisplayName(contact.Label, null);
     public string? Note { get; } = contact.Note;

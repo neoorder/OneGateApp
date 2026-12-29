@@ -7,6 +7,9 @@
              x:DataType="og:ChatTranslationSettingsPage"
              Title="{x:Static og:Strings.ChatTranslation}" SafeAreaEdges="All"
              BindingContext="{Binding Source={RelativeSource Self}}" Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ContentPage.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -34,7 +37,7 @@
                                IsVisible="{Binding Notice, Converter={StaticResource HasText}}">
                             <Label.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding HasLanguageError}" Value="True">
-                                    <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                                 </DataTrigger>
                             </Label.Triggers>
                         </Label>

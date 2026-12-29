@@ -6,7 +6,19 @@
              Title="{x:Static og:Strings.Settings}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <OnPlatform x:TypeArguments="View">
+            <On Platform="WinUI">
+                <Label Text="{Binding Title}" StyleClass="DesktopSettingsHeading" />
+            </On>
+        </OnPlatform>
+    </Shell.TitleView>
     <ScrollView>
-        <og:SettingsView Margin="20" IsGrouped="True" Settings="{Binding SettingEntries}" />
+        <FlexLayout Direction="Row" Wrap="Wrap" Margin="{OnIdiom Desktop='10,12', Default='16,12'}" AlignItems="Start" AlignContent="Start">
+            <og:SettingsView x:Name="primarySettings" IsGrouped="True" FlexLayout.Basis="420" FlexLayout.Grow="1"
+                             Margin="{OnIdiom Desktop='5,4', Default=0}" VerticalOptions="Start" />
+            <og:SettingsView x:Name="otherSettings" IsGrouped="True" FlexLayout.Basis="420" FlexLayout.Grow="1"
+                             Margin="5,4" VerticalOptions="Start" IsVisible="{OnIdiom Desktop=True, Default=False}" />
+        </FlexLayout>
     </ScrollView>
 </ContentPage>

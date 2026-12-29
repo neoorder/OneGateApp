@@ -8,13 +8,19 @@
              Title="{x:Static og:Strings.GlobalSearch}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
+    <Shell.TitleView>
+        <Label Text="{Binding Title}" StyleClass="ChatHeading" />
+    </Shell.TitleView>
     <ScrollView>
-        <VerticalStackLayout Margin="20" Spacing="14">
-            <SearchBar x:Name="searchBar"
-                       ios:SearchBar.SearchBarStyle="Minimal"
-                       Placeholder="{x:Static og:Strings.Search}"
-                       TextChanged="OnSearchTextChanged"
-                       SearchButtonPressed="OnSearchButtonPressed" />
+        <VerticalStackLayout Padding="16,12" Spacing="12" MaximumWidthRequest="720" HorizontalOptions="Fill">
+            <Border StyleClass="ChatSearch" Padding="4,0">
+                <SearchBar x:Name="searchBar" FontSize="{OnPlatform WinUI=14, Default=15}"
+                           MinimumHeightRequest="{OnPlatform WinUI=36, Default=44}"
+                           ios:SearchBar.SearchBarStyle="Minimal"
+                           Placeholder="{x:Static og:Strings.Search}"
+                           TextChanged="OnSearchTextChanged"
+                           SearchButtonPressed="OnSearchButtonPressed" />
+            </Border>
             <ActivityIndicator IsRunning="{Binding ShowLoading}"
                                IsVisible="{Binding ShowLoading}"
                                HorizontalOptions="Center" />
@@ -54,9 +60,7 @@
                                 </Border>
                                 <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
                                     <Label Text="{Binding Title, TargetNullValue={x:Static og:Strings.ChatNoNickname}}"
-                                           FontAttributes="Bold"
-                                           FontSize="16"
-                                           LineBreakMode="TailTruncation" />
+                                           StyleClass="ChatListTitle" />
                                     <Label StyleClass="Secondary"
                                            Text="{Binding Subtitle}"
                                            FontSize="12"

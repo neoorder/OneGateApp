@@ -24,8 +24,8 @@
         <Setter Property="BackgroundColor" Value="{StaticResource BadgeBackground}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
-        <Setter Property="MinimumWidthRequest" Value="20" />
-        <Setter Property="HeightRequest" Value="20" />
+        <Setter Property="MinimumWidthRequest" Value="{OnPlatform WinUI=16, Default=20}" />
+        <Setter Property="HeightRequest" Value="{OnPlatform WinUI=16, Default=20}" />
         <Setter Property="Padding" Value="4,0" />
         <Setter Property="HorizontalOptions" Value="End" />
         <Setter Property="VerticalOptions" Value="Start" />
@@ -42,7 +42,7 @@
 
     <Style TargetType="Border" Class="Field">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource TextBox}" />
-        <Setter Property="Stroke" Value="{toolkit:AppThemeResource Stroke}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 8" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="14,8" />
@@ -50,6 +50,13 @@
 
     <Style TargetType="BoxView">
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Stroke}" />
+    </Style>
+
+    <Style TargetType="BoxView" Class="ConversationDivider">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Margin" Value="{OnPlatform WinUI='0,5,0,0', Default='0,6,0,0'}" />
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Secondary}" />
+        <Setter Property="Opacity" Value="{OnPlatform WinUI=0.24, Default=0.4}" />
     </Style>
 
     <Style TargetType="Button">
@@ -69,14 +76,19 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{toolkit:AppThemeResource Tertiary}" />
-                            <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource TextBox}" />
+                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TertiaryLight}, Dark={StaticResource TertiaryDark}}" />
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TextBoxLight}, Dark={StaticResource TextBoxDark}}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="PointerOver" />
                 </VisualStateGroup>
             </VisualStateGroupList>
         </Setter>
+    </Style>
+
+    <Style TargetType="Button" Class="ChatAction">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChatActionLight}, Dark={StaticResource ChatActionDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
     </Style>
 
     <Style TargetType="Button" Class="Secondary">
@@ -100,9 +112,13 @@
         </Setter>
     </Style>
 
+    <toolkit:AppThemeColor x:Key="ConversationFilterPanel" Light="#E8EBEB" Dark="#393B3D" />
+    <toolkit:AppThemeColor x:Key="ConversationFilterStroke" Light="#D8D9D9" Dark="#414243" />
+
+    <!-- Theme bindings keep the implicit button background from replacing transparent styles on a theme change. -->
     <Style TargetType="Button" Class="Link">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Link}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="FontAttributes" Value="None" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="MinimumWidthRequest" Value="0" />
@@ -125,7 +141,7 @@
 
     <Style TargetType="Button" Class="Danger">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="BorderWidth" Value="1"/>
         <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Danger}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
@@ -146,7 +162,7 @@
 
     <Style TargetType="Button" Class="Icon">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Primary}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="FontFamily" Value="Icons" />
         <Setter Property="FontAttributes" Value="None" />
         <Setter Property="Padding" Value="0" />
@@ -179,9 +195,19 @@
         <Setter Property="FontAttributes" Value="Bold" />
     </Style>
 
+    <Style TargetType="og:SpinnerButton" ApplyToDerivedTypes="True" Class="ChatAction">
+        <Setter Property="ButtonColor" Value="{AppThemeBinding Light={StaticResource ChatActionLight}, Dark={StaticResource ChatActionDark}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}" />
+    </Style>
+
+    <Style TargetType="og:SpinnerButton" ApplyToDerivedTypes="True" Class="Link">
+        <Setter Property="TextColor" Value="{toolkit:AppThemeResource Link}" />
+        <Setter Property="ButtonColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
+    </Style>
+
     <Style TargetType="og:SpinnerButton" ApplyToDerivedTypes="True" Class="Danger">
         <Setter Property="TextColor" Value="{toolkit:AppThemeResource Danger}" />
-        <Setter Property="ButtonColor" Value="Transparent" />
+        <Setter Property="ButtonColor" Value="{AppThemeBinding Light=Transparent, Dark=Transparent}" />
         <Setter Property="BorderWidth" Value="1"/>
         <Setter Property="BorderColor" Value="{toolkit:AppThemeResource Danger}" />
     </Style>
@@ -313,8 +339,8 @@
     </Style>
 
     <Style TargetType="Label" Class="Badge">
-        <Setter Property="TextColor" Value="{StaticResource White}" />
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource White}}" />
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=10, Default=11}" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="FontAutoScalingEnabled" Value="False" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
@@ -558,6 +584,76 @@
         <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
     </Style>
 
+    <toolkit:AppThemeColor x:Key="DesktopChatChrome" Light="#F7F7F7" Dark="#202122" />
+    <toolkit:AppThemeColor x:Key="DesktopChatPanel" Light="#FFFFFF" Dark="#303132" />
+    <toolkit:AppThemeColor x:Key="DesktopChatField" Light="#E8EBEB" Dark="#393B3D" />
+
+    <Style Class="ChatWorkspace" TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatChrome}, Default={toolkit:AppThemeResource PageBackground}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatChrome}, Default={toolkit:AppThemeResource PageBackground}}" />
+    </Style>
+
+    <Style Class="DesktopChatSurface" TargetType="Border">
+        <Setter Property="IsVisible" Value="{OnPlatform WinUI=True, Default=False}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light=#E6E6E6, Dark=#333333}" />
+    </Style>
+
+    <Style Class="ChatListTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=14, Default=15}" />
+        <Setter Property="FontFamily" Value="{OnPlatform WinUI='Segoe UI Semibold', Android='sans-serif-medium', Default=OpenSansSemibold}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+    <Style Class="ChatProfileName" TargetType="Label">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=16, Default=17}" />
+        <Setter Property="FontFamily" Value="{OnPlatform WinUI='Segoe UI Semibold', Android='sans-serif-medium', Default=OpenSansSemibold}" />
+    </Style>
+    <Style Class="ChatHeading" TargetType="Label">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=18, Default=17}" />
+        <Setter Property="FontFamily" Value="{OnPlatform WinUI='Segoe UI Semibold', Android='sans-serif-medium', Default=OpenSansSemibold}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="Margin" Value="{OnPlatform WinUI='12,0', Default=0}" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+    <Style Class="ChatCommand" TargetType="Button">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=15}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontAttributes" Value="None" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="MinimumWidthRequest" Value="{OnPlatform WinUI=84, Default=44}" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform WinUI=36, Default=48}" />
+    </Style>
+    <Style Class="ChatField" TargetType="Border">
+        <Setter Property="Padding" Value="12,3" />
+    </Style>
+    <Style Class="ChatSearch" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{OnPlatform WinUI={toolkit:AppThemeResource DesktopChatField}, Default={toolkit:AppThemeResource TextBox}}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="10,0,4,0" />
+    </Style>
+    <Style Class="ChatSearch" TargetType="Entry">
+        <Setter Property="FontSize" Value="{OnPlatform WinUI=13, Default=15}" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform WinUI=34, Default=44}" />
+    </Style>
+    <Style Class="ChatFilter" TargetType="Button">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontAttributes" Value="None" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinimumHeightRequest" Value="{OnPlatform WinUI=34, Default=44}" />
+        <Setter Property="BorderWidth" Value="{OnPlatform WinUI=0, Default=1}" />
+    </Style>
+
+    <Style Class="ConversationPreview" TargetType="Label">
+        <Setter Property="TextColor" Value="{OnPlatform WinUI={AppThemeBinding Light=#4C5963, Dark=#BFC8CE}, Default={toolkit:AppThemeResource Secondary}}" />
+    </Style>
+    <Style Class="ChatTime" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextColor" Value="{OnPlatform WinUI={AppThemeBinding Light=#39464F, Dark=#AEC0CA}, Default={toolkit:AppThemeResource Secondary}}" />
+    </Style>
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
         <Setter Property="Shell.BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
         <Setter Property="Shell.ForegroundColor" Value="{toolkit:AppThemeResource Primary}" />
@@ -569,7 +665,11 @@
         <Setter Property="Shell.TabBarForegroundColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="Shell.TabBarTitleColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="Shell.TabBarUnselectedColor" Value="{toolkit:AppThemeResource Secondary}" />
-        <Setter Property="Shell.FlyoutBackground" Value="{toolkit:AppThemeResource PageBackground}" />
+    </Style>
+
+    <Style TargetType="TitleBar">
+        <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource PageBackground}" />
+        <Setter Property="ForegroundColor" Value="{toolkit:AppThemeResource Primary}" />
     </Style>
 
     <Style TargetType="NavigationPage">
@@ -583,6 +683,15 @@
         <Setter Property="BarTextColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="UnselectedTabColor" Value="{toolkit:AppThemeResource Primary}" />
         <Setter Property="SelectedTabColor" Value="{toolkit:AppThemeResource Primary}" />
+    </Style>
+
+    <Style TargetType="Label" Class="DesktopSettingsHeading">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="Margin" Value="15,0" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
     </Style>
 
 </ResourceDictionary>

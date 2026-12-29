@@ -6,5 +6,14 @@
              Title="{x:Static og:Strings.WalletSettings}"
              BindingContext="{Binding Source={RelativeSource Self}}"
              Shell.TabBarIsVisible="False">
-    <og:SettingsView Margin="20" IsGrouped="True" Settings="{Binding SettingEntries}" />
+    <Shell.TitleView>
+        <OnPlatform x:TypeArguments="View">
+            <On Platform="WinUI">
+                <Label Text="{Binding Title}" StyleClass="DesktopSettingsHeading" />
+            </On>
+        </OnPlatform>
+    </Shell.TitleView>
+    <ScrollView Margin="20">
+        <og:SettingsView IsGrouped="True" Settings="{Binding SettingEntries}" />
+    </ScrollView>
 </ContentPage>

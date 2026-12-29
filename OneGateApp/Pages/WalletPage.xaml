@@ -13,7 +13,7 @@
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
-        <ToolbarItem Order="Primary" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
+        <ToolbarItem Order="Primary" Text="{x:Static og:Strings.ScanQRCode}" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
     </ContentPage.ToolbarItems>
     <RefreshView Margin="20,8" IsRefreshing="{Binding LoadingService.IsReloading}" Command="{Binding LoadingService}">
         <ScrollView>
@@ -31,12 +31,12 @@
                             <VerticalStackLayout Padding="20" Spacing="14">
                                 <Grid ColumnDefinitions="*,auto">
                                     <HorizontalStackLayout Spacing="8">
-                                        <Label Text="{Binding Wallet.Name}" TextColor="{StaticResource White}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
-                                        <Button StyleClass="Icon" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}" TextColor="{StaticResource White}" FontSize="20" Padding="8,4" Clicked="OnToggleShowBalance" />
+                                        <Label Text="{Binding Wallet.Name}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                                        <Button StyleClass="Icon" SemanticProperties.Description="{x:Static og:Strings.ToggleBalanceVisibility}" ToolTipProperties.Text="{x:Static og:Strings.ToggleBalanceVisibility}" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="20" Padding="8,4" Clicked="OnToggleShowBalance" />
                                     </HorizontalStackLayout>
-                                    <Button Grid.Column="1" StyleClass="Icon" Text="&#xe64f;" TextColor="{StaticResource White}" FontSize="22" Padding="8,4" Command="{x:Static og:Commands.GotoPage}" CommandParameter="//wallet/details" />
+                                    <Button Grid.Column="1" StyleClass="Icon" Text="&#xe64f;" SemanticProperties.Description="{x:Static og:Strings.WalletSettings}" ToolTipProperties.Text="{x:Static og:Strings.WalletSettings}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="22" Padding="8,4" Command="{x:Static og:Commands.GotoPage}" CommandParameter="//wallet/details" />
                                 </Grid>
-                                <Label TextColor="{StaticResource White}" FontSize="34" FontAttributes="Bold" Margin="0,4,0,0">
+                                <Label TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="34" FontAttributes="Bold" Margin="0,4,0,0">
                                     <Label.Text>
                                         <MultiBinding Converter="{StaticResource HiddenTextConverter}" ConverterParameter="******">
                                             <Binding Path="TotalValuation" />
@@ -46,8 +46,8 @@
                                 </Label>
                                 <BoxView HeightRequest="1" Color="{StaticResource White}" Opacity="0.16" Margin="0,4" />
                                 <Grid ColumnDefinitions="*,auto">
-                                    <Label Text="{Binding DefaultAccount.Address}" TextColor="{StaticResource White}" Opacity="0.82" FontSize="13" LineBreakMode="MiddleTruncation" VerticalOptions="Center" />
-                                    <Button Grid.Column="1" StyleClass="Icon" Text="&#xe664;" TextColor="{StaticResource White}" FontSize="20" Padding="8,4" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding DefaultAccount.Address}" />
+                                    <Label Text="{Binding DefaultAccount.Address}" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="13" LineBreakMode="MiddleTruncation" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" StyleClass="Icon" Text="&#xe664;" TextColor="{AppThemeBinding Light=White, Dark=White}" FontSize="20" WidthRequest="44" HeightRequest="44" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" ToolTipProperties.Text="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding DefaultAccount.Address}" />
                                 </Grid>
                             </VerticalStackLayout>
                         </Grid>

@@ -18,5 +18,40 @@ static class Workarounds
             }
         });
     }
+
+    // MAUI applies the inactive title opacity to both the label and its wrapper on Windows.
+    public static void FixTitleBarOpacity()
+    {
+        Microsoft.Maui.Handlers.LabelHandler.Mapper.ModifyMapping(nameof(Label.Opacity), (handler, label, update) =>
+        {
+            if (label is Label { Parent.Parent: TitleBar })
+                Microsoft.Maui.Handlers.ViewHandler.MapOpacity(handler, label);
+            else
+                update?.Invoke(handler, label);
+        });
+    }
+
+    public static void FixToolbar()
+    {
+        // Keep the names for assistive technology without displacing the page title in a narrow window.
+        Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(Toolbar.ToolbarItems), (handler, _) =>
+        {
+            if (handler.PlatformView is not Microsoft.UI.Xaml.Controls.CommandBar bar) return;
+            foreach (var button in bar.PrimaryCommands.OfType<Microsoft.UI.Xaml.Controls.AppBarButton>())
+            {
+                if (button.DataContext is not ToolbarItem { IconImageSource: not null, Parent: Pages.DAppDetailsPage or Pages.LaunchDAppPage }) continue;
+                button.LabelPosition = Microsoft.UI.Xaml.Controls.CommandBarLabelPosition.Collapsed;
+                button.Width = 44;
+            }
+        });
+
+        // MAUI sets the text color of primary toolbar buttons only when it creates them.
+        Microsoft.Maui.Handlers.ToolbarHandler.Mapper.AppendToMapping(nameof(Toolbar.BarTextColor), (handler, view) =>
+        {
+            if (view is Toolbar toolbar && toolbar.ToolbarItems?.Any(item =>
+                item.Order != ToolbarItemOrder.Secondary && !string.IsNullOrEmpty(item.Text)) == true)
+                handler.UpdateValue(nameof(Toolbar.ToolbarItems));
+        });
+    }
 #endif
 }

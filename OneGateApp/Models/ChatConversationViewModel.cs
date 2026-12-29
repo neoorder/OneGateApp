@@ -10,6 +10,7 @@ public sealed record ChatConversationViewModel(string LocalAccountId, string Add
     string? Text, DateTimeOffset UpdatedAt, long UnreadCount, string? Draft, bool HasMessages)
 {
     public string Title => DisplayName ?? Address;
+    public string ListTitle => DisplayName ?? (Address.Length > 13 ? $"{Address[..6]}…{Address[^6..]}" : Address);
 
     // Keep message time separately so clearing a draft restores the original conversation position.
     public DateTimeOffset LastMessageAt { get; init; } = HasMessages ? UpdatedAt : DateTimeOffset.MinValue;
