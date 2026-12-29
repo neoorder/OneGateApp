@@ -6,6 +6,7 @@ using Microsoft.Maui.Controls.Handlers.Items;
 #elif WINDOWS
 using Microsoft.UI.Xaml.Media;
 using NativeListView = Microsoft.UI.Xaml.Controls.ListViewBase;
+using NativeScrollMode = Microsoft.UI.Xaml.Controls.ItemsUpdatingScrollMode;
 using NativeScrollViewer = Microsoft.UI.Xaml.Controls.ScrollViewer;
 #endif
 
@@ -155,6 +156,7 @@ public partial class ChatPage
         bool scrollingUp = e.VerticalDelta < 0;
         bool layoutChanged = false;
 #if WINDOWS
+        if (explicitScrollRevision == scrollRevision && explicitBottomScrollRevision != scrollRevision) return;
         // A remeasurement can hide the upward movement behind a small positive delta.
         scrollingUp |= HasScrolledUp();
         layoutChanged = UpdateScrollLayout(scrollingUp);
@@ -180,21 +182,26 @@ public partial class ChatPage
             latestScrollRevision = null;
             explicitBottomScrollRevision = null;
         }
-        firstVisibleIndex = Math.Max(0, e.FirstVisibleItemIndex);
+        UpdateVisibleMessages(e.FirstVisibleItemIndex, e.LastVisibleItemIndex, atEnd);
+        // Only an upward movement near the start loads another local page. Errors require explicit retry.
+        if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
+            await LoadEarlierAsync();
+    }
+
+    void UpdateVisibleMessages(int first, int last, bool atEnd)
+    {
+        firstVisibleIndex = Math.Max(0, first);
         followLatest = atEnd;
         if (followLatest) ClearNewMessageHint();
-        else if (!IsChatContentCovered && e.FirstVisibleItemIndex >= 0 && firstNewMessageSequence is { } sequence)
+        else if (!IsChatContentCovered && first >= 0 && firstNewMessageSequence is { } sequence)
         {
             var firstNew = Messages.FirstOrDefault(message => !message.IsPending && message.LocalSequence == sequence);
             int index = firstNew is null ? -1 : Messages.IndexOf(firstNew);
             // This hint points to the start of new arrivals; seeing it does not mark the whole chat read.
-            if (index >= e.FirstVisibleItemIndex && index <= e.LastVisibleItemIndex) ClearNewMessageHint();
+            if (index >= first && index <= last) ClearNewMessageHint();
         }
         NotifyScrollState();
         MarkDisplayedMessagesRead(atLatest: atEnd);
-        // Only an upward movement near the start loads another local page. Errors require explicit retry.
-        if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
-            await LoadEarlierAsync();
     }
 
     void StopFollowingLatest()
@@ -203,6 +210,10 @@ public partial class ChatPage
         scrollRevision++;
         latestScrollRevision = null;
         followLatest = false;
+#if WINDOWS
+        // Preserve the offset as WinUI remeasures a variable-height list while browsing.
+        SetScrollMode(NativeScrollMode.KeepScrollOffset);
+#endif
     }
 
     void RecordNewMessages(IEnumerable<ChatMessageViewModel> messages)
@@ -260,14 +271,71 @@ public partial class ChatPage
                 StopTranslationLayout();
                 ScrollMessageIntoView(latest, scrollToEnd: true);
             }
+#if WINDOWS
+            else if (explicitScroll && messageList.Handler?.PlatformView is NativeListView { IsLoaded: true } list)
+                ScrollToReadingAnchor(list, target);
+#endif
             else if (Messages.Contains(target)) ScrollMessageIntoView(target, scrollToEnd);
         });
         if (!dispatched && explicitScroll) explicitScrollRevision = null;
     }
 
+#if WINDOWS
+    void SetScrollMode(NativeScrollMode mode)
+    {
+        if (messageList.Handler?.PlatformView is NativeListView { ItemsPanelRoot: Microsoft.UI.Xaml.Controls.ItemsStackPanel panel })
+            panel.ItemsUpdatingScrollMode = mode;
+    }
+
+    // A virtualized jump can report the end while the destination rows still have estimated heights.
+    void ScrollToReadingAnchor(NativeListView list, ChatMessageViewModel target)
+    {
+        SetScrollMode(NativeScrollMode.KeepItemsInView);
+        int revision = scrollRevision;
+        explicitScrollRevision = revision;
+        // Stop if an unloaded or continuously changing layout never settles.
+        const int maxFrames = 12;
+        int frames = 0;
+        double? alignedExtent = null;
+        CompositionTarget.Rendering += Align;
+
+        void Align(object? sender, object args)
+        {
+            int index = Messages.IndexOf(target);
+            if (revision == scrollRevision && isVisible && IsMessageListPresented && !IsChatContentCovered
+                && !translationLayoutPending && list.IsLoaded && ReferenceEquals(messageList.Handler?.PlatformView, list)
+                && index >= 0 && list.Items.Count == Messages.Count
+                && FindNativeScrollViewer(list) is { ViewportHeight: > 0 } scroll)
+            {
+                var (first, last) = GetVisibleMessageRange();
+                bool atEnd = IsAtLatestMessage(last);
+                var row = list.ContainerFromIndex(index) as Microsoft.UI.Xaml.FrameworkElement;
+                double y = row?.TransformToVisual(scroll).TransformPoint(new()).Y ?? double.NaN;
+                bool inPlace = first >= 0 && first <= index && index <= last && row?.ActualHeight > 0
+                    && (Math.Abs(y) <= 1 || (atEnd && y >= 0 && y < scroll.ViewportHeight));
+                // A single frame can still include rows of estimated height.
+                if (inPlace && alignedExtent == scroll.ExtentHeight)
+                {
+                    UpdateScrollLayout();
+                    UpdateVisibleMessages(first, last, atEnd);
+                }
+                else if (++frames < maxFrames)
+                {
+                    alignedExtent = inPlace ? scroll.ExtentHeight : null;
+                    if (!inPlace) list.ScrollIntoView(list.Items[index], Microsoft.UI.Xaml.Controls.ScrollIntoViewAlignment.Leading);
+                    return;
+                }
+            }
+            CompositionTarget.Rendering -= Align;
+            if (explicitScrollRevision == revision) explicitScrollRevision = null;
+        }
+    }
+#endif
+
     void ScrollMessageIntoView(ChatMessageViewModel target, bool scrollToEnd)
     {
 #if WINDOWS
+        SetScrollMode(NativeScrollMode.KeepItemsInView);
         if (scrollToEnd)
         {
             if (messageList.Handler?.PlatformView is not NativeListView { IsLoaded: true } list || list.Items.Count == 0) return;
