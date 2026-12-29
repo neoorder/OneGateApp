@@ -15,6 +15,13 @@
     <Color x:Key="Gray900">#20242E</Color>
     <Color x:Key="Gray950">#0B0F14</Color>
 
+    <OnPlatform x:Key="SecondaryLight" x:TypeArguments="Color" Default="#5A6576">
+        <On Platform="WinUI" Value="#23364B" />
+    </OnPlatform>
+    <Color x:Key="SecondaryDark">#B6C3D6</Color>
+    <Color x:Key="DangerLight">#A32333</Color>
+    <Color x:Key="DangerDark">#FFA1AB</Color>
+
     <Color x:Key="NeoGreen">#00B884</Color>
     <Color x:Key="NeoGreenBright">#46F2C2</Color>
     <Color x:Key="NeoBlue">#2563EB</Color>
@@ -24,8 +31,6 @@
 
     <Color x:Key="ChatActionLight">#007548</Color>
     <Color x:Key="ChatActionDark">#57DB99</Color>
-    <Color x:Key="DangerLight">#A32333</Color>
-    <Color x:Key="DangerDark">#FFA1AB</Color>
     <OnPlatform x:Key="TertiaryLight" x:TypeArguments="Color" Default="#636E7D">
         <On Platform="WinUI" Value="#31465C" />
     </OnPlatform>
@@ -34,7 +39,7 @@
     <Color x:Key="TextBoxDark">#2F3D51</Color>
 
     <toolkit:AppThemeColor x:Key="Primary" Light="{StaticResource Black}" Dark="#F4F7FB" />
-    <toolkit:AppThemeColor x:Key="Secondary" Light="{OnPlatform WinUI=#23364B, Default=#5A6576}" Dark="#B6C3D6" />
+    <toolkit:AppThemeColor x:Key="Secondary" Light="{StaticResource SecondaryLight}" Dark="{StaticResource SecondaryDark}" />
     <toolkit:AppThemeColor x:Key="Tertiary" Light="{StaticResource TertiaryLight}" Dark="{StaticResource TertiaryDark}" />
     <toolkit:AppThemeColor x:Key="Success" Light="#19B36B" Dark="#5CE0A0" />
     <toolkit:AppThemeColor x:Key="Danger" Light="{StaticResource DangerLight}" Dark="{StaticResource DangerDark}" />

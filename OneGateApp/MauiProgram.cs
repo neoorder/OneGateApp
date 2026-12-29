@@ -50,6 +50,9 @@ public static class MauiProgram
             .ConfigureMauiHandlers(handlers =>
             {
                 Controls.Handlers.Border.ConfigureHandlers();
+#if WINDOWS
+                OneGateCollectionViewHandler.ConfigureHandlers(handlers);
+#endif
                 handlers.AddHandler<BridgeWebView, BridgeWebViewHandler>();
 #if ANDROID || IOS || MACCATALYST
                 handlers.AddHandler<AppShell, OneGateShellRenderer>();

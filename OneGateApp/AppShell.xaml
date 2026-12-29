@@ -17,7 +17,8 @@
     </Shell.Resources>
     <Shell.ItemTemplate>
         <DataTemplate x:DataType="BaseShellItem">
-            <Grid HeightRequest="{OnPlatform Default=44, Android=50}" ColumnSpacing="0" RowSpacing="0">
+            <Grid HeightRequest="{OnPlatform Default=44, Android=50, WinUI=40}" ColumnSpacing="0" RowSpacing="0"
+                  SemanticProperties.Description="{OnPlatform WinUI={Binding Title}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{OnPlatform Default=50, Android=54, WinUI=40}" />
                     <ColumnDefinition Width="*" />
@@ -63,8 +64,12 @@
         </og:AdaptiveStateBehavior>
     </Shell.Behaviors>
     <Shell.FlyoutHeader>
-        <Grid Padding="10,0">
-            <Image Source="splash_branding.png" HeightRequest="60" HorizontalOptions="Start" VerticalOptions="Center" />
+        <Grid x:Name="brandHeader" Padding="10,0" BackgroundColor="{OnPlatform WinUI={AppThemeBinding Light=#DCDDDD, Dark=#28292A}, Default={toolkit:AppThemeResource PageBackground}}">
+            <Image Source="splash_branding.png" HeightRequest="{OnPlatform WinUI=48, Default=60}" WidthRequest="{OnPlatform WinUI=106, Default=-1}" HorizontalOptions="Start" VerticalOptions="Center">
+                <Image.Behaviors>
+                    <toolkit:IconTintColorBehavior TintColor="{toolkit:AppThemeResource Primary}" />
+                </Image.Behaviors>
+            </Image>
         </Grid>
     </Shell.FlyoutHeader>
     <FlyoutItem x:Name="mainNavigation" FlyoutDisplayOptions="AsMultipleItems">

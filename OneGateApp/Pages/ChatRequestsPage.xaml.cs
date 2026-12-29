@@ -86,8 +86,12 @@ public partial class ChatRequestsPage : ContentPage
 
     async void OnRequestTapped(object? sender, TappedEventArgs e)
     {
-        if (!CanUseRequests || e.Parameter is not ChatRequestViewModel request
-            || !allRequests.Contains(request) || request.LocalAccountId != localAccountId) return;
+        if (e.Parameter is ChatRequestViewModel request) await OpenRequestAsync(request);
+    }
+
+    internal async Task OpenRequestAsync(ChatRequestViewModel request)
+    {
+        if (!CanUseRequests || !Requests.Contains(request) || request.LocalAccountId != localAccountId) return;
         isNavigating = true;
         NotifyLoading();
         try

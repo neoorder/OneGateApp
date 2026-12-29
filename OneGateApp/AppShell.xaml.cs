@@ -11,6 +11,14 @@ public partial class AppShell : Shell
         this.messagingService = messagingService;
         this.walletProvider = walletProvider;
         InitializeComponent();
+        // The shell can keep its initial flyout brush after the header changes theme.
+        FlyoutBackgroundColor = brandHeader.BackgroundColor;
+        brandHeader.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == BackgroundColorProperty.PropertyName)
+                FlyoutBackgroundColor = brandHeader.BackgroundColor;
+        };
+
         if (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
             SetTabBarIsVisible(mainNavigation, false);
         Loaded += OnUnreadLoaded;

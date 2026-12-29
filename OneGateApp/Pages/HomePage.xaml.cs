@@ -254,7 +254,7 @@ public partial class HomePage : ContentPage
         if (e.Parameter is ContactViewModel contact) await OpenContactAsync(contact);
     }
 
-    async Task OpenContactAsync(ContactViewModel contact)
+    internal async Task OpenContactAsync(ContactViewModel contact)
     {
         if (openingContact || !isPageVisible || SelectedHomeSection != 1
             || !ReferenceEquals(Shell.Current.CurrentPage, this) || !Contacts.Contains(contact)) return;
