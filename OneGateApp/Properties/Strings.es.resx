@@ -1129,11 +1129,8 @@ Se recomienda almacenar la clave NEP-2 y la contraseña por separado y realizar 
   <data name="PasswordStatus" xml:space="preserve">
     <value>Contraseña</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Modo de privacidad</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Oculta los saldos en las pantallas de la billetera cuando esté en público o comparta la pantalla.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Mostrar u ocultar saldos</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Revisar</value>
@@ -1157,7 +1154,7 @@ Se recomienda almacenar la clave NEP-2 y la contraseña por separado y realizar 
     <value>Centro de seguridad</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Revise la protección de la billetera, la aprobación del dispositivo, el estado de la red, el modo de privacidad y las solicitudes de dApps.</value>
+    <value>Revise la protección de la billetera, la aprobación del dispositivo, el estado de la red y las solicitudes de dApps.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Protección de la billetera de un vistazo</value>

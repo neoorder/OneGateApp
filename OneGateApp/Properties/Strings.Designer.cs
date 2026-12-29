@@ -2291,20 +2291,11 @@ namespace NeoOrder.OneGate.Properties {
         }
 
         /// <summary>
-        ///   查找类似 Privacy mode 的本地化字符串。
+        ///   查找类似 Show or hide balances 的本地化字符串。
         /// </summary>
-        internal static string PrivacyMode {
+        internal static string ToggleBalanceVisibility {
             get {
-                return ResourceManager.GetString("PrivacyMode", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Hide balances in wallet screens when you are in public or sharing your screen. 的本地化字符串。
-        /// </summary>
-        internal static string PrivacyModeText {
-            get {
-                return ResourceManager.GetString("PrivacyModeText", resourceCulture);
+                return ResourceManager.GetString("ToggleBalanceVisibility", resourceCulture);
             }
         }
 
@@ -2592,7 +2583,7 @@ namespace NeoOrder.OneGate.Properties {
         }
 
         /// <summary>
-        ///   查找类似 Review wallet protection, device approval, network status, privacy mode, and dApp request handling. 的本地化字符串。
+        ///   查找类似 Review wallet protection, device approval, network status, and dApp request handling. 的本地化字符串。
         /// </summary>
         internal static string SecurityCenterSummaryText {
             get {

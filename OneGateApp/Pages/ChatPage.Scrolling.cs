@@ -265,6 +265,14 @@ public partial class ChatPage
             observer.PreDraw += OnLatestMessageScrollPreDraw;
             nativeList.PostInvalidateOnAnimation();
         }
+#elif IOS || MACCATALYST
+        // UIKit may skip Scrolled when a new bubble already fits in the viewport.
+        if (scrollToEnd && messageList.NativeList is { } list && IsMessageCollectionReady(list))
+        {
+            list.LayoutIfNeeded();
+            var (first, last) = GetVisibleMessageRange();
+            if (IsAtLatestMessage(last)) ConfirmLatestMessagesDisplayed(first);
+        }
 #endif
     }
 
@@ -351,7 +359,7 @@ public partial class ChatPage
             return (Math.Max(0, layout.FindFirstVisibleItemPosition() - headerCount), layout.FindLastVisibleItemPosition() - headerCount);
         }
 #elif IOS || MACCATALYST
-        if (messageList.Handler?.PlatformView is UIKit.UICollectionView list)
+        if (messageList.NativeList is { } list)
         {
             var visible = list.IndexPathsForVisibleItems.Where(path => path.Section == 0).Select(path => (int)path.Item).ToArray();
             if (visible.Length > 0) return (visible.Min(), visible.Max());
@@ -377,7 +385,7 @@ public partial class ChatPage
         return messageList.Handler?.PlatformView is AndroidX.RecyclerView.Widget.RecyclerView { IsLaidOut: true, Height: > 0 } list
             && !list.CanScrollVertically(1);
 #elif IOS || MACCATALYST
-        return messageList.Handler?.PlatformView is UIKit.UICollectionView list && list.Bounds.Height > 0
+        return messageList.NativeList is { } list && list.Bounds.Height > 0
             && GetLatestMessageOffset(list) - (double)list.ContentOffset.Y <= 1;
 #else
         return true;
@@ -484,13 +492,13 @@ public partial class ChatPage
             }
         }
 #elif IOS || MACCATALYST
-        if (messageList.Handler?.PlatformView is not UIKit.UICollectionView list
+        if (messageList.NativeList is not { } list
             || list.Window is null || list.Bounds.Height <= 0 || list.HasUncommittedUpdates) return;
         list.LayoutIfNeeded();
         if (Messages.Count > 0)
         {
             // This ungrouped list has one section; UIKit headers are supplementary views, not rows.
-            if (list.NumberOfSections() != 1 || list.NumberOfItemsInSection(0) != Messages.Count) return;
+            if (!IsMessageCollectionReady(list)) return;
             int targetIndex = anchor is null ? Messages.Count - 1 : anchorIndex;
             if (targetIndex < 0) return;
             using var target = Foundation.NSIndexPath.FromItemSection(targetIndex, 0);
@@ -540,6 +548,9 @@ public partial class ChatPage
     }
 
 #if IOS || MACCATALYST
+    bool IsMessageCollectionReady(UIKit.UICollectionView list) => list.Window is not null && !list.HasUncommittedUpdates
+        && list.NumberOfSections() == 1 && list.NumberOfItemsInSection(0) == Messages.Count;
+
     static double GetLatestMessageOffset(UIKit.UICollectionView list) => Math.Max(-(double)list.AdjustedContentInset.Top,
         (double)list.ContentSize.Height - (double)list.Bounds.Height + (double)list.AdjustedContentInset.Bottom);
 #endif
