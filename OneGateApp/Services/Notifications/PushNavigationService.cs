@@ -91,7 +91,7 @@ public sealed class PushNavigationService(MessagingService messaging)
             }
             opening = false;
             // Resume can arrive before the previous await completes and find opening still set.
-            if (foreground && pending is { } next && (next != target || interrupted)) TryOpen();
+            if (foreground && pending is not null && !IsCurrent()) TryOpen();
         }
     }
 
