@@ -1129,11 +1129,8 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="PasswordStatus" xml:space="preserve">
     <value>Mật khẩu</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Chế độ riêng tư</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Ẩn số dư trên màn hình ví khi bạn ở nơi công cộng hoặc đang chia sẻ màn hình.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Hiện hoặc ẩn số dư</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Xem lại</value>
@@ -1157,7 +1154,7 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
     <value>Trung tâm bảo mật</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Xem lại bảo vệ ví, phê duyệt thiết bị, trạng thái mạng, chế độ riêng tư và xử lý yêu cầu dApp.</value>
+    <value>Xem lại bảo vệ ví, phê duyệt thiết bị, trạng thái mạng và xử lý yêu cầu dApp.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Tổng quan bảo vệ ví</value>

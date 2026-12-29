@@ -1129,11 +1129,8 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="PasswordStatus" xml:space="preserve">
     <value>パスワード</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>プライバシーモード</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>公共の場や画面共有中に、ウォレット画面の残高を非表示にします。</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>残高の表示と非表示を切り替える</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>確認</value>
@@ -1157,7 +1154,7 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
     <value>セキュリティセンター</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>ウォレット保護、デバイス承認、ネットワーク状態、プライバシーモード、dApp リクエスト処理を確認します。</value>
+    <value>ウォレット保護、デバイス承認、ネットワーク状態、dApp リクエスト処理を確認します。</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>ウォレット保護の概要</value>

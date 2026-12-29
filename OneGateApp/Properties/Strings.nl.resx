@@ -1129,11 +1129,8 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
   <data name="PasswordStatus" xml:space="preserve">
     <value>Wachtwoord</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Privacymodus</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Verberg saldo’s in walletschermen wanneer u in het openbaar bent of uw scherm deelt.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Saldo’s tonen of verbergen</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Controleren</value>
@@ -1157,7 +1154,7 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
     <value>Beveiligingscentrum</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Controleer walletbescherming, apparaatgoedkeuring, netwerkstatus, privacymodus en afhandeling van dApp-verzoeken.</value>
+    <value>Controleer walletbescherming, apparaatgoedkeuring, netwerkstatus en afhandeling van dApp-verzoeken.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Walletbescherming in één oogopslag</value>

@@ -29,7 +29,6 @@ public partial class WalletPage : ContentPage
         this.dbContext = dbContext;
         this.tokenManager = tokenManager;
         Wallet = walletProvider.GetWallet()!;
-        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
         LoadingService.BeginLoad();
     }

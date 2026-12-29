@@ -20,7 +20,6 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
     {
         this.dbContext = dbContext;
         this.tokenManager = tokenManager;
-        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
     }
 
