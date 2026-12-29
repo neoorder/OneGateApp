@@ -29,13 +29,13 @@ public partial class WalletPage : ContentPage
         this.dbContext = dbContext;
         this.tokenManager = tokenManager;
         Wallet = walletProvider.GetWallet()!;
+        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
         LoadingService.BeginLoad();
     }
 
     protected override void OnAppearing()
     {
-        ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         base.OnAppearing();
         LoadingService.LoadFinished += RefreshIfNeeded;
         RefreshIfNeeded();
