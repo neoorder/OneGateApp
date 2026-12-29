@@ -66,16 +66,8 @@ public partial class ChatPage
 
     bool ShouldOpenAtLatest => followLatest && requestedQuote is null && quoteNavigation is null;
 
-    bool CanPresentInitialMessages()
-    {
-        if (!HasLoaded) return false;
-#if ANDROID
-        // Local history can be positioned before send states and reply previews finish loading.
-        // Keep the full layout pass for a restored position or an explicit quote.
-        if (Messages.Count > 0 && ShouldOpenAtLatest) return true;
-#endif
-        return !IsLoading;
-    }
+    bool CanPresentInitialMessages() =>
+        HasLoaded && (!IsLoading || Messages.Count > 0 && ShouldOpenAtLatest);
 
     void EnsureInitialMessagePresentation()
     {
