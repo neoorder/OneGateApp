@@ -31,7 +31,16 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
 
     async void OnHideClicked(object? sender, EventArgs e)
     {
-        await tokenManager.HideTokenAsync(Asset.Token.Hash);
+        try
+        {
+            await tokenManager.HideTokenAsync(Asset.Token.Hash);
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+            return;
+        }
+        GlobalStates.Invalidate<SettingsPage>();
         GlobalStates.Invalidate<WalletPage>();
         await Shell.Current.GoToAsync("..");
         await Toast.Show(Strings.AssetHidden);
