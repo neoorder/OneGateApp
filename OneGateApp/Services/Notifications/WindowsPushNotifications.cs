@@ -102,6 +102,7 @@ internal static class WindowsPushNotifications
             notification.Group = "messages";
             notification.Expiration = DateTimeOffset.UtcNow.AddHours(1);
             AppNotificationManager.Default.Show(notification);
+            ChatReadNotifications.Posted();
         }
         catch
         {

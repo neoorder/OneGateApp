@@ -174,12 +174,7 @@ public sealed partial class MessagingService
             {
                 operation.Token.ThrowIfCancellationRequested();
                 EnsureCurrentAccount(wallet, account);
-                if (localSequence is { } sequence)
-                    // Reading chat uses the page's displayed history boundary.
-                    await client!.MarkReadAsync(accountId, sequence, operation.Token);
-                else
-                    // The explicit list action marks current local history in one SDK transaction.
-                    await client!.MarkReadAsync(accountId, operation.Token);
+                await MarkChatReadCoreAsync(accountId, localSequence, operation.Token);
                 operation.Token.ThrowIfCancellationRequested();
                 EnsureCurrentAccount(wallet, account);
                 NotifyChanged(MessagingChangeKind.ReadState);
@@ -188,6 +183,19 @@ public sealed partial class MessagingService
             finally { walletProvider.WalletChanged -= OnWalletChanged; }
         }
         finally { lifecycleLock.Release(); }
+    }
+
+    // Callers hold lifecycleLock. Blocking a peer can continue across wallets even if the active account changes.
+    async Task MarkChatReadCoreAsync(string peer, long? localSequence, CancellationToken cancellationToken)
+    {
+        var current = client!;
+        if (localSequence is { } sequence)
+            await current.MarkReadAsync(peer, sequence, cancellationToken);
+        else
+            await current.MarkReadAsync(peer, cancellationToken);
+
+        if (!cancellationToken.IsCancellationRequested && IsCurrentAccount(sessionWallet!, sessionAccount!))
+            Notifications.ChatReadNotifications.Read(current, peer, localSequence);
     }
 
     long sendStatusRevision;

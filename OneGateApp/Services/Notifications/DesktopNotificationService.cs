@@ -47,6 +47,7 @@ internal static class DesktopNotificationService
                 // Prefix distinguishes our already-claimed local request in WillPresentNotification.
                 using var request = UNNotificationRequest.FromIdentifier("onegate.local." + identifier, content, null);
                 await center.AddNotificationRequestAsync(request);
+                ChatReadNotifications.Posted();
             }
             catch
             {
