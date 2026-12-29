@@ -4,38 +4,56 @@
              xmlns:og="http://schemas.neoorder.org/onegate/controls"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="NeoOrder.OneGate.Controls.Views.SettingsView">
-    <CollectionView IsGrouped="{Binding IsGrouped}" ItemsSource="{Binding Settings}" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:SettingsView}}}">
-        <CollectionView.GroupHeaderTemplate>
-            <DataTemplate x:DataType="og:SettingEntryGroup">
-                <Label StyleClass="Secondary" Text="{Binding Name}" />
-            </DataTemplate>
-        </CollectionView.GroupHeaderTemplate>
-        <CollectionView.GroupFooterTemplate>
-            <DataTemplate />
-        </CollectionView.GroupFooterTemplate>
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="og:SettingEntry">
-                <Grid Margin="5,0,0,0"
-                      HeightRequest="50"
-                      ColumnDefinitions="auto,*,auto"
-                      ColumnSpacing="20"
-                      AutomationProperties.IsInAccessibleTree="True"
-                      SemanticProperties.Description="{Binding Name}"
-                      SemanticProperties.Hint="{Binding CurrentValue}">
-                    <Label Grid.Column="0" Text="{Binding Name}" FontSize="16" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
+    <ContentView.Resources>
+        <ResourceDictionary Source="../../Resources/Styles/ChatSettings.xaml" />
+        <toolkit:IsStringNotNullOrEmptyConverter x:Key="IsStringNotNullOrEmptyConverter" />
+        <DataTemplate x:Key="SettingRow" x:DataType="og:SettingEntry">
+            <Grid ColumnDefinitions="*,auto" ColumnSpacing="10" MinimumHeightRequest="{OnPlatform WinUI=44, Default=48}">
+                <Button Grid.ColumnSpan="2" Style="{StaticResource ChatSettingsRowButton}" Margin="0"
+                        MinimumHeightRequest="{OnPlatform WinUI=44, Default=48}"
+                        Command="{Binding Command}" CommandParameter="{Binding CommandParameter}"
+                        SemanticProperties.Description="{Binding Name}" SemanticProperties.Hint="{Binding CurrentValue}" />
+                <og:SettingLabels Margin="7,5,0,5" VerticalOptions="Center" InputTransparent="True">
+                    <Label Text="{Binding Name}" FontSize="{OnPlatform WinUI=14, Default=16}" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False">
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding IsDanger}" Value="True">
                                 <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DangerLight}, Dark={StaticResource DangerDark}}" />
                             </DataTrigger>
                         </Label.Triggers>
                     </Label>
-                    <Label Grid.Column="1" StyleClass="Secondary" Text="{Binding CurrentValue}" HorizontalOptions="End" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
-                    <Label Grid.Column="2" StyleClass="Icon, Secondary" Text="&#xe70a;" FontSize="12" VerticalOptions="Center" />
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding Command}" CommandParameter="{Binding CommandParameter}" />
-                    </Grid.GestureRecognizers>
-                </Grid>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-    </CollectionView>
+                    <Label Text="{Binding CurrentValue}" IsVisible="{Binding CurrentValue, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                           TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                           FontSize="{OnPlatform WinUI=13, Default=14}" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                </og:SettingLabels>
+                <Label Grid.Column="1" Margin="0,0,7,0" StyleClass="Icon" TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                       Text="&#xe70a;" FontSize="12" VerticalOptions="Center" InputTransparent="True" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="SettingGroup" x:DataType="og:SettingEntryGroup">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="{Binding Name}" Style="{StaticResource ChatSettingsHeading}"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryLight}, Dark={StaticResource SecondaryDark}}"
+                       FontFamily="{OnPlatform WinUI='Segoe UI Semibold', Default=OpenSansRegular}" />
+                <Border Style="{StaticResource ChatSettingsCard}" Padding="4">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding .}" BindableLayout.ItemTemplate="{StaticResource SettingRow}"
+                                         Spacing="1" BackgroundColor="{toolkit:AppThemeResource Stroke}">
+                        <VerticalStackLayout.Resources>
+                            <Style TargetType="Grid">
+                                <Setter Property="BackgroundColor" Value="{toolkit:AppThemeResource Panel}" />
+                            </Style>
+                        </VerticalStackLayout.Resources>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </DataTemplate>
+    </ContentView.Resources>
+    <VerticalStackLayout x:DataType="og:SettingsView" BindingContext="{Binding Source={RelativeSource AncestorType={x:Type og:SettingsView}}}"
+                         BindableLayout.ItemsSource="{Binding Settings}" BindableLayout.ItemTemplate="{StaticResource SettingRow}">
+        <VerticalStackLayout.Triggers>
+            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsGrouped}" Value="True">
+                <Setter Property="BindableLayout.ItemTemplate" Value="{StaticResource SettingGroup}" />
+                <Setter Property="Spacing" Value="12" />
+            </DataTrigger>
+        </VerticalStackLayout.Triggers>
+    </VerticalStackLayout>
 </ContentView>

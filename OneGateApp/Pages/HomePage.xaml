@@ -59,7 +59,7 @@
                      IconImageSource="{OnIdiom Desktop={FontImageSource &#xe642;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="add-contact" />
         <ToolbarItem Order="Secondary" Text="{x:Static og:Strings.ScanQRCode}" Command="{x:Static og:Commands.ScanQRCode}" />
         <ToolbarItem Order="Secondary" Text="{x:Static og:Strings.ChatMyInvitation}" IsEnabled="{Binding IsChatEnabled}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="chat-invitation" />
-        <ToolbarItem Order="Secondary" Text="{x:Static og:Strings.Settings}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="settings" />
+        <ToolbarItem x:Name="settingsItem" Order="Secondary" Text="{x:Static og:Strings.Settings}" Command="{x:Static og:Commands.GotoPage}" CommandParameter="settings" />
     </ContentPage.ToolbarItems>
     <Grid Margin="{OnPlatform WinUI='12,6,12,12', Default='20,0'}" Padding="{OnPlatform WinUI='20,16'}">
         <Grid IsVisible="{Binding SelectedHomeSection, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 0}}">

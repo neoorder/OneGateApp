@@ -98,6 +98,7 @@ public partial class HomePage : ContentPage
         OpenConversationCommand = new(async conversation => await OpenConversationAsync(conversation));
         ConversationActionsCommand = new(async conversation => await ShowConversationActionsAsync(conversation));
         InitializeComponent();
+        if (DeviceInfo.Idiom == DeviceIdiom.Desktop) ToolbarItems.Remove(settingsItem);
     }
 
     protected override void OnAppearing()

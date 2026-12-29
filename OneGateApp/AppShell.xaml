@@ -4,6 +4,7 @@
        xmlns:og="http://schemas.neoorder.org/onegate/controls"
        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
        x:Class="NeoOrder.OneGate.AppShell"
+       FlyoutWidth="{OnPlatform WinUI=160}"
        Title="OneGate">
     <Shell.Resources>
         <FontImageSource x:Key="HomeIconChecked" FontFamily="Icons" Glyph="&#xe64d;" Color="{toolkit:AppThemeResource Primary}" />
@@ -40,7 +41,7 @@
                 <Image Source="{Binding FlyoutIcon}" HorizontalOptions="Center" VerticalOptions="Center"
                        HeightRequest="{OnPlatform Default=22, Android=24, WinUI=16}"
                        WidthRequest="{OnPlatform Default=22, Android=24, WinUI=16}" />
-                <og:Badge Count="{x:Static og:Badge.AttachedCountBinding}" Margin="0,2,0,0" />
+                <og:Badge Count="{x:Static og:Badge.AttachedCountBinding}" Margin="{OnPlatform WinUI='0,1,0,0', Default='0,2,0,0'}" />
                 <Label Grid.Column="1" Text="{Binding Title}" VerticalTextAlignment="Center"
                        Margin="{OnPlatform Default=0, Android='20,0,0,0'}"
                        FontFamily="{OnPlatform Default=OpenSansRegular, Android=sans-serif-medium}"
@@ -112,6 +113,12 @@
                 </Binding>
             </Tab.Icon>
             <ShellContent Route="wallet" ContentTemplate="{DataTemplate og:WalletPage}" />
+        </Tab>
+        <Tab Title="{x:Static og:Strings.Settings}" IsVisible="{OnIdiom Desktop=True, Default=False}">
+            <Tab.Icon>
+                <FontImageSource Glyph="&#xe840;" FontFamily="Icons" Color="{toolkit:AppThemeResource Secondary}" />
+            </Tab.Icon>
+            <ShellContent Route="settings" ContentTemplate="{DataTemplate og:SettingsPage}" />
         </Tab>
     </FlyoutItem>
 </Shell>

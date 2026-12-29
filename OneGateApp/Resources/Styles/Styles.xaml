@@ -685,4 +685,13 @@
         <Setter Property="SelectedTabColor" Value="{toolkit:AppThemeResource Primary}" />
     </Style>
 
+    <Style TargetType="Label" Class="DesktopSettingsHeading">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontFamily" Value="Segoe UI Semibold" />
+        <Setter Property="Margin" Value="15,0" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
 </ResourceDictionary>

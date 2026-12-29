@@ -25,6 +25,19 @@ public partial class AppShell : Shell
         Unloaded += OnUnreadUnloaded;
     }
 
+    internal static string SettingsRoute { get; } = DeviceInfo.Idiom == DeviceIdiom.Desktop ? "settings" : "home/settings";
+
+    static void RegisterWalletDetails(string route)
+    {
+        Routing.RegisterRoute(route, typeof(WalletDetailsPage));
+        Routing.RegisterRoute($"{route}/delete", typeof(DeleteWalletPage));
+        Routing.RegisterRoute($"{route}/export", typeof(ExportWalletPage));
+        Routing.RegisterRoute($"{route}/export/wif", typeof(ShowWifPage));
+        Routing.RegisterRoute($"{route}/export/nep2", typeof(ShowNep2Page));
+        Routing.RegisterRoute($"{route}/name", typeof(ChangeWalletNamePage));
+        Routing.RegisterRoute($"{route}/password", typeof(ChangePasswordPage));
+    }
+
     static AppShell()
     {
         Routing.RegisterRoute("authenticate", typeof(AuthenticatePage));
@@ -40,35 +53,30 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("home/chat-invitation", typeof(ChatInvitationPage));
         Routing.RegisterRoute("home/search", typeof(GlobalSearchPage));
         Routing.RegisterRoute("home/news/details", typeof(NewsDetailsPage));
-        Routing.RegisterRoute("home/settings", typeof(SettingsPage));
-        Routing.RegisterRoute("home/settings/chat-settings", typeof(ChatSettingsPage));
-        Routing.RegisterRoute("home/settings/chat-settings/chat-translation", typeof(ChatTranslationSettingsPage));
-        Routing.RegisterRoute("home/settings/chat-settings/blocked-contacts", typeof(ChatBlockedContactsPage));
-        Routing.RegisterRoute("home/settings/notifications", typeof(NotificationSettingsPage));
-        Routing.RegisterRoute("home/settings/about", typeof(AboutPage));
-        Routing.RegisterRoute("home/settings/activity", typeof(ActivityCenterPage));
-        Routing.RegisterRoute("home/settings/assets/hidden", typeof(HiddenAssetsPage));
-        Routing.RegisterRoute("home/settings/biometric/create", typeof(CreateBiometricPage));
-        Routing.RegisterRoute("home/settings/biometric/disable", typeof(DisableBiometricPage));
-        Routing.RegisterRoute("home/settings/content", typeof(ContentSettingsPage));
-        Routing.RegisterRoute("home/settings/developer", typeof(DeveloperToolsPage));
-        Routing.RegisterRoute("home/settings/language", typeof(LanguagePage));
-        Routing.RegisterRoute("home/settings/news", typeof(NewsSettingsPage));
-        Routing.RegisterRoute("home/settings/security", typeof(SecurityCenterPage));
-        Routing.RegisterRoute("home/settings/wallet/details", typeof(WalletDetailsPage));
+        if (DeviceInfo.Idiom != DeviceIdiom.Desktop)
+            Routing.RegisterRoute(SettingsRoute, typeof(SettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/chat-settings", typeof(ChatSettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/chat-settings/chat-translation", typeof(ChatTranslationSettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/chat-settings/blocked-contacts", typeof(ChatBlockedContactsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/notifications", typeof(NotificationSettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/about", typeof(AboutPage));
+        Routing.RegisterRoute($"{SettingsRoute}/activity", typeof(ActivityCenterPage));
+        Routing.RegisterRoute($"{SettingsRoute}/assets/hidden", typeof(HiddenAssetsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/biometric/create", typeof(CreateBiometricPage));
+        Routing.RegisterRoute($"{SettingsRoute}/biometric/disable", typeof(DisableBiometricPage));
+        Routing.RegisterRoute($"{SettingsRoute}/content", typeof(ContentSettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/developer", typeof(DeveloperToolsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/language", typeof(LanguagePage));
+        Routing.RegisterRoute($"{SettingsRoute}/news", typeof(NewsSettingsPage));
+        Routing.RegisterRoute($"{SettingsRoute}/security", typeof(SecurityCenterPage));
+        RegisterWalletDetails($"{SettingsRoute}/wallet-details");
         Routing.RegisterRoute("dapps/details", typeof(DAppDetailsPage));
         Routing.RegisterRoute("gaming/details", typeof(DAppDetailsPage));
         Routing.RegisterRoute("launch", typeof(LaunchDAppPage));
         Routing.RegisterRoute("wallet/asset/details", typeof(AssetDetailsPage));
         Routing.RegisterRoute("wallet/asset/details/receive", typeof(ReceivePage));
         Routing.RegisterRoute("wallet/asset/details/send", typeof(SendPage));
-        Routing.RegisterRoute("wallet/details", typeof(WalletDetailsPage));
-        Routing.RegisterRoute("wallet/details/delete", typeof(DeleteWalletPage));
-        Routing.RegisterRoute("wallet/details/export", typeof(ExportWalletPage));
-        Routing.RegisterRoute("wallet/details/export/wif", typeof(ShowWifPage));
-        Routing.RegisterRoute("wallet/details/export/nep2", typeof(ShowNep2Page));
-        Routing.RegisterRoute("wallet/details/name", typeof(ChangeWalletNamePage));
-        Routing.RegisterRoute("wallet/details/password", typeof(ChangePasswordPage));
+        RegisterWalletDetails("wallet/details");
         Routing.RegisterRoute("wallet/nft/details", typeof(NFTDetailsPage));
         Routing.RegisterRoute("wallet/nft/details/send", typeof(SendNFTPage));
         Routing.RegisterRoute("wallet/receive", typeof(ReceivePage));
