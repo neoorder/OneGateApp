@@ -51,12 +51,12 @@ public static class MauiProgram
             {
                 Controls.Handlers.Border.ConfigureHandlers();
                 handlers.AddHandler<BridgeWebView, BridgeWebViewHandler>();
-#if ANDROID || IOS || MACCATALYST
+#if WINDOWS
+                // Chat positions messages and tracks visible rows through WinUI's ListViewBase.
+                handlers.AddHandler<ChatMessageList, Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler>();
+#elif ANDROID || IOS || MACCATALYST
                 handlers.AddHandler<AppShell, OneGateShellRenderer>();
                 handlers.AddHandler<ChatEditor, ChatEditorHandler>();
-#elif WINDOWS
-                // ChatPage uses ListViewBase to position messages and confirm the visible read boundary.
-                handlers.AddHandler<ChatMessageList, Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler>();
 #endif
 #if ANDROID
                 handlers.AddHandler<DatePicker, OneGateDatePickerHandler>();

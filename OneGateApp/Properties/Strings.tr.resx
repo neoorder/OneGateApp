@@ -1129,11 +1129,8 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
   <data name="PasswordStatus" xml:space="preserve">
     <value>Parola</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Gizlilik modu</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Herkese açık bir yerdeyken veya ekranınızı paylaşırken cüzdan ekranlarında bakiyeleri gizleyin.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Bakiyeleri göster veya gizle</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>İncele</value>
@@ -1157,7 +1154,7 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
     <value>Güvenlik Merkezi</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Cüzdan korumasını, cihaz onayını, ağ durumunu, gizlilik modunu ve dApp istek işleme durumunu inceleyin.</value>
+    <value>Cüzdan korumasını, cihaz onayını, ağ durumunu ve dApp istek işleme durumunu inceleyin.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Cüzdan korumasına hızlı bakış</value>

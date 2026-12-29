@@ -1131,11 +1131,8 @@ It is recommended to store the NEP-2 key and password separately and back them u
   <data name="PasswordStatus" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Privacy mode</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Hide balances in wallet screens when you are in public or sharing your screen.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Show or hide balances</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Review</value>
@@ -1159,7 +1156,7 @@ It is recommended to store the NEP-2 key and password separately and back them u
     <value>Security Center</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Review wallet protection, device approval, network status, privacy mode, and dApp request handling.</value>
+    <value>Review wallet protection, device approval, network status, and dApp request handling.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Wallet protection at a glance</value>

@@ -1131,11 +1131,8 @@
   <data name="PasswordStatus" xml:space="preserve">
     <value>密碼</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>隱私模式</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>在公共場合或分享螢幕時隱藏錢包餘額。</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>顯示或隱藏餘額</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>查看</value>
@@ -1159,7 +1156,7 @@
     <value>安全中心</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>集中查看錢包保護、裝置授權、網路狀態、隱私模式和 dApp 請求處理。</value>
+    <value>集中查看錢包保護、裝置授權、網路狀態和 dApp 請求處理。</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>錢包保護概覽</value>

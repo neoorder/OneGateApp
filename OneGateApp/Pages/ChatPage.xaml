@@ -232,10 +232,10 @@
                         IsVisible="{Binding CanCancelQuoteNavigation}" Clicked="OnCancelQuoteNavigationClicked" />
             </Grid>
             <og:ChatMessageList x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
-                            ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
-                            Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
-                            InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
-                            AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
+                                ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
+                                Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
+                                InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
+                                AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
                 <CollectionView.Triggers>
                     <DataTrigger TargetType="CollectionView" Binding="{Binding IsMessageListPresented}" Value="False">
                         <Setter Property="Opacity" Value="0" />
