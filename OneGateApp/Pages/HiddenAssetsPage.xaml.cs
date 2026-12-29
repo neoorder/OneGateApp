@@ -1,5 +1,4 @@
 using CommunityToolkit.Maui.Alerts;
-using Neo;
 using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Properties;
@@ -11,7 +10,6 @@ namespace NeoOrder.OneGate.Pages;
 public partial class HiddenAssetsPage : ContentPage
 {
     readonly TokenManager tokenManager;
-    readonly HashSet<UInt160> pendingRemovals = [];
 
     public LoadingService LoadingService { get; set { field = value; OnPropertyChanged(); } }
     public ObservableCollection<ITokenInfo>? HiddenAssets { get; set { field = value; OnPropertyChanged(); } }
@@ -32,7 +30,8 @@ public partial class HiddenAssetsPage : ContentPage
 
     async void OnUnhideClicked(object? sender, EventArgs e)
     {
-        if (sender is not Button { CommandParameter: ITokenInfo token } || !pendingRemovals.Add(token.Hash)) return;
+        if (sender is not Button { IsEnabled: true, CommandParameter: ITokenInfo token } button) return;
+        button.IsEnabled = false;
         try
         {
             await tokenManager.UnhideTokenAsync(token.Hash);
@@ -44,12 +43,10 @@ public partial class HiddenAssetsPage : ContentPage
         }
         finally
         {
-            pendingRemovals.Remove(token.Hash);
+            button.IsEnabled = true;
         }
 
-        // A reload may have replaced the bound token while the write was pending.
-        if (HiddenAssets?.FirstOrDefault(p => p.Hash == token.Hash) is { } current)
-            HiddenAssets.Remove(current);
+        HiddenAssets?.Remove(token);
         GlobalStates.Invalidate<SettingsPage>();
         GlobalStates.Invalidate<WalletPage>();
     }
