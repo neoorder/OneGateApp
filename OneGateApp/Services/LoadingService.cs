@@ -13,7 +13,7 @@ public partial class LoadingService(params Func<Task>[] loadActions) : ICommand,
     public event EventHandler? Loaded;
 
     // Raised after the service becomes idle, on both success and failure.
-    internal event Action? LoadFinished;
+    public event Action? LoadFinished;
 
     public bool IsLoading { get; private set { field = value; OnPropertyChanged(); } }
     public bool IsReloading { get; private set { field = value; OnPropertyChanged(); } }
