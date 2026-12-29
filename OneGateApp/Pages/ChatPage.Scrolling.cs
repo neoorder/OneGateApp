@@ -400,6 +400,12 @@ public partial class ChatPage
             return;
         }
         if (!PositionLatestMessage(list, layout, itemCount, layout.FindLastVisibleItemPosition() - headerCount)) return;
+        // A short list may never scroll again after inserting a fully transparent row.
+        if (list.IsAnimating && !IsLastMessageVisible(requireBubble: true))
+        {
+            list.PostInvalidateOnAnimation();
+            return;
+        }
         StopLatestMessageScrollConfirmation();
         ConfirmLatestMessagesDisplayed(layout.FindFirstVisibleItemPosition() - headerCount);
     }
