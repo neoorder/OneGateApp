@@ -489,8 +489,9 @@ public partial class ChatPage
         return messageList.Handler?.PlatformView is AndroidX.RecyclerView.Widget.RecyclerView { IsLaidOut: true, Height: > 0 } list
             && !list.CanScrollVertically(1);
 #elif IOS || MACCATALYST
+        // Fractional UIKit offsets can round a one-point gap slightly above 1.
         return messageList.NativeList is { } list && list.Bounds.Height > 0
-            && GetLatestMessageOffset(list) - (double)list.ContentOffset.Y <= 1;
+            && GetLatestMessageOffset(list) - (double)list.ContentOffset.Y <= 1 + 1e-6;
 #else
         return true;
 #endif
