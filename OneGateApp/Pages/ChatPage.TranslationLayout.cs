@@ -124,8 +124,7 @@ public partial class ChatPage
     {
         if (translationLayoutView is not { IsLaidOut: true, Height: > 0, IsLayoutRequested: false, HasPendingAdapterUpdates: false } list)
             return false;
-        int itemCount = Messages.Count + (messageList.Header is null ? 0 : 1) + (messageList.Footer is null ? 0 : 1);
-        return Messages.Count == 0 || list.GetAdapter()?.ItemCount == itemCount;
+        return Messages.Count == 0 || list.GetAdapter()?.ItemCount == AndroidItemCount;
     }
 
     void OnTranslationHandlerChanging(object? sender, HandlerChangingEventArgs e) => InterruptAndroidTranslationLayout();
@@ -157,7 +156,7 @@ public partial class ChatPage
         if (IsAndroidTranslationViewportReady() && translationLayoutView is { } list
             && list.GetLayoutManager() is AndroidX.RecyclerView.Widget.LinearLayoutManager layout)
         {
-            int headerCount = messageList.Header is null ? 0 : 1;
+            int headerCount = AndroidHeaderCount;
             int first = layout.FindFirstVisibleItemPosition();
             var anchor = Messages.ElementAtOrDefault(first - headerCount);
             bool anchoredToHeader = first == 0 && headerCount == 1;
@@ -168,7 +167,7 @@ public partial class ChatPage
             return () =>
             {
                 if (list.ScrollState != AndroidX.RecyclerView.Widget.RecyclerView.ScrollStateIdle) { StopTranslationLayout(synchronizeViewport: true); return true; }
-                if ((messageList.Header is null ? 0 : 1) != headerCount) return true;
+                if (AndroidHeaderCount != headerCount) return true;
                 int position = 0;
                 if (anchor is not null)
                 {
