@@ -92,7 +92,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         }
     }
     public string? ErrorText => HasSendError ? pending?.ErrorMessage ?? sendError : null;
-    public bool CanRetry => pending is { ErrorMessage: not null, SendStatus: null };
+    public bool CanRetry => pending?.CanRetry == true;
     public bool CanResend => HasSendError && !CanRetry && !HasAttachments
         && (Content.IsText || HasSticker) && !string.IsNullOrWhiteSpace(Content.Text);
     public string? SendStatusText => pending?.IsSubmitting == true ? Strings.ChatMessageQueued
@@ -106,8 +106,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         MessageSendState.Canceled => Strings.OperationCancelled,
         _ => Strings.ChatMessageStatusUnavailable
     };
-    public MessageSendState? SendErrorState => CanRetry ? MessageSendState.Failed
-        : IsOutgoing && sendState is (MessageSendState.Failed or MessageSendState.Canceled) ? sendState : null;
+    public MessageSendState? SendErrorState => IsOutgoing ? PendingChatMessage.GetSendErrorState(sendState, CanRetry) : null;
     public bool HasSendError => SendErrorState is not null;
 
     static ChatMessageContent FromSavedBody(MessageInfo saved) =>

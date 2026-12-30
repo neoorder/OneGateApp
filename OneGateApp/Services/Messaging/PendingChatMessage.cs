@@ -13,4 +13,9 @@ public sealed record PendingChatMessage(Guid Id, string LocalAccountId, string A
     public bool HasSubmissionStarted { get; init; }
     public bool IsSubmitting => SendStatus is null && ErrorMessage is null;
     public bool CanStartSubmission => IsSubmitting && !HasSubmissionStarted;
+    internal bool CanRetry => SendStatus is null && ErrorMessage is not null;
+    internal MessageSendState? SendErrorState => GetSendErrorState(SendStatus?.State, CanRetry);
+
+    internal static MessageSendState? GetSendErrorState(MessageSendState? state, bool canRetry) =>
+        canRetry ? MessageSendState.Failed : state is MessageSendState.Failed or MessageSendState.Canceled ? state : null;
 }
