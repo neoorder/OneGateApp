@@ -19,7 +19,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     (string Account, string Device, string Network)? pushNavigationIdentity;
     bool isVisible;
     bool hasNavigatedTo;
-    bool openingDetails;
+    bool isNavigating;
     MessagingChangeKind reloadPending;
     string? receiveError;
     bool earlierRequested;
@@ -197,7 +197,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
 
     protected override void OnDisappearing()
     {
-        var history = contactDetailsHistory;
+        var history = chatHistorySnapshot;
         isVisible = false;
         translationPreferences.Changed -= OnTranslationPreferenceChanged;
         StopObservingUnreadNavigation();
@@ -215,7 +215,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         operation = null;
         SendErrorText = null;
         ClearHistory();
-        contactDetailsHistory = history;
+        chatHistorySnapshot = history;
         NotifyState();
         base.OnDisappearing();
     }
@@ -328,7 +328,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             verifiedAccount = true;
             IsChatEnabled = true;
             HasChatContact = details.IsContact;
-            RestoreContactDetailsHistory();
+            RestoreChatHistory();
             RestoreDraft();
             RefreshPendingMessages();
             // Reuse local names and notes until leaving the page or switching conversations.
@@ -502,7 +502,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         StopChatAnimation();
         newAnimations.Clear();
         ClearTranslations();
-        contactDetailsHistory = null;
+        chatHistorySnapshot = null;
         CloseForwardRecipientPicker(resumeChat: false);
         CancelQuoteNavigation();
         ClearQuoteHighlight();

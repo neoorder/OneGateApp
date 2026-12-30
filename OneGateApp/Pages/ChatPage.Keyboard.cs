@@ -160,7 +160,7 @@ public partial class ChatPage
             args.Handled = true;
             return;
         }
-        if (showingMessageActions || openingMessageLink || sharingMessageText || forwardingMessage || openingDetails) return;
+        if (showingMessageActions || openingMessageLink || sharingMessageText || forwardingMessage || isNavigating) return;
         if (ReferenceEquals(sender, searchMessagesShortcut))
         {
             if (ShowMessageSearch)

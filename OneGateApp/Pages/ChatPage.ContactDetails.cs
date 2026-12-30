@@ -5,13 +5,13 @@ namespace NeoOrder.OneGate.Pages;
 
 public partial class ChatPage
 {
-    ContactDetailsHistory? contactDetailsHistory;
+    ChatHistorySnapshot? chatHistorySnapshot;
 
-    sealed record ContactDetailsHistory(Wallet Wallet, WalletAccount Account, string AccountId, string Address,
+    sealed record ChatHistorySnapshot(Wallet Wallet, WalletAccount Account, string AccountId, string Address,
         ChatMessageViewModel[] Messages, int FirstVisibleIndex, bool FollowLatest, bool HasMore,
         int NewMessageCount, long? FirstNewMessageSequence);
 
-    ContactDetailsHistory? CaptureContactDetailsHistory()
+    ChatHistorySnapshot? CaptureChatHistory()
     {
         var wallet = walletProvider.GetWallet();
         if (!HasLoaded || localAccountId is null
@@ -25,10 +25,10 @@ public partial class ChatPage
         return new(wallet, account, localAccountId, Address, saved, index, followLatest, HasMore, newMessageCount, firstNewMessageSequence);
     }
 
-    void RestoreContactDetailsHistory()
+    void RestoreChatHistory()
     {
-        var history = contactDetailsHistory;
-        contactDetailsHistory = null;
+        var history = chatHistorySnapshot;
+        chatHistorySnapshot = null;
         if (history is null || !IsCurrentMessageContext(history.Wallet, history.AccountId, history.Address)
             || !ReferenceEquals(history.Account, history.Wallet.GetDefaultAccount())) return;
         followLatest = history.FollowLatest;
@@ -52,56 +52,49 @@ public partial class ChatPage
 
     async void OnContactDetailsClicked(object? sender, EventArgs e)
     {
-        if (ChatContact is { } contact)
-            await OpenContactPageAsync("contact-details", new() { ["contact"] = contact });
+        if (CanOpenContactDetails && ChatContact is { } contact)
+            await NavigateAsync("contact-details", new() { ["contact"] = contact });
     }
 
     async void OnTransferClicked(object? sender, EventArgs e)
     {
         if (!IsMorePanelOpen || !CanCompose || CanSend || IsChatContentCovered) return;
         CloseInputPanel();
-        await OpenContactPageAsync("chat-transfer", new() { ["address"] = Address });
-    }
-
-    async Task OpenContactPageAsync(string route, ShellNavigationQueryParameters parameters)
-    {
-        if (openingDetails || ChatContact is not { } contact) return;
-        string? accountId = localAccountId;
-        var wallet = walletProvider.GetWallet();
-        if (!IsCurrentContact(contact, accountId, wallet)) return;
-        openingDetails = true;
-        contactDetailsHistory = CaptureContactDetailsHistory();
-        try { await Shell.Current.GoToAsync(route, parameters); }
-        catch (Exception ex) { if (IsCurrentContact(contact, accountId, wallet)) ErrorText = ex.Message; }
-        finally
-        {
-            if (isVisible) contactDetailsHistory = null;
-            openingDetails = false;
-        }
+        await NavigateAsync("chat-transfer", new() { ["address"] = Address });
     }
 
     async void OnRequestChatClicked(object? sender, EventArgs e)
     {
-        if (openingDetails || !ShowContactRequired || ChatContact is not { } contact
+        if (!ShowContactRequired || ChatContact is not { } contact
             || !IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address)) return;
-        openingDetails = true;
-        contactDetailsHistory = CaptureContactDetailsHistory();
-        try { await Shell.Current.GoToAsync("chat-request", new ShellNavigationQueryParameters { ["address"] = contact.Address }); }
-        catch (Exception ex)
-        {
-            if (isVisible && Address == contact.Address) ErrorText = ex.Message;
-        }
-        finally
-        {
-            if (isVisible) contactDetailsHistory = null;
-            openingDetails = false;
-        }
+        await NavigateAsync("chat-request", new() { ["address"] = contact.Address },
+            () => isVisible && Address == contact.Address);
     }
 
-    bool IsCurrentContact(ContactViewModel contact, string? accountId, Wallet? wallet) => isVisible && !switchingConversation
-        && ReferenceEquals(Shell.Current?.CurrentPage, this) && CanOpenContactDetails && messagingService.IsEnabled
-        && contact.Address == Address && ChatContact?.Address == contact.Address
-        && accountId is not null && accountId == localAccountId && accountId == messagingService.AccountId
-        && wallet is not null && ReferenceEquals(wallet, walletProvider.GetWallet())
-        && wallet.GetDefaultAccount()?.Address == messagingService.Address;
+    Task NavigateAsync(string route, ShellNavigationQueryParameters parameters)
+    {
+        string address = Address;
+        string? accountId = localAccountId;
+        var wallet = walletProvider.GetWallet();
+        bool IsCurrent() => !switchingConversation && ChatContact?.Address == address
+            && IsCurrentMessageContext(wallet, accountId, address);
+        return IsCurrent() ? NavigateAsync(route, parameters, IsCurrent) : Task.CompletedTask;
+    }
+
+    async Task NavigateAsync(string route, ShellNavigationQueryParameters parameters, Func<bool> canReportError)
+    {
+        if (isNavigating) return;
+        isNavigating = true;
+        try
+        {
+            chatHistorySnapshot = CaptureChatHistory();
+            await Shell.Current.GoToAsync(route, parameters);
+        }
+        catch (Exception ex) { if (canReportError()) ErrorText = ex.Message; }
+        finally
+        {
+            if (isVisible) chatHistorySnapshot = null;
+            isNavigating = false;
+        }
+    }
 }
