@@ -72,8 +72,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         return changed;
     }
     public bool IsLoading => operation is not null;
-    public bool ShowLoading => IsLoading && (!HasLoaded || requestedQuote is not null
-        || quoteNavigation is { IsCancellationRequested: false });
+    public bool ShowLoading => HasLoaded && !IsMessageListPresented
+        || IsLoading && (!HasLoaded || requestedQuote is not null || quoteNavigation is { IsCancellationRequested: false });
     public bool IsChatEnabled { get; private set; }
     public bool CanLoadEarlier => IsChatEnabled && HasLoaded && !earlierRequested
         && (!IsLoading || (!isLoadingEarlier && quoteNavigation is null));
@@ -454,6 +454,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             HasLoaded = true;
             UpdateReceiveNotice(snapshot.SyncStatus);
             NotifyState();
+            EnsureInitialMessagePresentation();
         }
     }
 

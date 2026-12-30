@@ -43,6 +43,7 @@ public partial class ChatPage
             if (field == value) return;
             field = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ShowLoading));
         }
     }
 
@@ -64,9 +65,15 @@ public partial class ChatPage
         else QueueLatestMessageScroll();
     }
 
+    bool ShouldOpenAtLatest => followLatest && requestedQuote is null && quoteNavigation is null;
+    ChatMessageViewModel? InitialMessageAnchor => initialScrollAnchor ?? (followLatest ? null : Messages.ElementAtOrDefault(firstVisibleIndex));
+
+    bool CanPresentInitialMessages() =>
+        HasLoaded && (!IsLoading || Messages.Count > 0 && ShouldOpenAtLatest);
+
     void EnsureInitialMessagePresentation()
     {
-        if (!IsMessageListPresented && !initialPresentationQueued && isVisible && HasLoaded && !IsLoading
+        if (!IsMessageListPresented && !initialPresentationQueued && isVisible && CanPresentInitialMessages()
             && messageList.IsLoaded && messageList.Width > 0 && messageList.Height > 0)
             StartInitialMessagePresentation();
     }
@@ -638,7 +645,7 @@ public partial class ChatPage
         observer.PreDraw += OnInitialMessagesPreDraw;
         if (Messages.Count > 0)
         {
-            var anchor = initialScrollAnchor ?? (followLatest ? null : Messages.ElementAtOrDefault(firstVisibleIndex));
+            var anchor = InitialMessageAnchor;
             int index = anchor is null ? Messages.Count - 1 : Messages.IndexOf(anchor);
             // Request the initial anchor for the next layout, before its rows are drawn.
             layout.ScrollToPositionWithOffset(index + AndroidHeaderCount, 0);
@@ -671,15 +678,14 @@ public partial class ChatPage
             StopInitialMessagePresentation();
             return;
         }
-        // The initial load also supplies reply previews and send states that affect row heights.
-        if (IsLoading || !HasLoaded) return;
+        if (!CanPresentInitialMessages()) return;
         if (!messageList.IsLoaded || messageList.Width <= 0 || messageList.Height <= 0)
         {
             StopInitialMessagePresentation();
             return;
         }
         // Details and explicit quote jumps restore their reading position instead of the bottom.
-        var anchor = initialScrollAnchor ?? (followLatest ? null : Messages.ElementAtOrDefault(firstVisibleIndex));
+        var anchor = InitialMessageAnchor;
         int anchorIndex = anchor is null ? -1 : Messages.IndexOf(anchor);
         int first = 0, last = -1;
 #if WINDOWS
@@ -737,10 +743,8 @@ public partial class ChatPage
                 list.SetContentOffset(new CoreGraphics.CGPoint(list.ContentOffset.X, GetLatestMessageOffset(list)), animated: false);
                 list.LayoutIfNeeded();
             }
-            var visible = list.IndexPathsForVisibleItems.Where(path => path.Section == 0).Select(path => (int)path.Item).ToArray();
-            if (visible.Length == 0 || list.HasUncommittedUpdates) return;
-            first = visible.Min();
-            last = visible.Max();
+            (first, last) = GetVisibleMessageRange();
+            if (last < 0 || list.HasUncommittedUpdates) return;
         }
 #endif
         if (Messages.Count > 0)
