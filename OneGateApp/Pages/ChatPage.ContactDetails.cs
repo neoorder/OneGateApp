@@ -1,7 +1,5 @@
-using Neo.SmartContract.Native;
 using Neo.Wallets;
 using NeoOrder.OneGate.Models;
-using NeoOrder.OneGate.Properties;
 
 namespace NeoOrder.OneGate.Pages;
 
@@ -54,16 +52,26 @@ public partial class ChatPage
 
     async void OnContactDetailsClicked(object? sender, EventArgs e)
     {
+        if (ChatContact is { } contact)
+            await OpenContactPageAsync("contact-details", new() { ["contact"] = contact });
+    }
+
+    async void OnTransferClicked(object? sender, EventArgs e)
+    {
+        if (!IsMorePanelOpen || !CanCompose || CanSend || IsChatContentCovered) return;
+        CloseInputPanel();
+        await OpenContactPageAsync("chat-transfer", new() { ["address"] = Address });
+    }
+
+    async Task OpenContactPageAsync(string route, ShellNavigationQueryParameters parameters)
+    {
         if (openingDetails || ChatContact is not { } contact) return;
         string? accountId = localAccountId;
         var wallet = walletProvider.GetWallet();
         if (!IsCurrentContact(contact, accountId, wallet)) return;
         openingDetails = true;
         contactDetailsHistory = CaptureContactDetailsHistory();
-        try
-        {
-            await Shell.Current.GoToAsync("contact-details", new ShellNavigationQueryParameters { ["contact"] = contact });
-        }
+        try { await Shell.Current.GoToAsync(route, parameters); }
         catch (Exception ex) { if (IsCurrentContact(contact, accountId, wallet)) ErrorText = ex.Message; }
         finally
         {
@@ -83,34 +91,6 @@ public partial class ChatPage
         {
             if (isVisible && Address == contact.Address) ErrorText = ex.Message;
         }
-        finally
-        {
-            if (isVisible) contactDetailsHistory = null;
-            openingDetails = false;
-        }
-    }
-
-    async void OnTransferClicked(object? sender, EventArgs e)
-    {
-        if (openingDetails || ChatContact is not { } contact) return;
-        string? accountId = localAccountId;
-        var wallet = walletProvider.GetWallet();
-        bool CanTransfer() => CanCompose && !CanSend && !IsChatContentCovered && IsCurrentContact(contact, accountId, wallet);
-        if (!CanTransfer()) return;
-        openingDetails = true;
-        try
-        {
-            string choice = await DisplayActionSheetAsync(Strings.Transfer, Strings.Cancel, null,
-                NativeContract.GAS.Symbol, NativeContract.NEO.Symbol);
-            var asset = choice == NativeContract.GAS.Symbol ? NativeContract.GAS.Hash
-                : choice == NativeContract.NEO.Symbol ? NativeContract.NEO.Hash : null;
-            if (asset is null || !CanTransfer()) return;
-
-            contactDetailsHistory = CaptureContactDetailsHistory();
-            await Shell.Current.GoToAsync("chat-transfer",
-                new ShellNavigationQueryParameters { ["address"] = contact.Address, ["asset"] = asset });
-        }
-        catch (Exception ex) { if (CanTransfer()) ErrorText = ex.Message; }
         finally
         {
             if (isVisible) contactDetailsHistory = null;

@@ -133,7 +133,7 @@ public partial class ChatPage
             var content = ChatMessageContent.FromEditor(Draft);
             bool scrollToEnd = QueueMessageForCurrentChat(() =>
                 messagingService.QueueChatMessage(accountId, Address, content, replyTo));
-            CloseStickerPicker();
+            CloseInputPanel();
             SetReplyDraft(null);
             Draft = "";
             SendErrorText = null;
@@ -154,7 +154,7 @@ public partial class ChatPage
                 id = messagingService.QueueChatMessage(localAccountId!, Address, content, reference));
             if (fromStickerPicker)
             {
-                CloseStickerPicker();
+                CloseInputPanel();
                 SetReplyDraft(null);
             }
             SendErrorText = null;

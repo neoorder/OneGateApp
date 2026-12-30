@@ -498,7 +498,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     void ClearHistory(bool keepConversationList = false)
     {
         CloseSendFailureDetails(resumeChat: false);
-        CloseStickerPicker();
+        CloseInputPanel();
         StopChatAnimation();
         newAnimations.Clear();
         ClearTranslations();
