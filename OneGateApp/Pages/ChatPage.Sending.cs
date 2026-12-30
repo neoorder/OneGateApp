@@ -57,6 +57,8 @@ public partial class ChatPage
                 && (restored.Text.Length > 0 || restored.ReplyTo is not null || !messagingService.HasDraftStorageError(conversation.AccountId)))
             {
                 RestoreDraft(force: true);
+                if (IsMorePanelOpen && CanSend) CloseInputPanel();
+                OnPropertyChanged(nameof(CanSend));
                 FilterConversations();
             }
         }

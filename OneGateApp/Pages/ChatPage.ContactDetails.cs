@@ -76,8 +76,7 @@ public partial class ChatPage
         string address = Address;
         string? accountId = localAccountId;
         var wallet = walletProvider.GetWallet();
-        bool IsCurrent() => !switchingConversation && ChatContact?.Address == address
-            && IsCurrentMessageContext(wallet, accountId, address);
+        bool IsCurrent() => !switchingConversation && IsCurrentMessageContext(wallet, accountId, address);
         return IsCurrent() ? NavigateAsync(route, parameters, IsCurrent) : Task.CompletedTask;
     }
 
