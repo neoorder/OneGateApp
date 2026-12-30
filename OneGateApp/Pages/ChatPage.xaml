@@ -236,7 +236,7 @@
                         IsVisible="{Binding CanCancelQuoteNavigation}" Clicked="OnCancelQuoteNavigationClicked" />
             </Grid>
             <og:ChatMessageList x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
-                                ItemsUpdatingScrollMode="{OnPlatform Default=KeepScrollOffset, Android=KeepItemsInView}" Scrolled="OnMessagesScrolled"
+                                ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
                                 Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
                                 InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
                                 AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">

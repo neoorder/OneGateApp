@@ -439,25 +439,22 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     {
         var snapshot = await messagingService.GetChatHistoryAsync(localAccountId!, Address, before, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        // An explicit scroll can precede the native viewport confirmation.
-        bool scrollToEnd = followLatest || explicitBottomScrollRevision == scrollRevision || (!before.HasValue && !HasLoaded);
-        // The reader may have moved while the page was loading; preserve the currently visible message.
-        var anchor = Messages.ElementAtOrDefault(firstVisibleIndex);
         var batch = snapshot.Messages.Select(message => new ChatMessageViewModel(message, localAccountId!)).ToArray();
-        SetMessagesWithPending(before.HasValue ? [.. batch, .. Messages.Where(message => !message.IsPending)] : batch,
-            snapshot.SubmittedMessageIds);
-        HasMore = snapshot.HasMore;
-        HasLoaded = true;
-        UpdateReceiveNotice(snapshot.SyncStatus);
-        NotifyState();
-        if (before.HasValue && explicitScrollRevision == scrollRevision) return;
-#if IOS || MACCATALYST
-        // Let an active translation layout preserve the anchor and its offset through the prepend.
-        if (before.HasValue && translationLayoutPending && restoreTranslationOffset is not null) return;
-#endif
-        var target = scrollToEnd ? Messages.LastOrDefault() : anchor;
-        if (IsMessageListPresented && target is not null)
-            DispatchMessageScroll(target, scrollToEnd);
+        if (before.HasValue)
+        {
+            batch = [.. batch, .. Messages.Where(message => !message.IsPending)];
+            PrependHistory(Apply);
+        }
+        else Apply();
+
+        void Apply()
+        {
+            SetMessagesWithPending(batch, snapshot.SubmittedMessageIds);
+            HasMore = snapshot.HasMore;
+            HasLoaded = true;
+            UpdateReceiveNotice(snapshot.SyncStatus);
+            NotifyState();
+        }
     }
 
     void OnSynchronizationChanged(object? sender, ResourceSyncStatus status)

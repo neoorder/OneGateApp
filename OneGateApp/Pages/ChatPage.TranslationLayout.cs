@@ -18,7 +18,9 @@ public partial class ChatPage
     CoreAnimation.CADisplayLink? translationLayoutDisplayLink;
 #endif
 
-    void ChangeTranslationLayout(Action change)
+    void ChangeTranslationLayout(Action change) => ChangeMessageLayout(change, null);
+
+    void ChangeMessageLayout(Action change, Func<bool>? restoreOffset)
     {
         bool explicitScrollQueued = explicitScrollRevision == scrollRevision;
         if (!translationLayoutPending)
@@ -31,7 +33,7 @@ public partial class ChatPage
                 return;
             }
 #endif
-            if (!explicitScrollQueued) restoreTranslationOffset = CaptureTranslationOffset();
+            if (!explicitScrollQueued) restoreOffset ??= CaptureTranslationOffset();
 #if WINDOWS
             Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnTranslationRendering;
 #elif IOS || MACCATALYST
@@ -44,6 +46,7 @@ public partial class ChatPage
         // Hold the reading position until the new row heights and viewport have settled.
         if (!explicitScrollQueued)
         {
+            if (restoreOffset is not null) restoreTranslationOffset = restoreOffset;
             followLatest = false;
             scrollRevision++;
             latestScrollRevision = null;
@@ -171,7 +174,7 @@ public partial class ChatPage
                 int position = 0;
                 if (anchor is not null)
                 {
-                    int index = FindTranslationAnchorIndex(anchor);
+                    int index = FindMessageIndex(anchor);
                     if (index < 0) return true;
                     position = index + headerCount;
                 }
@@ -184,31 +187,7 @@ public partial class ChatPage
             };
         }
 #elif IOS || MACCATALYST
-        if (messageList.NativeList is { } list)
-        {
-            if (!IsMessageCollectionReady(list)) return null;
-            var first = list.IndexPathsForVisibleItems.Where(path => path.Section == 0).MinBy(path => path.Item);
-            if (first is null || Messages.ElementAtOrDefault((int)first.Item) is not { } anchor
-                || list.CellForItem(first) is not { } cell) return null;
-
-            double viewportOffset = (double)cell.Frame.Y - (double)list.ContentOffset.Y;
-            return () =>
-            {
-                if (list.Window is null || !ReferenceEquals(messageList.NativeList, list)) return true;
-                if (list.Dragging || list.Decelerating) { StopTranslationLayout(synchronizeViewport: true); return true; }
-                list.LayoutIfNeeded();
-                if (!IsMessageCollectionReady(list)) return false;
-                int index = FindTranslationAnchorIndex(anchor);
-                if (index < 0) return true;
-                using var path = Foundation.NSIndexPath.FromItemSection(index, 0);
-                if (list.GetLayoutAttributesForItem(path) is not { } attributes) return true;
-                var target = new CoreGraphics.CGPoint(list.ContentOffset.X, Math.Clamp((double)attributes.Frame.Y - viewportOffset,
-                    -(double)list.AdjustedContentInset.Top, GetLatestMessageOffset(list)));
-                if (Math.Abs((double)(list.ContentOffset.Y - target.Y)) < 1) return true;
-                list.SetContentOffset(target, false);
-                return false;
-            };
-        }
+        if (messageList.NativeList is not null) return CaptureAppleOffset(GetVisibleMessageRange().First);
 #elif WINDOWS
         if (messageList.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ListViewBase list
             && FindNativeScrollViewer(list) is { } scroll)
@@ -229,17 +208,16 @@ public partial class ChatPage
         return null;
     }
 
-#if ANDROID || IOS || MACCATALYST
-    int FindTranslationAnchorIndex(ChatMessageViewModel anchor)
+    int FindMessageIndex(ChatMessageViewModel anchor)
     {
         // History insertion and pending-message replacement can both move the anchor.
-        var current = Messages.FirstOrDefault(message => IsSameMessage(message, anchor));
-        return current is null ? -1 : Messages.IndexOf(current);
+        for (int i = 0; i < Messages.Count; i++)
+            if (IsSameMessage(Messages[i], anchor)) return i;
+        return -1;
     }
 
     static bool IsSameMessage(ChatMessageViewModel message, ChatMessageViewModel anchor) =>
         ReferenceEquals(message, anchor)
         || (anchor.PendingId is { } pendingId && message.PendingId == pendingId)
         || (anchor.MessageId is { } messageId && message.MessageId == messageId && message.SenderAccountId == anchor.SenderAccountId);
-#endif
 }

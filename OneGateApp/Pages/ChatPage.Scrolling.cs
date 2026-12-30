@@ -226,6 +226,87 @@ public partial class ChatPage
         DispatchMessageScroll(target, scrollToEnd: true, explicitScroll: true);
     }
 
+    void PrependHistory(Action update)
+    {
+        // Capture after the read: the user may have scrolled or requested a jump in the meantime.
+        bool scrollToEnd = followLatest || explicitBottomScrollRevision == scrollRevision;
+        if (IsMessageListPresented && !scrollToEnd && explicitScrollRevision != scrollRevision)
+        {
+            var (first, last) = GetVisibleMessageRange();
+            // The first row can lose its date separator when older messages arrive.
+            int index = first == 0 && last > 0 ? 1 : first;
+            if (Messages.ElementAtOrDefault(index) is { } anchor && TryPrependHistory(index, anchor, update)) return;
+        }
+
+        var target = Messages.ElementAtOrDefault(firstVisibleIndex);
+        update();
+        if (!IsMessageListPresented || explicitScrollRevision == scrollRevision) return;
+        if (scrollToEnd) target = Messages.LastOrDefault();
+        if (target is not null) DispatchMessageScroll(target, scrollToEnd);
+    }
+
+    bool TryPrependHistory(int index, ChatMessageViewModel anchor, Action update)
+    {
+#if ANDROID
+        if (messageList.Handler?.PlatformView is not AndroidX.RecyclerView.Widget.RecyclerView list
+            || list.GetLayoutManager() is not AndroidX.RecyclerView.Widget.LinearLayoutManager layout) return false;
+        int header = AndroidHeaderCount;
+        if (layout.FindViewByPosition(index + header) is not { } row) return false;
+        // A tall first row may fill the viewport. Its bottom is the next row's top.
+        bool useNext = index == 0 && Messages.Count > 1;
+        int offset = (useNext ? row.Bottom : row.Top) - list.PaddingTop;
+        if (useNext) anchor = Messages[1];
+        // KeepScrollOffset can pin a prepend to the top and trigger another page load.
+        messageList.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepItemsInView;
+        try { update(); }
+        finally { messageList.ItemsUpdatingScrollMode = ItemsUpdatingScrollMode.KeepScrollOffset; }
+        int position = Messages.IndexOf(anchor);
+        if (position >= 0) layout.ScrollToPositionWithOffset(position + header, offset);
+        return true;
+#elif WINDOWS
+        if (messageList.Handler?.PlatformView is not NativeListView list || FindNativeScrollViewer(list) is not { } scroll
+            || list.ContainerFromIndex(index) is not Microsoft.UI.Xaml.FrameworkElement row) return false;
+        double bottom = row.TransformToVisual(scroll).TransformPoint(default).Y + row.ActualHeight;
+        update();
+        ScrollToReadingAnchor(list, anchor, bottom);
+        return true;
+#elif IOS || MACCATALYST
+        if (CaptureAppleOffset(index, keepBottom: true) is not { } restore) return false;
+        ChangeMessageLayout(update, restore);
+        return true;
+#else
+        return false;
+#endif
+    }
+
+#if IOS || MACCATALYST
+    Func<bool>? CaptureAppleOffset(int messageIndex, bool keepBottom = false)
+    {
+        if (messageList.NativeList is not { } list || !IsMessageCollectionReady(list)
+            || Messages.ElementAtOrDefault(messageIndex) is not { } anchor) return null;
+        using var first = Foundation.NSIndexPath.FromItemSection(messageIndex, 0);
+        if (list.CellForItem(first) is not { } cell) return null;
+        double Position(CoreGraphics.CGRect frame) => (double)frame.Y + (keepBottom ? (double)frame.Height : 0);
+        double viewportOffset = Position(cell.Frame) - (double)list.ContentOffset.Y;
+        return () =>
+        {
+            if (list.Window is null || !ReferenceEquals(messageList.NativeList, list)) return true;
+            if (list.Dragging || list.Decelerating) { StopTranslationLayout(synchronizeViewport: true); return true; }
+            list.LayoutIfNeeded();
+            if (!IsMessageCollectionReady(list)) return false;
+            int index = FindMessageIndex(anchor);
+            if (index < 0) return true;
+            using var path = Foundation.NSIndexPath.FromItemSection(index, 0);
+            if (list.GetLayoutAttributesForItem(path) is not { } attributes) return true;
+            var target = new CoreGraphics.CGPoint(list.ContentOffset.X, Math.Clamp(Position(attributes.Frame) - viewportOffset,
+                -(double)list.AdjustedContentInset.Top, GetLatestMessageOffset(list)));
+            if (Math.Abs((double)(list.ContentOffset.Y - target.Y)) < 1) return true;
+            list.SetContentOffset(target, false);
+            return false;
+        };
+    }
+#endif
+
     void DispatchMessageScroll(ChatMessageViewModel target, bool scrollToEnd, bool explicitScroll = false)
     {
         int revision = scrollRevision;
