@@ -66,34 +66,14 @@ public partial class ChatPage
 
     async void OnInlineMessageAddressTapped(object? sender, TappedEventArgs e)
     {
-        if (openingDetails || openingMessageLink || showingMessageActions || sharingMessageText || forwardingMessage
-            || !HasLoaded || switchingConversation || IsChatContentCovered || e.Parameter is not InlineMessageAddress target
-            || !ReferenceEquals(target.Label.BindingContext, target.Message) || !CanCopyMessage(target.Message)) return;
+        if (openingMessageLink || showingMessageActions || sharingMessageText || forwardingMessage
+            || !HasLoaded || switchingConversation || e.Parameter is not InlineMessageAddress target) return;
         var wallet = walletProvider.GetWallet();
         string? accountId = localAccountId;
         string address = Address;
-        await OpenMessageAddressAsync(target.Address,
-            () => !IsChatContentCovered && IsCurrentMessageContext(wallet, accountId, address)
-                && ReferenceEquals(target.Label.BindingContext, target.Message) && CanCopyMessage(target.Message),
-            error => ErrorText = error);
-    }
-
-    async Task OpenMessageAddressAsync(string address, Func<bool> isCurrent, Action<string> reportError)
-    {
-        if (openingDetails || openingMessageLink || sharingMessageText || forwardingMessage
-            || !HasLoaded || switchingConversation || !isCurrent()) return;
-        openingDetails = true;
-        contactDetailsHistory = CaptureContactDetailsHistory();
-        try
-        {
-            await Shell.Current.GoToAsync("add-contact", new ShellNavigationQueryParameters { ["input"] = address });
-        }
-        catch (Exception ex) { if (isCurrent()) reportError(ex.Message); }
-        finally
-        {
-            if (isVisible) contactDetailsHistory = null;
-            openingDetails = false;
-        }
+        bool IsCurrent() => !IsChatContentCovered && IsCurrentMessageContext(wallet, accountId, address)
+            && ReferenceEquals(target.Label.BindingContext, target.Message) && CanCopyMessage(target.Message);
+        if (IsCurrent()) await NavigateAsync("add-contact", new() { ["input"] = target.Address }, IsCurrent);
     }
 
     async void OnInlineMessageLinkTapped(object? sender, TappedEventArgs e)

@@ -160,7 +160,7 @@ public partial class ChatPage
             args.Handled = true;
             return;
         }
-        if (showingMessageActions || openingMessageLink || sharingMessageText || forwardingMessage || openingDetails) return;
+        if (showingMessageActions || openingMessageLink || sharingMessageText || forwardingMessage || isNavigating) return;
         if (ReferenceEquals(sender, searchMessagesShortcut))
         {
             if (ShowMessageSearch)
@@ -178,7 +178,7 @@ public partial class ChatPage
         {
             if (ShowMessageSearch) CloseMessageSearch();
             else if (ShowMessageReader) CloseMessageReader();
-            else if (!CloseSendFailureDetails() && !CloseStickerPicker()) return;
+            else if (!CloseSendFailureDetails() && !CloseInputPanel()) return;
         }
         else return;
         args.Handled = true;

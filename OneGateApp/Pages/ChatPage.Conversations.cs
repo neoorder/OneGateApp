@@ -60,7 +60,7 @@ public partial class ChatPage
         var wallet = walletProvider.GetWallet();
         string? accountId = messagingService.AccountId;
         int revision = conversationFilterRevision;
-        bool IsCurrent() => revision == conversationFilterRevision && isVisible && UseConversationPane && !switchingConversation && !openingDetails
+        bool IsCurrent() => revision == conversationFilterRevision && isVisible && UseConversationPane && !switchingConversation && !isNavigating
             && !ShowForwardRecipientPicker && localAccountId == accountId
             && IsChatEnabled && messagingService.IsEnabled && accountId is not null && accountId == messagingService.AccountId
             && ReferenceEquals(Shell.Current?.CurrentPage, this) && ReferenceEquals(wallet, walletProvider.GetWallet())
@@ -238,7 +238,7 @@ public partial class ChatPage
 
     async Task OpenConversationAsync(ChatConversationViewModel conversation)
     {
-        if (switchingConversation || openingDetails || showingConversationActions
+        if (switchingConversation || isNavigating || showingConversationActions
             || conversation.Address == Address || !Conversations.Contains(conversation)) return;
         var wallet = walletProvider.GetWallet();
         string address = Address;
@@ -284,7 +284,7 @@ public partial class ChatPage
 
     async Task ShowConversationActionsAsync(ChatConversationViewModel conversation)
     {
-        if (showingConversationActions || openingDetails || changingConversationPin || markConversationReadCancellation is not null
+        if (showingConversationActions || isNavigating || changingConversationPin || markConversationReadCancellation is not null
             || !CanUseConversation(conversation)) return;
         showingConversationActions = true;
         var wallet = walletProvider.GetWallet();

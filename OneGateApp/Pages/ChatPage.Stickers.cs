@@ -16,25 +16,35 @@ public partial class ChatPage
     int stickerSelectionStart;
     int stickerSelectionLength;
 
-    public bool IsStickerPickerOpen
+    enum InputPanel { None, Stickers, More }
+
+    InputPanel ActivePanel
     {
         get;
-        private set
+        set
         {
             if (field == value) return;
             field = value;
-            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsStickerPickerOpen));
+            OnPropertyChanged(nameof(IsMorePanelOpen));
         }
     }
 
-    bool CanUseStickerPicker => CanCompose && !switchingConversation && !IsChatContentCovered
+    public bool IsStickerPickerOpen => ActivePanel == InputPanel.Stickers;
+    public bool IsMorePanelOpen => ActivePanel == InputPanel.More;
+
+    bool CanUseInputPanel => CanCompose && !switchingConversation && !IsChatContentCovered
         && IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address);
 
-    void OnToggleStickerPicker(object? sender, EventArgs e)
+    void OnToggleStickerPicker(object? sender, EventArgs e) => ToggleInputPanel(InputPanel.Stickers);
+    void OnToggleMorePanel(object? sender, EventArgs e) => ToggleInputPanel(InputPanel.More);
+
+    void ToggleInputPanel(InputPanel panel)
     {
-        if (CloseStickerPicker())
+        if (ActivePanel == panel)
         {
-            if (!CanUseStickerPicker || !messageEditor.Focus()) return;
+            CloseInputPanel();
+            if (panel != InputPanel.Stickers || !CanUseInputPanel || !messageEditor.Focus()) return;
             messageEditor.SelectionLength = 0;
             messageEditor.CursorPosition = Math.Clamp(stickerSelectionStart, 0, Draft.Length);
             messageEditor.SelectionLength = Math.Clamp(stickerSelectionLength, 0, Draft.Length - messageEditor.CursorPosition);
@@ -45,7 +55,7 @@ public partial class ChatPage
 #endif
             return;
         }
-        if (!CanUseStickerPicker) return;
+        if (!CanUseInputPanel) return;
 #if WINDOWS
         if (isComposingMessage) return;
 #elif ANDROID
@@ -56,10 +66,13 @@ public partial class ChatPage
 #if IOS || MACCATALYST
         if (messageEditor.Handler?.PlatformView is UIKit.UITextView { MarkedTextRange: not null }) return;
 #endif
-        ReadStickerSelection();
-        HideMessageKeyboard();
-        ShowStickerTab(pickerShowsGifs);
-        IsStickerPickerOpen = true;
+        if (ActivePanel == InputPanel.None)
+        {
+            ReadStickerSelection();
+            HideMessageKeyboard();
+        }
+        if (panel == InputPanel.Stickers) ShowStickerTab(pickerShowsGifs);
+        ActivePanel = panel;
     }
 
     void ReadStickerSelection()
@@ -90,17 +103,14 @@ public partial class ChatPage
         stickerSelectionLength = messageEditor.SelectionLength;
     }
 
-    bool CloseStickerPicker()
+    bool CloseInputPanel()
     {
-        if (!IsStickerPickerOpen) return false;
-        IsStickerPickerOpen = false;
+        if (ActivePanel == InputPanel.None) return false;
+        ActivePanel = InputPanel.None;
         return true;
     }
 
-    void OnStickerEditorFocused(object? sender, FocusEventArgs e)
-    {
-        CloseStickerPicker();
-    }
+    void OnMessageEditorFocused(object? sender, FocusEventArgs e) => CloseInputPanel();
 
     void OnEmojiTabClicked(object? sender, EventArgs e) => ShowStickerTab(gifs: false);
     void OnGifTabClicked(object? sender, EventArgs e) => ShowStickerTab(gifs: true);
@@ -172,7 +182,7 @@ public partial class ChatPage
 
     void InsertEmoji(ChatEmoji item)
     {
-        if (!IsStickerPickerOpen || !CanUseStickerPicker) return;
+        if (!IsStickerPickerOpen || !CanUseInputPanel) return;
         int start = Math.Clamp(stickerSelectionStart, 0, Draft.Length);
         int end = start + Math.Clamp(stickerSelectionLength, 0, Draft.Length - start);
         // Treat a native selection as UTF-16, and keep existing surrogate pairs intact.
@@ -187,7 +197,7 @@ public partial class ChatPage
 
     void SendStickerFromPicker(ChatGifSticker item)
     {
-        if (IsStickerPickerOpen && CanUseStickerPicker)
+        if (IsStickerPickerOpen && CanUseInputPanel)
             QueueChatContent(ChatMessageContent.FromSticker(item), replyTo, fromStickerPicker: true);
     }
 
@@ -255,7 +265,7 @@ public partial class ChatPage
 
     void UpdateStickerContext()
     {
-        if (IsChatContentCovered || !CanCompose) CloseStickerPicker();
+        if (IsChatContentCovered || !CanCompose) CloseInputPanel();
         if (IsChatContentCovered) StopChatAnimation();
         else ScheduleAnimationRefresh();
     }

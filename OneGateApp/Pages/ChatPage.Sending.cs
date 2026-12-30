@@ -57,6 +57,8 @@ public partial class ChatPage
                 && (restored.Text.Length > 0 || restored.ReplyTo is not null || !messagingService.HasDraftStorageError(conversation.AccountId)))
             {
                 RestoreDraft(force: true);
+                if (IsMorePanelOpen && CanSend) CloseInputPanel();
+                OnPropertyChanged(nameof(CanSend));
                 FilterConversations();
             }
         }
@@ -133,7 +135,7 @@ public partial class ChatPage
             var content = ChatMessageContent.FromEditor(Draft);
             bool scrollToEnd = QueueMessageForCurrentChat(() =>
                 messagingService.QueueChatMessage(accountId, Address, content, replyTo));
-            CloseStickerPicker();
+            CloseInputPanel();
             SetReplyDraft(null);
             Draft = "";
             SendErrorText = null;
@@ -154,7 +156,7 @@ public partial class ChatPage
                 id = messagingService.QueueChatMessage(localAccountId!, Address, content, reference));
             if (fromStickerPicker)
             {
-                CloseStickerPicker();
+                CloseInputPanel();
                 SetReplyDraft(null);
             }
             SendErrorText = null;
