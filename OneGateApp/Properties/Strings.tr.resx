@@ -1337,6 +1337,9 @@ Adres: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Sohbet geçmişi tamamen yüklenemedi. Bazı mesajlar henüz görünmüyor olabilir.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Bu cihazın sohbet kimliği doğrulanamıyor.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Sohbet geçmişi okunamıyor veya kaydedilemiyor.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Sohbet listesi yüklenemedi</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Sohbet geçmişi yüklenemedi</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Daha eski mesajlar yüklenemedi</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Mesaj doğrulaması başarısız oldu. Bazı mesajlar şu anda görüntülenemiyor.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Daha eski mesajları yükle</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Henüz sohbet geçmişi yok</value></data>

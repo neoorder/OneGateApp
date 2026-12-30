@@ -1337,6 +1337,9 @@ Alamat: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Riwayat chat belum selesai dimuat. Beberapa pesan mungkin belum ditampilkan.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Identitas chat perangkat ini tidak dapat diverifikasi.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Riwayat chat tidak dapat dibaca atau disimpan.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Tidak dapat memuat daftar percakapan</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Riwayat chat tidak dapat dimuat</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Pesan sebelumnya tidak dapat dimuat</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Verifikasi pesan gagal. Beberapa pesan tidak dapat ditampilkan saat ini.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Muat pesan sebelumnya</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Belum ada riwayat chat</value></data>

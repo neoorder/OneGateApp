@@ -1337,6 +1337,9 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>チャット履歴の読み込みが完了していません。一部のメッセージがまだ表示されていない可能性があります。</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>この端末のチャット認証情報を確認できません。</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>チャット履歴の読み込みや保存ができません。</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>会話一覧を読み込めません</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>チャット履歴を読み込めません</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>以前のメッセージを読み込めません</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>メッセージの検証に失敗しました。一部のメッセージは現在表示できません。</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>以前のメッセージを読み込む</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>チャット履歴はありません</value></data>

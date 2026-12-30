@@ -222,8 +222,12 @@
                 </Grid>
                 <Label Text="{Binding ChatConnectionNotice}" StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap"
                        IsVisible="{Binding ChatConnectionNotice, Converter={StaticResource HasText}}" />
-                <Label Text="{Binding ErrorNotice}" StyleClass="Danger" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}" />
-                <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ErrorNotice}" StyleClass="Danger" FontSize="12"
+                           LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+                    <Button Text="{x:Static og:Strings.Retry}" StyleClass="Link" MinimumHeightRequest="44"
+                            IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
             <Grid Grid.Row="1" ColumnDefinitions="20,*,auto" ColumnSpacing="8" IsVisible="{Binding ShowLoading}">
                 <ActivityIndicator IsRunning="{Binding ShowLoading}" WidthRequest="20" HeightRequest="20" />

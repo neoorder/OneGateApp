@@ -1337,6 +1337,9 @@ Endereço: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>O histórico de chat não terminou de carregar. Algumas mensagens podem ainda não aparecer.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Não foi possível verificar a identidade de chat deste dispositivo.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Não foi possível ler ou salvar o histórico de chat.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Não foi possível carregar a lista de conversas</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Não foi possível carregar o histórico de chat</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Não foi possível carregar as mensagens anteriores</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>A verificação das mensagens falhou. Algumas mensagens não podem ser exibidas no momento.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Carregar mensagens anteriores</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Ainda não há histórico de chat</value></data>

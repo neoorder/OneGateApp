@@ -1337,6 +1337,9 @@ Adresse: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Der Chatverlauf wurde noch nicht vollständig geladen. Einige Nachrichten werden möglicherweise noch nicht angezeigt.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Die Chatidentität dieses Geräts konnte nicht überprüft werden.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Der Chatverlauf konnte nicht gelesen oder gespeichert werden.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Unterhaltungsliste konnte nicht geladen werden</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Chatverlauf konnte nicht geladen werden</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Ältere Nachrichten konnten nicht geladen werden</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Die Nachrichtenprüfung ist fehlgeschlagen. Einige Nachrichten können derzeit nicht angezeigt werden.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Ältere Nachrichten laden</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Noch kein Chatverlauf</value></data>

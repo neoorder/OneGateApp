@@ -1337,6 +1337,9 @@ Adresse : {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>L’historique de discussion n’est pas entièrement chargé. Certains messages ne sont peut-être pas encore affichés.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Impossible de vérifier l’identité de chat de cet appareil.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Impossible de lire ou d’enregistrer l’historique de discussion.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Impossible de charger la liste des conversations</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Impossible de charger l’historique de discussion</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Impossible de charger les messages précédents</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>La vérification des messages a échoué. Certains messages ne peuvent pas être affichés pour le moment.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Charger les messages précédents</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Aucun historique de discussion pour le moment</value></data>

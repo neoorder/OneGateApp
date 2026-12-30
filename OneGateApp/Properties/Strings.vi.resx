@@ -1337,6 +1337,9 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Lịch sử trò chuyện chưa được tải đầy đủ. Một số tin nhắn có thể chưa hiển thị.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Không thể xác minh danh tính trò chuyện của thiết bị này.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Không thể đọc hoặc lưu lịch sử trò chuyện.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Không thể tải danh sách cuộc trò chuyện</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Không thể tải lịch sử trò chuyện</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Không thể tải tin nhắn cũ hơn</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Xác minh tin nhắn thất bại. Hiện không thể hiển thị một số tin nhắn.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Tải tin nhắn cũ hơn</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Chưa có lịch sử trò chuyện</value></data>

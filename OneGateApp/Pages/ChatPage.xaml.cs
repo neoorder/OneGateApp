@@ -304,7 +304,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         NotifyState();
         long? before = earlier ? FirstSavedSequence : null;
         bool verifiedAccount = false;
-        bool historyReadCompleted = false;
+        bool readingHistory = false;
         try
         {
             if (!refreshRecords && IsChatEnabled && messagingService.IsEnabled
@@ -357,9 +357,10 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             DisplayName = contact.DisplayName ?? Address;
             NotifyState();
             RefreshOtherUnread();
+            readingHistory = true;
             if (earlier || !HasLoaded) await ReadHistoryAsync(before, cancellation.Token);
             else await ReadNewHistoryAsync(cancellation.Token);
-            historyReadCompleted = true;
+            readingHistory = false;
             await ReadSendStatusesAsync(cancellation.Token);
             await ReadReplyPreviewsAsync(cancellation.Token);
             // Keep the address-book queries sequential with the current conversation's load.
@@ -368,11 +369,12 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         catch (Exception) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
             if (!verifiedAccount || !messagingService.IsEnabled || localAccountId != messagingService.AccountId
                 || walletProvider.GetWallet()?.GetDefaultAccount()?.Address != messagingService.Address)
                 ClearHistory();
-            if (earlier && !historyReadCompleted && HasLoaded) EarlierMessagesError = ex.Message;
-            else ErrorText ??= ex.Message;
+            if (earlier && readingHistory && HasLoaded) EarlierMessagesError = Strings.ChatEarlierMessagesLoadFailed;
+            else ErrorText ??= readingHistory ? Strings.ChatHistoryLoadFailed : ex.Message;
         }
         finally
         {
@@ -414,7 +416,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             && !cancellationToken.IsCancellationRequested && IsCurrentMessageContext(wallet, accountId, address))
         {
             // Keep the contiguous batches already read. The next refresh resumes after the last appended sequence.
-            readError = ex.Message;
+            System.Diagnostics.Debug.WriteLine(ex);
+            readError = Strings.ChatHistorySyncIncomplete;
         }
 
         cancellationToken.ThrowIfCancellationRequested();

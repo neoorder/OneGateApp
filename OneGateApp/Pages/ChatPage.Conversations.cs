@@ -154,7 +154,11 @@ public partial class ChatPage
             ConversationsError = null;
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception ex) { ConversationsError = ex.Message; }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            ConversationsError = Strings.ChatConversationsLoadFailed;
+        }
         OnPropertyChanged(nameof(HasLoadedConversations));
         OnPropertyChanged(nameof(ConversationsError));
         OnPropertyChanged(nameof(ShowConversationLoading));

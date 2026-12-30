@@ -3796,6 +3796,18 @@ namespace NeoOrder.OneGate.Properties {
             get { return ResourceManager.GetString("ChatHistoryStorageFailed", resourceCulture); }
         }
 
+        internal static string ChatConversationsLoadFailed {
+            get { return ResourceManager.GetString("ChatConversationsLoadFailed", resourceCulture); }
+        }
+
+        internal static string ChatHistoryLoadFailed {
+            get { return ResourceManager.GetString("ChatHistoryLoadFailed", resourceCulture); }
+        }
+
+        internal static string ChatEarlierMessagesLoadFailed {
+            get { return ResourceManager.GetString("ChatEarlierMessagesLoadFailed", resourceCulture); }
+        }
+
         internal static string ChatMessageVerificationFailed {
             get { return ResourceManager.GetString("ChatMessageVerificationFailed", resourceCulture); }
         }

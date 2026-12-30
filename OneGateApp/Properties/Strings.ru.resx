@@ -1337,6 +1337,9 @@
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>История чата загружена не полностью. Некоторые сообщения могут пока не отображаться.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Не удалось проверить идентификационные данные этого устройства для чата.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Не удалось прочитать или сохранить историю чата.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Не удалось загрузить список чатов</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Не удалось загрузить историю чата</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Не удалось загрузить более ранние сообщения</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Не удалось проверить сообщения. Некоторые сообщения сейчас невозможно отобразить.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Загрузить более ранние сообщения</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Истории чата пока нет</value></data>

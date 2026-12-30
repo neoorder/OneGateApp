@@ -1337,6 +1337,9 @@ Adres: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>De chatgeschiedenis is nog niet volledig geladen. Sommige berichten worden mogelijk nog niet weergegeven.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>De chatidentiteit van dit apparaat kan niet worden geverifieerd.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>De chatgeschiedenis kan niet worden gelezen of opgeslagen.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Kan de gesprekslijst niet laden</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Chatgeschiedenis kan niet worden geladen</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Eerdere berichten kunnen niet worden geladen</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Berichtverificatie is mislukt. Sommige berichten kunnen momenteel niet worden weergegeven.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Eerdere berichten laden</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Nog geen chatgeschiedenis</value></data>

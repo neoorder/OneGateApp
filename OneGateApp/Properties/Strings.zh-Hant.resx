@@ -1339,6 +1339,9 @@
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>聊天記錄載入未完成，部分訊息可能尚未顯示。</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>無法驗證此裝置的聊天身分。</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>無法讀取或儲存聊天記錄。</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>無法載入對話列表</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>無法載入聊天記錄</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>無法載入更早的訊息</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>訊息驗證失敗，部分訊息暫時無法顯示。</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>載入更早訊息</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>暫無聊天記錄</value></data>

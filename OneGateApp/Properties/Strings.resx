@@ -1339,6 +1339,9 @@ Address: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Chat history has not finished loading. Some messages may not be shown yet.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Unable to verify this device's chat identity.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Unable to read or save chat history.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Unable to load the conversation list</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Unable to load chat history</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Unable to load earlier messages</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Message verification failed. Some messages cannot be displayed at the moment.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Load earlier messages</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>No chat history yet</value></data>
