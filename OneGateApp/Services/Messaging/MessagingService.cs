@@ -278,11 +278,14 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
         }
     }
 
+    bool IsCurrentAccount(Wallet wallet, WalletAccount account) =>
+        ReferenceEquals(walletProvider.GetWallet(), wallet)
+        && ReferenceEquals(wallet.GetAccount(account.ScriptHash), account)
+        && wallet.GetDefaultAccount()?.ScriptHash == account.ScriptHash;
+
     void EnsureCurrentAccount(Wallet wallet, WalletAccount account)
     {
-        if (!ReferenceEquals(walletProvider.GetWallet(), wallet)
-            || !ReferenceEquals(wallet.GetAccount(account.ScriptHash), account)
-            || wallet.GetDefaultAccount()?.ScriptHash != account.ScriptHash)
+        if (!IsCurrentAccount(wallet, account))
             throw new InvalidOperationException("The wallet account changed during chat setup.");
     }
 
@@ -318,6 +321,7 @@ public sealed partial class MessagingService(IWalletProvider walletProvider, IRe
 
     async Task CloseCoreAsync()
     {
+        ChatReadNotifications.LeaveForeground();
         await FlushChatDraftsAsync();
         await FlushPendingMessageStorageAsync();
         MeshlineClient? oldClient = client;

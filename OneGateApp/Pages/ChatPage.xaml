@@ -222,8 +222,12 @@
                 </Grid>
                 <Label Text="{Binding ChatConnectionNotice}" StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap"
                        IsVisible="{Binding ChatConnectionNotice, Converter={StaticResource HasText}}" />
-                <Label Text="{Binding ErrorNotice}" StyleClass="Danger" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}" />
-                <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ErrorNotice}" StyleClass="Danger" FontSize="12"
+                           LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+                    <Button Text="{x:Static og:Strings.Retry}" StyleClass="Link" MinimumHeightRequest="44"
+                            IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
             <Grid Grid.Row="1" ColumnDefinitions="20,*,auto" ColumnSpacing="8" IsVisible="{Binding ShowLoading}">
                 <ActivityIndicator IsRunning="{Binding ShowLoading}" WidthRequest="20" HeightRequest="20" />
@@ -231,11 +235,11 @@
                 <Button Grid.Column="2" Text="{x:Static og:Strings.Cancel}" StyleClass="Link" MinimumHeightRequest="44"
                         IsVisible="{Binding CanCancelQuoteNavigation}" Clicked="OnCancelQuoteNavigationClicked" />
             </Grid>
-            <CollectionView x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
-                            ItemsUpdatingScrollMode="{OnPlatform Default=KeepScrollOffset, Android=KeepItemsInView}" Scrolled="OnMessagesScrolled"
-                            Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
-                            InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
-                            AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
+            <og:ChatMessageList x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
+                                ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
+                                Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
+                                InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
+                                AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
                 <CollectionView.Triggers>
                     <DataTrigger TargetType="CollectionView" Binding="{Binding IsMessageListPresented}" Value="False">
                         <Setter Property="Opacity" Value="0" />
@@ -520,7 +524,7 @@
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
-            </CollectionView>
+            </og:ChatMessageList>
             <VerticalStackLayout Grid.Row="2" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,0,8" Spacing="6">
                 <Button Text="{Binding QuoteReturnText}" IsVisible="{Binding ShowQuoteReturn}"
                         Clicked="OnQuoteReturnClicked" HorizontalOptions="End" MinimumHeightRequest="44"

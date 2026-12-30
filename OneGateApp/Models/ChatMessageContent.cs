@@ -96,7 +96,16 @@ internal readonly record struct ChatMessageContent(string Text, string ContentTy
         }
     }
 
-    public bool IsText => ContentType == PlainText;
+    public bool IsText => IsPlainText(ContentType);
+
+    internal static bool IsPlainText(string contentType)
+    {
+        // Meshline already validates the body parameters, including any charset.
+        var type = contentType.AsSpan();
+        int separator = type.IndexOf(';');
+        if (separator >= 0) type = type[..separator].TrimEnd();
+        return type.Equals(PlainText, StringComparison.OrdinalIgnoreCase);
+    }
 
     public static ChatMessageContent FromSticker(ChatGifSticker sticker)
     {

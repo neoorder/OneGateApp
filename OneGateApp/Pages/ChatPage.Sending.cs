@@ -166,9 +166,9 @@ public partial class ChatPage
 
     bool QueueMessageForCurrentChat(Action queue)
     {
-        // Queueing can synchronously refresh the list. Use the viewport from before the insertion.
-        bool scrollToEnd = Messages.Count == 0 || IsLastMessageVisible();
+        // Queueing can refresh the list synchronously. Until the first layout, keep its intended position.
         bool wasFollowing = followLatest;
+        bool scrollToEnd = Messages.Count == 0 || (IsMessageListPresented ? IsLastMessageVisible() : ShouldOpenAtLatest);
         followLatest = false;
         try { queue(); }
         catch { followLatest = wasFollowing; throw; }
@@ -245,7 +245,18 @@ public partial class ChatPage
     async Task ReadSendStatusesAsync(CancellationToken cancellationToken)
     {
         if (!Messages.Any(message => message.IsOutgoing && !message.IsPending)) return;
-        var statuses = await messagingService.GetChatSendStatusesAsync(localAccountId!, Address, cancellationToken);
+        Dictionary<string, MessageSendStatus> statuses;
+        try
+        {
+            statuses = await messagingService.GetChatSendStatusesAsync(localAccountId!, Address, cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested
+            && IsCurrentMessageContext(walletProvider.GetWallet(), localAccountId, Address))
+        {
+            // Keep the loaded history usable without treating a failed lookup as an empty outbox.
+            System.Diagnostics.Debug.WriteLine(ex);
+            return;
+        }
         cancellationToken.ThrowIfCancellationRequested();
         foreach (var message in Messages.Where(message => message.IsOutgoing && !message.IsPending))
             message.UpdateSendStatus(statuses.GetValueOrDefault(message.MessageId!));

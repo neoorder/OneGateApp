@@ -72,8 +72,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         return changed;
     }
     public bool IsLoading => operation is not null;
-    public bool ShowLoading => IsLoading && (!HasLoaded || requestedQuote is not null
-        || quoteNavigation is { IsCancellationRequested: false });
+    public bool ShowLoading => HasLoaded && !IsMessageListPresented
+        || IsLoading && (!HasLoaded || requestedQuote is not null || quoteNavigation is { IsCancellationRequested: false });
     public bool IsChatEnabled { get; private set; }
     public bool CanLoadEarlier => IsChatEnabled && HasLoaded && !earlierRequested
         && (!IsLoading || (!isLoadingEarlier && quoteNavigation is null));
@@ -304,7 +304,7 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         NotifyState();
         long? before = earlier ? FirstSavedSequence : null;
         bool verifiedAccount = false;
-        bool historyReadCompleted = false;
+        bool readingHistory = false;
         try
         {
             if (!refreshRecords && IsChatEnabled && messagingService.IsEnabled
@@ -357,9 +357,10 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             DisplayName = contact.DisplayName ?? Address;
             NotifyState();
             RefreshOtherUnread();
+            readingHistory = true;
             if (earlier || !HasLoaded) await ReadHistoryAsync(before, cancellation.Token);
             else await ReadNewHistoryAsync(cancellation.Token);
-            historyReadCompleted = true;
+            readingHistory = false;
             await ReadSendStatusesAsync(cancellation.Token);
             await ReadReplyPreviewsAsync(cancellation.Token);
             // Keep the address-book queries sequential with the current conversation's load.
@@ -368,11 +369,12 @@ public partial class ChatPage : ContentPage, IQueryAttributable
         catch (Exception) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
             if (!verifiedAccount || !messagingService.IsEnabled || localAccountId != messagingService.AccountId
                 || walletProvider.GetWallet()?.GetDefaultAccount()?.Address != messagingService.Address)
                 ClearHistory();
-            if (earlier && !historyReadCompleted && HasLoaded) EarlierMessagesError = ex.Message;
-            else ErrorText ??= ex.Message;
+            if (earlier && readingHistory && HasLoaded) EarlierMessagesError = Strings.ChatEarlierMessagesLoadFailed;
+            else ErrorText ??= readingHistory ? Strings.ChatHistoryLoadFailed : ex.Message;
         }
         finally
         {
@@ -414,7 +416,8 @@ public partial class ChatPage : ContentPage, IQueryAttributable
             && !cancellationToken.IsCancellationRequested && IsCurrentMessageContext(wallet, accountId, address))
         {
             // Keep the contiguous batches already read. The next refresh resumes after the last appended sequence.
-            readError = ex.Message;
+            System.Diagnostics.Debug.WriteLine(ex);
+            readError = Strings.ChatHistorySyncIncomplete;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -436,25 +439,23 @@ public partial class ChatPage : ContentPage, IQueryAttributable
     {
         var snapshot = await messagingService.GetChatHistoryAsync(localAccountId!, Address, before, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        // An explicit scroll can precede the native viewport confirmation.
-        bool scrollToEnd = followLatest || explicitBottomScrollRevision == scrollRevision || (!before.HasValue && !HasLoaded);
-        // The reader may have moved while the page was loading; preserve the currently visible message.
-        var anchor = Messages.ElementAtOrDefault(firstVisibleIndex);
         var batch = snapshot.Messages.Select(message => new ChatMessageViewModel(message, localAccountId!)).ToArray();
-        SetMessagesWithPending(before.HasValue ? [.. batch, .. Messages.Where(message => !message.IsPending)] : batch,
-            snapshot.SubmittedMessageIds);
-        HasMore = snapshot.HasMore;
-        HasLoaded = true;
-        UpdateReceiveNotice(snapshot.SyncStatus);
-        NotifyState();
-        if (before.HasValue && explicitScrollRevision == scrollRevision) return;
-#if IOS || MACCATALYST
-        // Let an active translation layout preserve the anchor and its offset through the prepend.
-        if (before.HasValue && translationLayoutPending && restoreTranslationOffset is not null) return;
-#endif
-        var target = scrollToEnd ? Messages.LastOrDefault() : anchor;
-        if (IsMessageListPresented && target is not null)
-            DispatchMessageScroll(target, scrollToEnd);
+        if (before.HasValue)
+        {
+            batch = [.. batch, .. Messages.Where(message => !message.IsPending)];
+            PrependHistory(Apply);
+        }
+        else Apply();
+
+        void Apply()
+        {
+            SetMessagesWithPending(batch, snapshot.SubmittedMessageIds);
+            HasMore = snapshot.HasMore;
+            HasLoaded = true;
+            UpdateReceiveNotice(snapshot.SyncStatus);
+            NotifyState();
+            EnsureInitialMessagePresentation();
+        }
     }
 
     void OnSynchronizationChanged(object? sender, ResourceSyncStatus status)

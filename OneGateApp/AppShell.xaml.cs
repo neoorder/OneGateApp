@@ -13,6 +13,11 @@ public partial class AppShell : Shell
         InitializeComponent();
         if (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
             SetTabBarIsVisible(mainNavigation, false);
+#if IOS
+        // Updating a badge in the disabled flyout can make UIKit reload a row with no index path.
+        if (DeviceInfo.Idiom == DeviceIdiom.Phone)
+            ClearValue(ItemTemplateProperty);
+#endif
         Loaded += OnUnreadLoaded;
         Unloaded += OnUnreadUnloaded;
     }
