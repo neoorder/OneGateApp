@@ -73,15 +73,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     }
     public bool CanForwardText => CanCopyText && !HasAttachments && Content.IsText;
     public string Text => CanCopyText ? CopyText! : Strings.ChatNonTextMessage;
-    public string BubbleText
-    {
-        get
-        {
-            string text = Text;
-            int length = GetBubblePreviewLength(text);
-            return length < text.Length ? text[..length] + "…" : text;
-        }
-    }
+    public string BubbleText => PreviewText(Text);
     public bool HasTruncatedText => GetBubblePreviewLength(Text) < Text.Length;
     public bool HasAttachments => message?.Attachments is { Count: > 0 };
     public DateTimeOffset Timestamp => pending?.CreatedAt ?? message!.CreatedAt;
@@ -157,10 +149,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     {
         if (original is null) return Strings.ChatQuotedMessageUnavailable;
         string text = string.IsNullOrWhiteSpace(original.Body?.Text) ? Strings.ChatNonTextMessage : original.Body.Text;
-        // Keep a quote compact even when the original contains a very long body.
-        if (text.Length <= 240) return text;
-        int length = char.IsHighSurrogate(text[239]) ? 239 : 240;
-        return text[..length] + "…";
+        const int limit = 240;
+        return text.Length <= limit ? text : PreviewText(text, maxLength: limit, maxLines: int.MaxValue);
     }
 
     static int GetBubblePreviewLength(string text, int maxLength = 600, int maxLines = 30)
