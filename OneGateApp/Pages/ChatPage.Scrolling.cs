@@ -135,26 +135,31 @@ public partial class ChatPage
             }
         }
         if (!atEnd && latestScrollRevision == scrollRevision) return;
+        UpdateVisibleMessages(e.FirstVisibleItemIndex, e.LastVisibleItemIndex, atEnd);
+        // Only an upward movement near the start loads another local page. Errors require explicit retry.
+        if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
+            await LoadEarlierAsync();
+    }
+
+    void UpdateVisibleMessages(int first, int last, bool atEnd)
+    {
+        firstVisibleIndex = Math.Max(0, first);
+        followLatest = atEnd;
         if (atEnd)
         {
             latestScrollRevision = null;
             explicitBottomScrollRevision = null;
+            ClearNewMessageHint();
         }
-        firstVisibleIndex = Math.Max(0, e.FirstVisibleItemIndex);
-        followLatest = atEnd;
-        if (followLatest) ClearNewMessageHint();
-        else if (!IsChatContentCovered && e.FirstVisibleItemIndex >= 0 && firstNewMessageSequence is { } sequence)
+        else if (!IsChatContentCovered && first >= 0 && firstNewMessageSequence is { } sequence)
         {
             var firstNew = Messages.FirstOrDefault(message => !message.IsPending && message.LocalSequence == sequence);
             int index = firstNew is null ? -1 : Messages.IndexOf(firstNew);
             // This hint points to the start of new arrivals; seeing it does not mark the whole chat read.
-            if (index >= e.FirstVisibleItemIndex && index <= e.LastVisibleItemIndex) ClearNewMessageHint();
+            if (index >= first && index <= last) ClearNewMessageHint();
         }
         NotifyScrollState();
-        MarkDisplayedMessagesRead(atLatest: atEnd);
-        // Only an upward movement near the start loads another local page. Errors require explicit retry.
-        if (e.VerticalDelta < 0 && e.FirstVisibleItemIndex is >= 0 and <= 2 && !followLatest && EarlierMessagesError is null)
-            await LoadEarlierAsync();
+        if (atEnd) MarkDisplayedMessagesRead(atLatest: true);
     }
 
     void RecordNewMessages(IEnumerable<ChatMessageViewModel> messages)
@@ -309,19 +314,41 @@ public partial class ChatPage
     void ConfirmLatestMessagesDisplayed(int firstVisibleItemIndex)
     {
         if (!IsMessageListPresented) return;
-        latestScrollRevision = null;
-        explicitBottomScrollRevision = null;
-        firstVisibleIndex = Math.Max(0, firstVisibleItemIndex);
-        followLatest = true;
 #if WINDOWS
         UpdateScrollLayout();
 #endif
-        ClearNewMessageHint();
-        NotifyScrollState();
-        MarkDisplayedMessagesRead(atLatest: true);
+        UpdateVisibleMessages(firstVisibleItemIndex, Messages.Count - 1, atEnd: true);
     }
 
-    bool IsLastMessageVisible()
+    bool IsInMessageViewport(VisualElement view)
+    {
+        if (!isVisible || !IsMessageListPresented || IsChatContentCovered || !view.IsLoaded || !view.IsVisible
+            || view.Width <= 0 || view.Height <= 0) return false;
+#if ANDROID
+        if (view.Handler?.PlatformView is not Android.Views.View row || messageList.Handler?.PlatformView is not Android.Views.View list)
+            return false;
+        using Android.Graphics.Rect bounds = new();
+        using Android.Graphics.Rect item = new();
+        return list.GetGlobalVisibleRect(bounds) && row.GetGlobalVisibleRect(item)
+            && Android.Graphics.Rect.Intersects(bounds, item);
+#elif IOS || MACCATALYST
+        return view.Handler?.PlatformView is UIKit.UIView row && messageList.NativeList is { } list
+            && row.Window is not null && ReferenceEquals(row.Window, list.Window)
+            && row.ConvertRectToView(row.Bounds, list).IntersectsWith(list.Bounds);
+#elif WINDOWS
+        // The scroll viewport can resize before the outer ListView reports its new height.
+        if (view.Handler?.PlatformView is not Microsoft.UI.Xaml.FrameworkElement row
+            || messageList.Handler?.PlatformView is not NativeListView list
+            || FindNativeScrollViewer(list) is not { ViewportHeight: > 0 } scroll
+            || row.XamlRoot is null || !ReferenceEquals(row.XamlRoot, scroll.XamlRoot)) return false;
+        var bounds = row.TransformToVisual(scroll).TransformBounds(new(0, 0, row.ActualWidth, row.ActualHeight));
+        return bounds.Top < scroll.ViewportHeight && bounds.Bottom > 0 && bounds.Left < scroll.ViewportWidth && bounds.Right > 0;
+#else
+        return false;
+#endif
+    }
+
+    bool IsLastMessageVisible(bool requireBubble = false)
     {
         if (!IsMessageListPresented || !messageList.IsLoaded || Messages.Count == 0) return false;
 #if ANDROID
@@ -335,14 +362,24 @@ public partial class ChatPage
         // A prepend can change the adapter indexes before the visible rows are laid out again.
         for (int i = 0; i < list.ChildCount; i++)
         {
-            if (list.GetChildAt(i) is { IsShown: true, Alpha: > 0 } row
-                && list.GetChildViewHolder(row) is TemplatedItemViewHolder { View.BindingContext: ChatMessageViewModel message }
-                && IsSameMessage(message, latest) && row.GetGlobalVisibleRect(bounds)
-                && Android.Graphics.Rect.Intersects(viewport, bounds))
-                return true;
+            if (list.GetChildAt(i) is not { IsShown: true, Alpha: > 0 } row
+                || list.GetChildViewHolder(row) is not TemplatedItemViewHolder { View: { BindingContext: ChatMessageViewModel message } item }
+                || !IsSameMessage(message, latest)) continue;
+            var view = requireBubble ? item.FindByName<Border>("MessageBubble")?.Handler?.PlatformView as Android.Views.View : row;
+            if (view?.GetGlobalVisibleRect(bounds) == true && Android.Graphics.Rect.Intersects(viewport, bounds)) return true;
         }
         return false;
 #else
+        if (requireBubble)
+        {
+            foreach (var child in ((IVisualTreeElement)messageList).GetVisualChildren())
+            {
+                if (child is View item && ReferenceEquals(item.BindingContext, Messages[^1])
+                    && item.FindByName<Border>("MessageBubble") is { } bubble && IsInMessageViewport(bubble))
+                    return true;
+            }
+            return false;
+        }
         var (first, last) = GetVisibleMessageRange();
         int latest = Messages.Count - 1;
         return first >= 0 && first <= latest && latest <= last;
@@ -385,8 +422,9 @@ public partial class ChatPage
         return messageList.Handler?.PlatformView is AndroidX.RecyclerView.Widget.RecyclerView { IsLaidOut: true, Height: > 0 } list
             && !list.CanScrollVertically(1);
 #elif IOS || MACCATALYST
+        // Fractional UIKit offsets can round a one-point gap slightly above 1.
         return messageList.NativeList is { } list && list.Bounds.Height > 0
-            && GetLatestMessageOffset(list) - (double)list.ContentOffset.Y <= 1;
+            && GetLatestMessageOffset(list) - (double)list.ContentOffset.Y <= 1 + 1e-6;
 #else
         return true;
 #endif
