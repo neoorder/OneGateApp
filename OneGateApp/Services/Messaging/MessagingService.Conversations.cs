@@ -55,7 +55,17 @@ public sealed partial class MessagingService
                         }
             }
 
-            var failedPreviews = await GetConversationSendErrorsAsync(summaries, operation.Token);
+            Dictionary<string, MessageSendState> failedPreviews;
+            try
+            {
+                failedPreviews = await GetConversationSendErrorsAsync(summaries, operation.Token);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException && !operation.IsCancellationRequested)
+            {
+                // Send failure indicators are optional. Keep the conversation list usable.
+                System.Diagnostics.Debug.WriteLine(ex);
+                failedPreviews = [];
+            }
 
             // Messages not yet committed to SDK history must also appear when returning from chat.
             lock (pendingLock)
