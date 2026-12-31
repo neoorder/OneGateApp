@@ -191,6 +191,25 @@ public partial class HomePage
 
     void OnConversationsRetryClicked(object? sender, EventArgs e) => LoadChatState();
 
+#if ANDROID
+    // Home can be tappable while Shell is still popping the previous page.
+    TaskCompletionSource<bool>? returningToHome;
+
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        returningToHome?.TrySetResult(false);
+        returningToHome = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        base.OnNavigatedFrom(args);
+    }
+
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        returningToHome?.TrySetResult(true);
+        returningToHome = null;
+    }
+#endif
+
     async Task OpenConversationAsync(ChatConversationViewModel conversation)
     {
         var wallet = walletProvider.GetWallet();
@@ -203,6 +222,9 @@ public partial class HomePage
         conversationSearch.Unfocus();
         try
         {
+#if ANDROID
+            if (returningToHome is { } navigation && (!await navigation.Task || !IsCurrent())) return;
+#endif
             await Shell.Current.GoToAsync("chat", new ShellNavigationQueryParameters { ["address"] = conversation.Address });
         }
         catch (Exception ex) { if (IsCurrent()) ConversationsError = ex.Message; }

@@ -8,14 +8,20 @@ public partial class ChatPage
 
     async void MarkDisplayedMessagesRead(bool atLatest = false)
     {
-        if (translationLayoutPending) return;
+        if (translationLayoutPending || !IsMessageListPresented || !HasLoaded || IsChatContentCovered
+            || !followLatest || localAccountId is not { } accountId) return;
         var wallet = walletProvider.GetWallet();
-        string? accountId = localAccountId;
         string address = Address;
         bool IsCurrent() => !switchingConversation && IsCurrentMessageContext(wallet, accountId, address);
-        if (!IsMessageListPresented || !HasLoaded || IsChatContentCovered || !followLatest || accountId is null || !IsCurrent()) return;
+        if (!IsCurrent()) return;
         // Only a confirmed viewport can advance this boundary; loading and write completion cannot.
-        if (atLatest) lastDisplayedSequence = LastSavedSequence ?? 0;
+        if (atLatest)
+        {
+            long latest = LastSavedSequence ?? 0;
+            // At the bottom, only the timestamp or padding of the last row may be visible.
+            if (latest > lastDisplayedSequence && !IsLastMessageVisible(requireBubble: true)) return;
+            lastDisplayedSequence = latest;
+        }
         long sequence = lastDisplayedSequence;
         if (IsLoading || readCancellation is not null || sequence <= lastReadSequence) return;
 

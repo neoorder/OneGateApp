@@ -42,7 +42,7 @@ public partial class ChatPage
         message.PropertyChanged -= OnSendFailureMessageChanged;
         SendFailureMessage = null;
         NotifySendFailureDetails();
-        if (resumeChat) MarkDisplayedMessagesRead();
+        if (resumeChat) QueueLatestMessageScroll();
         return true;
     }
 
@@ -75,6 +75,7 @@ public partial class ChatPage
             RefreshPendingMessages();
         }
         catch (Exception ex) { SendErrorText = ex.Message; }
+        QueueLatestMessageScroll();
     }
 
     void OnResendSendFailureClicked(object? sender, EventArgs e)

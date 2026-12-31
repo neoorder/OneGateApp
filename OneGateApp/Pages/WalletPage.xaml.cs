@@ -37,14 +37,41 @@ public partial class WalletPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (this.ShouldRefresh())
+        LoadingService.LoadFinished += RefreshIfNeeded;
+        RefreshIfNeeded();
+    }
+
+    protected override void OnDisappearing()
+    {
+        LoadingService.LoadFinished -= RefreshIfNeeded;
+        base.OnDisappearing();
+    }
+
+    void RefreshIfNeeded()
+    {
+        // ShouldRefresh consumes the flag, so only check it when a load can start.
+        if (!LoadingService.IsLoading && this.ShouldRefresh())
             LoadingService.BeginLoad();
     }
 
     async void OnToggleShowBalance(object? sender, EventArgs e)
     {
-        ShowBalance = !ShowBalance;
-        await dbContext.Settings.PutAsync("wallet/showBalance", ShowBalance);
+        if (sender is not Button { IsEnabled: true } toggle) return;
+        toggle.IsEnabled = false;
+        try
+        {
+            bool show = !ShowBalance;
+            await dbContext.Settings.PutAsync("wallet/showBalance", show);
+            ShowBalance = show;
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+        }
+        finally
+        {
+            toggle.IsEnabled = true;
+        }
     }
 
     Task RefreshWallet()
