@@ -7,7 +7,6 @@
   <ItemGroup>
     <!-- Direct package dependencies. -->
     <PackageVersion Include="CommunityToolkit.Maui" Version="18.0.0" />
-    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
     <PackageVersion Include="Meshline.Sdk" Version="1.8.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />

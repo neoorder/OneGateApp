@@ -8,17 +8,6 @@ public sealed partial class RawResourceTests
     [GeneratedRegex("^0x[0-9a-fA-F]{40}$", RegexOptions.CultureInvariant)]
     private static partial Regex UInt160HashPattern();
 
-    [Theory]
-    [InlineData("protocol.json")]
-    [InlineData("tokens.json")]
-    [InlineData("nft.json")]
-    public void RawJsonResourcesAreValidJson(string fileName)
-    {
-        using JsonDocument document = LoadRawJson(fileName);
-
-        Assert.NotEqual(JsonValueKind.Undefined, document.RootElement.ValueKind);
-    }
-
     [Fact]
     public void ProtocolResourceContainsExpectedNeoMainnetConfiguration()
     {
@@ -35,7 +24,7 @@ public sealed partial class RawResourceTests
     [Theory]
     [InlineData("tokens.json", true)]
     [InlineData("nft.json", false)]
-    public void TokenCatalogEntriesHaveRequiredFields(string fileName, bool requiresDecimals)
+    public void TokenCatalogEntriesHaveRequiredFieldsAndUniqueHashes(string fileName, bool requiresDecimals)
     {
         using JsonDocument document = LoadRawJson(fileName);
         JsonElement catalog = document.RootElement;
@@ -43,6 +32,7 @@ public sealed partial class RawResourceTests
         Assert.Equal(JsonValueKind.Array, catalog.ValueKind);
         Assert.True(catalog.GetArrayLength() > 0);
 
+        var hashes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (JsonElement token in catalog.EnumerateArray())
         {
             string hash = token.GetProperty("hash").GetString()!;
@@ -50,6 +40,7 @@ public sealed partial class RawResourceTests
             string symbol = token.GetProperty("symbol").GetString()!;
 
             Assert.Matches(UInt160HashPattern(), hash);
+            Assert.True(hashes.Add(hash), $"{fileName} contains duplicate contract hash '{hash}'.");
             Assert.False(string.IsNullOrWhiteSpace(name));
             Assert.False(string.IsNullOrWhiteSpace(symbol));
 
@@ -63,7 +54,7 @@ public sealed partial class RawResourceTests
 
     static JsonDocument LoadRawJson(string fileName)
     {
-        string path = Path.Combine(TestPaths.RepositoryRoot, "OneGateApp", "Resources", "Raw", fileName);
+        string path = Path.Combine(AppContext.BaseDirectory, "Resources", fileName);
         return JsonDocument.Parse(File.ReadAllText(path));
     }
 }

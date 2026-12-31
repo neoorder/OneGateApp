@@ -7,7 +7,7 @@ public sealed class ResourceParityTests
     [Fact]
     public void LocalizedStringResourcesExposeSameKeysAsNeutralResource()
     {
-        string resourceDirectory = Path.Combine(TestPaths.RepositoryRoot, "OneGateApp", "Properties");
+        string resourceDirectory = Path.Combine(AppContext.BaseDirectory, "Resources");
         string neutralPath = Path.Combine(resourceDirectory, "Strings.resx");
         string[] localizedPaths = Directory.GetFiles(resourceDirectory, "Strings.*.resx");
 
@@ -27,11 +27,13 @@ public sealed class ResourceParityTests
 
     static SortedSet<string> LoadResourceKeys(string path)
     {
-        XDocument document = XDocument.Load(path);
-        IEnumerable<string> keys = document.Root!
-            .Elements("data")
-            .Select(element => element.Attribute("name")?.Value)
-            .Where(name => !string.IsNullOrWhiteSpace(name))!;
-        return new SortedSet<string>(keys, StringComparer.Ordinal);
+        var keys = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var element in XDocument.Load(path).Root!.Elements("data"))
+        {
+            string? key = (string?)element.Attribute("name");
+            Assert.False(string.IsNullOrWhiteSpace(key), $"{Path.GetFileName(path)} contains an unnamed resource.");
+            Assert.True(keys.Add(key), $"{Path.GetFileName(path)} contains duplicate resource key '{key}'.");
+        }
+        return keys;
     }
 }
