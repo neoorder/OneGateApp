@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Globaal zoeken</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Zoekresultaten voor {0} konden niet worden geladen. Zoek opnieuw.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Recent gebruikt</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Recent geopend op dit apparaat</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>WebView-update vereist</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>De WebView op je apparaat mist een functie die nodig is om deze DApp met OneGate te verbinden. Werk WebView of Chrome bij en start OneGate opnieuw.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>DApp sluiten</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Open Google Play of de appwinkel van je apparaat, werk de WebView-provider (Android System WebView of Chrome) bij en start OneGate opnieuw.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Deze DApp is niet beschikbaar op het huidige platform.</value>
@@ -1114,11 +1129,8 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
   <data name="PasswordStatus" xml:space="preserve">
     <value>Wachtwoord</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Privacymodus</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Verberg saldo’s in walletschermen wanneer u in het openbaar bent of uw scherm deelt.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Saldo’s tonen of verbergen</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Controleren</value>
@@ -1142,7 +1154,7 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
     <value>Beveiligingscentrum</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Controleer walletbescherming, apparaatgoedkeuring, netwerkstatus, privacymodus en afhandeling van dApp-verzoeken.</value>
+    <value>Controleer walletbescherming, apparaatgoedkeuring, netwerkstatus en afhandeling van dApp-verzoeken.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Walletbescherming in één oogopslag</value>
@@ -1325,6 +1337,9 @@ Adres: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>De chatgeschiedenis is nog niet volledig geladen. Sommige berichten worden mogelijk nog niet weergegeven.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>De chatidentiteit van dit apparaat kan niet worden geverifieerd.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>De chatgeschiedenis kan niet worden gelezen of opgeslagen.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Kan de gesprekslijst niet laden</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Chatgeschiedenis kan niet worden geladen</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Eerdere berichten kunnen niet worden geladen</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Berichtverificatie is mislukt. Sommige berichten kunnen momenteel niet worden weergegeven.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Eerdere berichten laden</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Nog geen chatgeschiedenis</value></data>

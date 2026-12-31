@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Recherche globale</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Impossible de charger les résultats pour « {0} ». Relancez la recherche.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Utilisé récemment</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Récemment ouverte sur cet appareil</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>Mise à jour de WebView requise</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>Le WebView de votre appareil ne dispose pas d’une fonction nécessaire pour connecter cette DApp à OneGate. Mettez à jour WebView ou Chrome, puis redémarrez OneGate.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Fermer la DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Ouvrez Google Play ou la boutique d’applications de votre appareil, mettez à jour le fournisseur WebView (Android System WebView ou Chrome), puis redémarrez OneGate.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Cette DApp n’est pas disponible sur la plateforme actuelle.</value>
@@ -1114,11 +1129,8 @@ Il est recommandé de conserver séparément la clé NEP-2 et le mot de passe, e
   <data name="PasswordStatus" xml:space="preserve">
     <value>Mot de passe</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Mode confidentialité</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Masquez les soldes dans les écrans du portefeuille lorsque vous êtes en public ou partagez votre écran.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Afficher ou masquer les soldes</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Examiner</value>
@@ -1142,7 +1154,7 @@ Il est recommandé de conserver séparément la clé NEP-2 et le mot de passe, e
     <value>Centre de sécurité</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Vérifiez la protection du portefeuille, l’approbation de l’appareil, l’état du réseau, le mode confidentialité et le traitement des demandes dApp.</value>
+    <value>Vérifiez la protection du portefeuille, l’approbation de l’appareil, l’état du réseau et le traitement des demandes dApp.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Protection du portefeuille en un coup d’œil</value>
@@ -1325,6 +1337,9 @@ Adresse : {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>L’historique de discussion n’est pas entièrement chargé. Certains messages ne sont peut-être pas encore affichés.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Impossible de vérifier l’identité de chat de cet appareil.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Impossible de lire ou d’enregistrer l’historique de discussion.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Impossible de charger la liste des conversations</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Impossible de charger l’historique de discussion</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Impossible de charger les messages précédents</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>La vérification des messages a échoué. Certains messages ne peuvent pas être affichés pour le moment.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Charger les messages précédents</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Aucun historique de discussion pour le moment</value></data>

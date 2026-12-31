@@ -7,6 +7,7 @@ using Neo.Wallets;
 using NeoOrder.OneGate.Controls.Handlers;
 using NeoOrder.OneGate.Controls.Views;
 using NeoOrder.OneGate.Data;
+using NeoOrder.OneGate.Models;
 using NeoOrder.OneGate.Resources;
 using NeoOrder.OneGate.Services;
 using NeoOrder.OneGate.Services.Messaging;
@@ -50,7 +51,10 @@ public static class MauiProgram
             {
                 Controls.Handlers.Border.ConfigureHandlers();
                 handlers.AddHandler<BridgeWebView, BridgeWebViewHandler>();
-#if ANDROID || IOS || MACCATALYST
+#if WINDOWS
+                // Chat positions messages and tracks visible rows through WinUI's ListViewBase.
+                handlers.AddHandler<ChatMessageList, Microsoft.Maui.Controls.Handlers.Items.CollectionViewHandler>();
+#elif ANDROID || IOS || MACCATALYST
                 handlers.AddHandler<AppShell, OneGateShellRenderer>();
                 handlers.AddHandler<ChatEditor, ChatEditorHandler>();
 #endif
@@ -124,6 +128,7 @@ public static class MauiProgram
             options.UseSqlite($"Filename={SharedOptions.CacheDbPath};Pooling=False");
             options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
         });
+        builder.Services.AddSingleton<CachedCollection<DApp>>();
         builder.Services.AddSingleton(sp =>
         {
             using var stream = EmbeddedResource.Open("protocol.json");

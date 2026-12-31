@@ -10,6 +10,12 @@ public partial class ChatPage
 {
     void OnMessageBubbleLoaded(object? sender, EventArgs e)
     {
+#if !ANDROID
+        // A short conversation can reach the bottom before the new bubble loads, without another scroll event.
+        if (IsMessageListPresented && followLatest && sender is BindableObject item && Messages.Count > 0
+            && ReferenceEquals(item.BindingContext, Messages[^1]) && IsAtLatestMessage(GetVisibleMessageRange().Last))
+            MarkDisplayedMessagesRead(atLatest: true);
+#endif
 #if WINDOWS || MACCATALYST
         if (sender is Microsoft.Maui.Controls.Border bubble && FlyoutBase.GetContextFlyout(bubble) is null)
         {

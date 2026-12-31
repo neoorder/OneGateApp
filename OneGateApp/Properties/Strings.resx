@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Global Search</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Couldn’t load search results ({0}). Search again.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Recently used</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Recently opened on this device</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>WebView update required</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>This DApp needs a newer WebView to connect to your wallet. Update Android System WebView or Chrome, then restart OneGate.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Close DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Open Google Play or your device’s app store and update your WebView provider (Android System WebView or Chrome), then restart OneGate.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>This DApp is not available on the current platform.</value>
@@ -1116,11 +1131,8 @@ It is recommended to store the NEP-2 key and password separately and back them u
   <data name="PasswordStatus" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Privacy mode</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Hide balances in wallet screens when you are in public or sharing your screen.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Show or hide balances</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Review</value>
@@ -1144,7 +1156,7 @@ It is recommended to store the NEP-2 key and password separately and back them u
     <value>Security Center</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Review wallet protection, device approval, network status, privacy mode, and dApp request handling.</value>
+    <value>Review wallet protection, device approval, network status, and dApp request handling.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Wallet protection at a glance</value>
@@ -1327,6 +1339,9 @@ Address: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Chat history has not finished loading. Some messages may not be shown yet.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Unable to verify this device's chat identity.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Unable to read or save chat history.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Unable to load the conversation list</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Unable to load chat history</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Unable to load earlier messages</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Message verification failed. Some messages cannot be displayed at the moment.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Load earlier messages</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>No chat history yet</value></data>

@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Ricerca globale</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>Impossibile caricare i risultati per {0}. Ripeti la ricerca.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Usato di recente</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Aperta di recente su questo dispositivo</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>Aggiornamento WebView necessario</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>Il WebView del dispositivo non dispone di una funzione necessaria per collegare questa DApp a OneGate. Aggiorna WebView o Chrome, quindi riavvia OneGate.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>Chiudi DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Apri Google Play o lo store del dispositivo, aggiorna il provider WebView (Android System WebView o Chrome), quindi riavvia OneGate.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Questa DApp non è disponibile sulla piattaforma attuale.</value>
@@ -1114,11 +1129,8 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
   <data name="PasswordStatus" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Modalità privacy</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Nasconde i saldi nelle schermate del portafoglio quando sei in pubblico o condividi lo schermo.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Mostra o nascondi i saldi</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Rivedi</value>
@@ -1142,7 +1154,7 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
     <value>Centro sicurezza</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Rivedi protezione del portafoglio, approvazione del dispositivo, stato della rete, modalità privacy e gestione delle richieste dApp.</value>
+    <value>Rivedi protezione del portafoglio, approvazione del dispositivo, stato della rete e gestione delle richieste dApp.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Protezione del portafoglio a colpo d’occhio</value>
@@ -1325,6 +1337,9 @@ Indirizzo: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Il caricamento della cronologia della chat non è completo. Alcuni messaggi potrebbero non essere ancora visualizzati.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Impossibile verificare l’identità di chat di questo dispositivo.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Impossibile leggere o salvare la cronologia della chat.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Impossibile caricare l’elenco delle conversazioni</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Impossibile caricare la cronologia della chat</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Impossibile caricare i messaggi precedenti</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Verifica dei messaggi non riuscita. Alcuni messaggi non possono essere visualizzati al momento.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Carica messaggi precedenti</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Nessuna cronologia della chat</value></data>

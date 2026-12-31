@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>Genel arama</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>{0} için arama sonuçları yüklenemedi. Tekrar arayın.</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>Son kullanılan</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>Bu cihazda yakın zamanda açıldı</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>WebView güncellemesi gerekli</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>Cihazınızın WebView bileşeninde bu DApp'i OneGate'e bağlamak için gereken bir özellik eksik. WebView veya Chrome'u güncelleyin, ardından OneGate'i yeniden başlatın.</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>DApp'i kapat</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>Google Play'i veya cihazınızın uygulama mağazasını açın, WebView sağlayıcısını (Android System WebView veya Chrome) güncelleyin, ardından OneGate'i yeniden başlatın.</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>Bu DApp mevcut platformda kullanılamıyor.</value>
@@ -1114,11 +1129,8 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
   <data name="PasswordStatus" xml:space="preserve">
     <value>Parola</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Gizlilik modu</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Herkese açık bir yerdeyken veya ekranınızı paylaşırken cüzdan ekranlarında bakiyeleri gizleyin.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Bakiyeleri göster veya gizle</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>İncele</value>
@@ -1142,7 +1154,7 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
     <value>Güvenlik Merkezi</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Cüzdan korumasını, cihaz onayını, ağ durumunu, gizlilik modunu ve dApp istek işleme durumunu inceleyin.</value>
+    <value>Cüzdan korumasını, cihaz onayını, ağ durumunu ve dApp istek işleme durumunu inceleyin.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Cüzdan korumasına hızlı bakış</value>
@@ -1325,6 +1337,9 @@ Adres: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Sohbet geçmişi tamamen yüklenemedi. Bazı mesajlar henüz görünmüyor olabilir.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Bu cihazın sohbet kimliği doğrulanamıyor.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Sohbet geçmişi okunamıyor veya kaydedilemiyor.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Sohbet listesi yüklenemedi</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Sohbet geçmişi yüklenemedi</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Daha eski mesajlar yüklenemedi</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Mesaj doğrulaması başarısız oldu. Bazı mesajlar şu anda görüntülenemiyor.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Daha eski mesajları yükle</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Henüz sohbet geçmişi yok</value></data>

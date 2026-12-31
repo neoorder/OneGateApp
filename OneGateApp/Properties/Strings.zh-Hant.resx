@@ -123,6 +123,9 @@
   <data name="GlobalSearch" xml:space="preserve">
     <value>全域搜尋</value>
   </data>
+  <data name="GlobalSearchLoadFailed" xml:space="preserve">
+    <value>{0}清單載入失敗，請重新搜尋。</value>
+  </data>
   <data name="GlobalSearchRecentlyUsed" xml:space="preserve">
     <value>最近使用</value>
   </data>
@@ -269,6 +272,18 @@
   </data>
   <data name="DAppRecentlyOpened" xml:space="preserve">
     <value>最近在這台裝置上開啟過</value>
+  </data>
+  <data name="WebViewUpdateRequired" xml:space="preserve">
+    <value>需要更新 WebView</value>
+  </data>
+  <data name="WebViewUpdateRequiredText" xml:space="preserve">
+    <value>目前的 WebView 不支援錢包連線。請更新 Android System WebView 或 Chrome，然後重新啟動 OneGate。</value>
+  </data>
+  <data name="CloseDApp" xml:space="preserve">
+    <value>關閉 DApp</value>
+  </data>
+  <data name="WebViewUpdateOpenFailed" xml:space="preserve">
+    <value>請開啟 Google Play 或裝置的應用程式商店，更新 WebView 提供程式（Android System WebView 或 Chrome），然後重新啟動 OneGate。</value>
   </data>
   <data name="DAppUnavailableOnCurrentPlatform" xml:space="preserve">
     <value>此 DApp 無法在目前平台使用。</value>
@@ -1116,11 +1131,8 @@
   <data name="PasswordStatus" xml:space="preserve">
     <value>密碼</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>隱私模式</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>在公共場合或分享螢幕時隱藏錢包餘額。</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>顯示或隱藏餘額</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>查看</value>
@@ -1144,7 +1156,7 @@
     <value>安全中心</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>集中查看錢包保護、裝置授權、網路狀態、隱私模式和 dApp 請求處理。</value>
+    <value>集中查看錢包保護、裝置授權、網路狀態和 dApp 請求處理。</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>錢包保護概覽</value>
@@ -1327,6 +1339,9 @@
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>聊天記錄載入未完成，部分訊息可能尚未顯示。</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>無法驗證此裝置的聊天身分。</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>無法讀取或儲存聊天記錄。</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>無法載入對話列表</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>無法載入聊天記錄</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>無法載入更早的訊息</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>訊息驗證失敗，部分訊息暫時無法顯示。</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>載入更早訊息</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>暫無聊天記錄</value></data>
