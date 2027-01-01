@@ -296,8 +296,7 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
             else
                 tx.SystemFee = result.GasConsumed;
             tx.NetworkFee = await CalculateNetworkFee(tx);
-            if (feeWitness is not null)
-                tx.Witnesses = [.. witnesses.Select(p => p == feeWitness ? Witness.Empty : p)];
+            feeWitness?.VerificationScript = default;
             if (options?.ValidUntilBlock.HasValue == true)
                 tx.ValidUntilBlock = options.ValidUntilBlock.Value;
             else
