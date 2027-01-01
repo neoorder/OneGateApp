@@ -19,13 +19,19 @@ public static partial class TranslationLanguages
 
     public static string? Match(string requested, IEnumerable<string> supported)
     {
-        string normalized = Normalize(requested);
         var languages = supported.ToArray();
-        var exact = languages.FirstOrDefault(language => Normalize(language).Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        // Apple can offer both zh-HK and zh-TW, which normalize to the same script.
+        string tag = requested.Replace('_', '-');
+        var exact = languages.FirstOrDefault(language => language.Replace('_', '-').Equals(tag, StringComparison.OrdinalIgnoreCase));
         if (exact is not null) return exact;
-        string root = normalized.Split('-')[0];
+
+        string normalized = Normalize(tag);
+        var equivalent = languages.FirstOrDefault(language => Normalize(language).Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        if (equivalent is not null) return equivalent;
+        var parts = normalized.Split('-');
+        string root = parts[0];
         // Never silently replace a requested script (notably Traditional Chinese).
-        string? script = normalized.Split('-').Skip(1).FirstOrDefault(part => part.Length == 4);
+        string? script = parts.Skip(1).FirstOrDefault(part => part.Length == 4);
         return languages.FirstOrDefault(language => Normalize(language).Equals(
             script is null ? root : root + "-" + script, StringComparison.OrdinalIgnoreCase));
     }
