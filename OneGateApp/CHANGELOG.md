@@ -8,6 +8,40 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 Version ranges follow maintainer-approved commit boundaries, and each version
 date is the date of its final commit. Later changes are listed under Unreleased.
 
+## 2.2.1 - 2027-01-02
+
+### Added
+
+- Added a transfer shortcut in chat that fills in the recipient's address.
+
+### Changed
+
+- Chat history now appears while send statuses and reply previews are still loading.
+- Android now prompts you to update WebView when it lacks features required to open a DApp.
+- When DApp reports or feedback hit a rate limit, OneGate now shows the server's suggested wait time if available.
+
+### Fixed
+
+- Prevented token and NFT transfers from appearing successful when the contract returns false.
+- Fixed transaction confirmation after temporary network failures and kept payment status in the originating window.
+- Kept transaction details and actions accessible in small windows.
+- Prevented duplicate submissions while a request is in progress.
+- Fixed stale wallet balances when prices are unavailable and kept hidden assets in sync across wallet views.
+- Fixed word deselection during recovery phrase verification.
+- Fixed a freeze when opening the home screen after creating a wallet on Mac.
+- Fixed unread counts getting cut off in the sidebar on Mac and iPad.
+- Canceling biometric authentication on Android now rejects the authorization request.
+- Fixed crashes when updating unread badges on iPhone and when replying to or leaving a chat on Android.
+- Fixed chat display issues and unexpected scrolling when opening a conversation or loading earlier messages.
+- Fixed chats being marked as read before the latest message was visible and notifications lingering after it was read.
+- Fixed issues opening chats from notifications. Taps are ignored if the sender or recipient is missing or invalid.
+- Applied content preferences to global search and kept other results visible when one category fails to load.
+- Fixed manual refreshes on Home and in the gaming hub and kept news items with identical publication times.
+- Fixed QR scanner startup and chat translation settings initialization.
+- Fixed issues saving app update check results and retry times.
+- Fixed dAPI block and transaction responses, error reporting, and cross-wallet signing with `makeTransaction`.
+- Canceled pending remote debugger connections when access is revoked.
+
 ## 2.2.0 - 2026-12-24
 
 ### Added

@@ -9,7 +9,7 @@
 	xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
 	IgnorableNamespaces="uap uap3 rescap com desktop">
 
-	<Identity Name="TheNeoOrder.OneGate" Publisher="CN=5BD5D113-749C-4C46-955E-05EDC4C2B266" Version="2.0.0.0" />
+	<Identity Name="TheNeoOrder.OneGate" Publisher="CN=5BD5D113-749C-4C46-955E-05EDC4C2B266" Version="2.2.1.0" />
 
 	<mp:PhoneIdentity PhoneProductId="61ceeb24-bdfa-49dc-a9c1-f50a41ae4912" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
