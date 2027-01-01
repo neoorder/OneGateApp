@@ -41,7 +41,16 @@ public sealed partial class Badge : Border
 
     void UpdateCount()
     {
+#if IOS || MACCATALYST
+        string? previous = label.Text;
+#endif
         label.Text = FormatCount(Count);
         IsVisible = Count > 0;
+#if IOS || MACCATALYST
+        // The Shell flyout can measure the row before UIKit receives the new text.
+        if (BindingContext is BaseShellItem && previous is not null
+            && label.Text is { } current && previous.Length != current.Length)
+            InvalidateMeasure();
+#endif
     }
 }
