@@ -97,12 +97,13 @@ public sealed class PushNavigationService(MessagingService messaging)
 
     static Target? Parse(IReadOnlyDictionary<string, string> values)
     {
-        string Read(string key) => values.TryGetValue(key, out string? value) ? value : "";
+        string Read(string key) => values.GetValueOrDefault(key) ?? "";
         if (Read("og_v") != "1" || !NetworkContext.TryParse(Read("og_network"), out var network)) return null;
         string account = Read("og_to"), sender = Read("og_from"), device = Read("og_device"), message = Read("og_message");
+        // AccountAdapter throws for missing or unsupported namespaces.
+        string prefix = $"neo:{network.Reference}:";
+        if (!account.StartsWith(prefix, StringComparison.Ordinal) || !sender.StartsWith(prefix, StringComparison.Ordinal)) return null;
         if (AccountAdapter.ValidateAccountId(account) is not null || AccountAdapter.ValidateAccountId(sender) is not null
-            || !account.StartsWith($"neo:{network.Reference}:", StringComparison.Ordinal)
-            || !sender.StartsWith($"neo:{network.Reference}:", StringComparison.Ordinal)
             || Identifiers.ValidateDeviceId(device) is not null || Identifiers.ValidateMessageId(message) is not null) return null;
         string kind = Read("og_kind") is "direct" ? "direct" : "other";
         return new(network.ToString(), account, device, sender, message, kind);

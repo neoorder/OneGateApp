@@ -114,11 +114,12 @@ Build each affected target and test UI and platform integrations on a device or 
   of the chat as the keyboard opens. It should stay visible, arrive once and leave no draft after restart.
   In short chats, visible replies should be marked read without scrolling. Replies behind an overlay
   should stay unread until visible. Check unread badges and reopen the chat to verify its history.
-- **Notifications** — Check permissions, both preference levels, foreground and background delivery,
-  blocked contacts, duplicate delivery, and taps after switching accounts. On each platform, verify
-  that opening a conversation or marking it as read from the list dismisses only the corresponding
-  notifications. Test remote and local notifications separately where both are supported.
-  On Windows, verify activation with the installed MSIX.
+- **Notifications** — Test local and remote delivery separately where supported. Check permissions,
+  both preference levels, foreground and background delivery, blocked contacts, duplicates, and taps
+  after switching accounts. If the sender or recipient is missing or invalid, tapping the notification
+  must neither open a chat nor override an earlier tap while the wallet loads. Opening a chat or marking
+  it as read from the list should dismiss only its notifications. On Windows, verify activation with
+  the installed MSIX.
 - **Translation** — Keep translation on device. Exclude input, results, and native errors from logs and storage.
   Test model download consent, cancellation, network restrictions, offline use, and full-text copying.
   Preserve Google's [attribution](https://cloud.google.com/translate/attribution) in Android translation
