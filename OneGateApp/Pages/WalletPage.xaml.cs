@@ -23,7 +23,7 @@ public partial class WalletPage : ContentPage
     public IReadOnlyList<NFT>? NFTs { get; set { field = value; OnPropertyChanged(); } }
     public string TotalValuation { get; set { field = value; OnPropertyChanged(); } } = "N/A";
 
-    public WalletPage(ApplicationDbContext dbContext, IWalletProvider walletProvider, TokenManager tokenManager)
+    public WalletPage(ApplicationDbContext dbContext, IWalletProvider walletProvider, TokenManager tokenManager, TransactionHistoryDataSource transactionHistoryDataSource)
     {
         this.LoadingService = new(RefreshWallet, LoadAssetsAsync, LoadNFTsAsync);
         this.dbContext = dbContext;
@@ -31,6 +31,7 @@ public partial class WalletPage : ContentPage
         Wallet = walletProvider.GetWallet()!;
         ShowBalance = dbContext.Settings.Get<bool>("wallet/showBalance");
         InitializeComponent();
+        Appearing += (_, _) => transactionHistoryDataSource.PrefetchTransfers(ScriptHash.ToString(), DefaultAccount.Address);
         LoadingService.BeginLoad();
     }
 
