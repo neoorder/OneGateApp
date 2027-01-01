@@ -173,12 +173,15 @@ public partial class ScanPage : ContentPage, IQueryAttributable
                 if (await ProcessTextAsync(result)) return;
             }
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
         }
         if (IsCurrentScanPage)
         {
-            string errorMessage = string.Format(Strings.ErrorMessageUnsupportedQRCode, result);
+            // A pairing URI contains a secret and must never be echoed in the alert.
+            string errorMessage = result.StartsWith(PairingInvitation.Scheme + ":", StringComparison.OrdinalIgnoreCase)
+                ? Strings.OperationFailed
+                : string.Format(Strings.ErrorMessageUnsupportedQRCode, result);
             await DisplayAlertAsync(null, errorMessage, Strings.OK);
         }
     }
@@ -203,7 +206,7 @@ public partial class ScanPage : ContentPage, IQueryAttributable
             string.Format(Strings.RemoteDebugPairingPrompt, invitation.DebuggerName ?? "Remote debugger", Convert.ToHexString(invitation.DebuggerPublicKey)[..16]),
             Strings.Authorize,
             Strings.Cancel);
-        if (!confirmed) return false;
+        if (!confirmed) return true;
 #if ANDROID
         if (OperatingSystem.IsAndroidVersionAtLeast(37) &&
             await Permissions.RequestAsync<Platforms.Android.LocalNetworkPermission>() != PermissionStatus.Granted)

@@ -81,11 +81,9 @@ public sealed class RemoteDebugService : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(invitation);
         invitation.Validate();
-        await EnsureInitializedAsync();
-        if (!developerModeEnabled)
-            throw new InvalidOperationException("Developer mode must be enabled before pairing a remote debugger.");
         try
         {
+            await EnsureInitializedAsync();
             await ConnectAsync(invitation, null);
         }
         finally
@@ -282,7 +280,11 @@ public sealed class RemoteDebugService : IAsyncDisposable
         try
         {
             ThrowIfClosing();
-            if (!developerModeEnabled) return;
+            if (!developerModeEnabled)
+            {
+                if (invitation is null) return;
+                throw new OperationCanceledException();
+            }
 #if ANDROID
             if (invitation is not null && OperatingSystem.IsAndroidVersionAtLeast(37))
                 await StartDiscoveryAsync();
