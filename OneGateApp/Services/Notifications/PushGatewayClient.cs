@@ -81,20 +81,31 @@ public sealed class PushGatewayClient(HttpClient http, PushGatewayOptions option
             using var response = await http.PostAsync(options.Endpoint, content, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                string code = "http_" + (int)response.StatusCode;
+                PushGatewayProblem? problem;
                 try
                 {
-                    using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
-                    if (error.RootElement.TryGetProperty("title", out var title) && title.GetString() is { Length: > 0 and <= 64 } value
-                        && value.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) code = value;
+                    problem = await response.Content.ReadFromJsonAsync(PushGatewayJsonContext.Default.PushGatewayProblem, cancellationToken);
                 }
-                catch (JsonException) { }
-                bool retryable = response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
-                    || (int)response.StatusCode >= 500 || code is "concurrent_registration" or "expired_request";
+                catch (JsonException) { problem = null; }
+                bool expired = problem?.Type == "https://onegate.space/problems/expired-request";
+                bool concurrent = problem?.Type == "https://onegate.space/problems/concurrent-registration";
+                bool stale = problem?.Type == "https://onegate.space/problems/stale-request";
+                bool retryable = !stale && (expired || concurrent
+                    || response.StatusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
+                    || (int)response.StatusCode >= 500);
                 if (!retryable) rejected[key] = fingerprint;
-                if (code == "expired_request") { binding.Pending = null; await SaveAsync(); }
+                if (expired || stale)
+                {
+                    binding.Pending = null;
+                    // A newer request on the server invalidates our last confirmed state.
+                    if (stale) binding.AcknowledgedFingerprint = null;
+                    await SaveAsync();
+                }
                 var retry = response.Headers.RetryAfter;
                 double? seconds = retry?.Delta?.TotalSeconds ?? (retry?.Date - clock.GetUtcNow())?.TotalSeconds;
+                string code = expired ? "expired_request"
+                    : concurrent ? "concurrent_registration"
+                    : "http_" + (int)response.StatusCode;
                 throw new PushGatewayException(code, retryable, seconds is > 0 ? (int)Math.Min(seconds.Value, 3600) : null);
             }
             var status = await response.Content.ReadFromJsonAsync(PushGatewayJsonContext.Default.PushGatewayResponse, cancellationToken)
@@ -137,6 +148,7 @@ public sealed record PushGatewayRequest(string Payload, string Signature)
     public override string ToString() => nameof(PushGatewayRequest);
 }
 public sealed record PushGatewayResponse(long Id, string Provider, string? Environment, bool Active, long LastIssuedAt);
+internal sealed record PushGatewayProblem(string? Type);
 public sealed record PendingPushRequest(PushGatewayRequest Request, string Fingerprint, long IssuedAt);
 public sealed class PushGatewayBinding
 {
@@ -156,6 +168,7 @@ public sealed class PushGatewayState
 [JsonSerializable(typeof(PushGatewayPayload))]
 [JsonSerializable(typeof(PushGatewayRequest))]
 [JsonSerializable(typeof(PushGatewayResponse))]
+[JsonSerializable(typeof(PushGatewayProblem))]
 [JsonSerializable(typeof(PushGatewayState))]
 [JsonSerializable(typeof(PushGatewayOptions))]
 internal partial class PushGatewayJsonContext : JsonSerializerContext;
