@@ -304,7 +304,8 @@ public partial class SendPage : ContentPage, IQueryAttributable
         {
             if (window.Page is Shell shell && shell.CurrentPage == this)
             {
-                await shell.GoToAsync("//wallet/sending", new Dictionary<string, object>
+                string route = Navigation.NavigationStack is [.., ChatPage, _] ? "../chat-sending" : "//wallet/sending";
+                await shell.GoToAsync(route, new Dictionary<string, object>
                 {
                     ["tx"] = tx,
                     ["intents"] = intents

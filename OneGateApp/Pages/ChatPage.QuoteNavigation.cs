@@ -104,6 +104,7 @@ public partial class ChatPage
                         bool readComplete = await ReadNewHistoryAsync(cancellation.Token);
                         cancellation.Token.ThrowIfCancellationRequested();
                         if (!IsCurrent()) return;
+                        reloadPending |= MessagingChangeKind.SendStatus;
                         if (!readComplete && FindQuotedMessage(reference) is null) return;
                     }
                     target = FindQuotedMessage(reference);

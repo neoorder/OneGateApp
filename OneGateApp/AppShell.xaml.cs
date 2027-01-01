@@ -13,6 +13,11 @@ public partial class AppShell : Shell
         InitializeComponent();
         if (DeviceInfo.Idiom == DeviceIdiom.Desktop || DeviceInfo.Idiom == DeviceIdiom.Tablet)
             SetTabBarIsVisible(mainNavigation, false);
+#if IOS
+        // Updating a badge in the disabled flyout can make UIKit reload a row with no index path.
+        if (DeviceInfo.Idiom == DeviceIdiom.Phone)
+            ClearValue(ItemTemplateProperty);
+#endif
         Loaded += OnUnreadLoaded;
         Unloaded += OnUnreadUnloaded;
     }
@@ -29,6 +34,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("home/chat-requests", typeof(ChatRequestsPage));
         Routing.RegisterRoute("account-report", typeof(AccountReportPage));
         Routing.RegisterRoute("home/chat", typeof(ChatPage));
+        Routing.RegisterRoute("home/chat-transfer", typeof(SendPage));
+        Routing.RegisterRoute("home/chat-sending", typeof(SendingPage));
         Routing.RegisterRoute("home/chat-invitation", typeof(ChatInvitationPage));
         Routing.RegisterRoute("home/search", typeof(GlobalSearchPage));
         Routing.RegisterRoute("home/news/details", typeof(NewsDetailsPage));

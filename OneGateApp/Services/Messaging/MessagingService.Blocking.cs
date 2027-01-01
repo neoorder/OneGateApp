@@ -69,7 +69,7 @@ public sealed partial class MessagingService
 
     async Task MarkBlockedPeerReadInStoredWalletsAsync(string peer, CancellationToken cancellationToken)
     {
-        if (client is { } current && AccountId != peer) await current.MarkReadAsync(peer, cancellationToken);
+        if (client is not null && AccountId != peer) await MarkChatReadCoreAsync(peer, null, cancellationToken);
         if (!Directory.Exists(ChatDatabaseDirectory)) return;
 
         foreach (string directory in Directory.EnumerateDirectories(ChatDatabaseDirectory))
@@ -125,7 +125,7 @@ public sealed partial class MessagingService
         {
             if (disposed || !ReferenceEquals(client, current)) return;
             using var operation = CreateOperation(CancellationToken.None);
-            foreach (var (peer, sequence) in arrivals) await current.MarkReadAsync(peer, sequence, operation.Token);
+            foreach (var (peer, sequence) in arrivals) await MarkChatReadCoreAsync(peer, sequence, operation.Token);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[Chat] Could not mark blocked chat messages read: {ex.GetType().Name}."); }
