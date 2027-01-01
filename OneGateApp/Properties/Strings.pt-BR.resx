@@ -1003,11 +1003,14 @@ Recomenda-se armazenar a chave NEP-2 e a senha separadamente e fazer backups seg
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Denúncia enviada</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Você já denunciou este DApp nas últimas 24 horas.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Não foi possível enviar a denúncia. Tente novamente.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Muitos envios. Tente novamente em {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Muitos envios. Tente novamente mais tarde.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Insira um endereço de email válido.</value>
@@ -1047,9 +1050,6 @@ Recomenda-se armazenar a chave NEP-2 e a senha separadamente e fazer backups seg
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Feedback enviado</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Não é possível enviar o feedback agora. Tente novamente mais tarde.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Não foi possível enviar o feedback. Tente novamente.</value>

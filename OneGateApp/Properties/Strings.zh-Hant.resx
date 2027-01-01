@@ -1005,11 +1005,14 @@
   <data name="ReportSubmitted" xml:space="preserve">
     <value>檢舉已送出</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>您已在過去 24 小時內檢舉過這個 DApp。</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>無法送出檢舉，請稍後再試。</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>送出過於頻繁，請在 {0} 後再試。</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>送出過於頻繁，請稍後再試。</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>請輸入有效的電子郵件地址。</value>
@@ -1049,9 +1052,6 @@
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>回饋已提交</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>暫時無法提交回饋，請稍後再試。</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>無法提交回饋，請稍後再試。</value>

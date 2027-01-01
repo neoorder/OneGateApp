@@ -1003,11 +1003,14 @@
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Жалоба отправлена</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Вы уже отправляли жалобу на этот DApp за последние 24 часа.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Не удалось отправить жалобу. Повторите попытку.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Слишком много запросов. Повторите попытку через {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Слишком много запросов. Повторите попытку позже.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Введите действительный адрес электронной почты.</value>
@@ -1047,9 +1050,6 @@
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Отзыв отправлен</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Сейчас отправить отзыв невозможно. Повторите попытку позже.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Не удалось отправить отзыв. Повторите попытку.</value>

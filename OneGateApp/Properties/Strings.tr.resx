@@ -1003,11 +1003,14 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Bildirim gönderildi</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Bu DApp&apos;i son 24 saat içinde zaten bildirdiniz.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Bildirim gönderilemedi. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Çok fazla istek gönderildi. {0} sonra tekrar deneyin.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Çok fazla istek gönderildi. Daha sonra tekrar deneyin.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Geçerli bir e-posta adresi girin.</value>
@@ -1047,9 +1050,6 @@ NEP-2 anahtarı ile şifreyi ayrı ayrı saklamanız ve güvenli şekilde yedekl
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Geri bildirim gönderildi</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Geri bildirim şu anda gönderilemiyor. Lütfen daha sonra tekrar deneyin.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Geri bildirim gönderilemedi. Lütfen tekrar deneyin.</value>

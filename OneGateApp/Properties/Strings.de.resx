@@ -1003,11 +1003,14 @@ Es wird empfohlen, den NEP-2-Schlüssel und das Passwort getrennt aufzubewahren 
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Meldung gesendet</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Du hast diese DApp in den letzten 24 Stunden bereits gemeldet.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Meldung konnte nicht gesendet werden. Bitte versuche es erneut.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Zu viele Anfragen. Bitte in {0} erneut versuchen.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Zu viele Anfragen. Bitte später erneut versuchen.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Bitte gib eine gültige E-Mail-Adresse ein.</value>
@@ -1047,9 +1050,6 @@ Es wird empfohlen, den NEP-2-Schlüssel und das Passwort getrennt aufzubewahren 
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Feedback gesendet</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Feedback kann derzeit nicht gesendet werden. Bitte versuchen Sie es später erneut.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Feedback konnte nicht gesendet werden. Bitte versuchen Sie es erneut.</value>

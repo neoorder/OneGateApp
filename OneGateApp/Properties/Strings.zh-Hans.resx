@@ -1005,11 +1005,14 @@
   <data name="ReportSubmitted" xml:space="preserve">
     <value>举报已提交</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>您已在过去 24 小时内举报过这个 DApp。</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>无法提交举报，请稍后重试。</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>提交过于频繁，请在 {0} 后重试。</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>提交过于频繁，请稍后重试。</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>请输入有效的电子邮件地址。</value>
@@ -1049,9 +1052,6 @@
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>反馈已提交</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>暂时无法提交反馈，请稍后重试。</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>无法提交反馈，请稍后重试。</value>

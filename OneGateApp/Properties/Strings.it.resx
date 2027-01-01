@@ -1003,11 +1003,14 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Segnalazione inviata</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Hai già segnalato questa DApp nelle ultime 24 ore.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Impossibile inviare la segnalazione. Riprova.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Troppi invii. Riprova tra {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Troppi invii. Riprova più tardi.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Inserisci un indirizzo email valido.</value>
@@ -1047,9 +1050,6 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Feedback inviato</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Al momento non è possibile inviare il feedback. Riprova più tardi.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Impossibile inviare il feedback. Riprova.</value>

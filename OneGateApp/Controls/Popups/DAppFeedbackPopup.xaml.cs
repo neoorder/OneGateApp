@@ -1,11 +1,7 @@
-using CommunityToolkit.Maui.Alerts;
 using NeoOrder.OneGate.Controls.Views;
 using NeoOrder.OneGate.Controls.Views.Validation;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Properties;
-using NeoOrder.OneGate.Services;
-using System.Net;
-using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 
 namespace NeoOrder.OneGate.Controls.Popups;
@@ -54,31 +50,9 @@ public partial class DAppFeedbackPopup : MyPopup<bool>
                 SelectedType!.Type,
                 Message!.Trim(),
                 string.IsNullOrEmpty(email) ? null : email);
-            HttpResponseMessage response;
-            try
-            {
-                response = await httpClient.PostAsJsonAsync($"/api/dapp/{DApp.Id}/feedback", request, SharedOptions.JsonSerializerOptions);
-            }
-            catch
-            {
-                await Toast.Show(Strings.FeedbackFailed);
-                return;
-            }
-
-            if (response.StatusCode == HttpStatusCode.NoContent)
-            {
-                await Toast.Show(Strings.FeedbackSubmitted);
+            if (await DAppSubmission.SubmitAsync(httpClient, $"/api/dapp/{DApp.Id}/feedback", request,
+                Strings.FeedbackSubmitted, Strings.FeedbackFailed))
                 await CloseAsync(true);
-                return;
-            }
-            if (response.StatusCode == HttpStatusCode.Conflict)
-            {
-                await Toast.Show(Strings.FeedbackRetryLater);
-                await CloseAsync(false);
-                return;
-            }
-
-            await Toast.Show(Strings.FeedbackFailed);
         }
     }
 

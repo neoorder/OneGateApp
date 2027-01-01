@@ -1003,11 +1003,14 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Melding verzonden</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Je hebt deze DApp in de afgelopen 24 uur al gemeld.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Melding kan niet worden verzonden. Probeer het opnieuw.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Te veel verzoeken. Probeer het over {0} opnieuw.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Te veel verzoeken. Probeer het later opnieuw.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Voer een geldig e-mailadres in.</value>
@@ -1047,9 +1050,6 @@ Het wordt aanbevolen om de NEP-2-sleutel en het wachtwoord apart op te slaan en 
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Feedback verzonden</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Feedback kan momenteel niet worden verzonden. Probeer het later opnieuw.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Kan feedback niet verzenden. Probeer het opnieuw.</value>

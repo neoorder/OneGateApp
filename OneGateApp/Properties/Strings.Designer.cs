@@ -1010,20 +1010,29 @@ namespace NeoOrder.OneGate.Properties {
         }
 
         /// <summary>
-        ///   查找类似 You have already reported this DApp in the last 24 hours. 的本地化字符串。
-        /// </summary>
-        internal static string ReportAlreadySubmitted {
-            get {
-                return ResourceManager.GetString("ReportAlreadySubmitted", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   查找类似 Unable to submit report. Please try again. 的本地化字符串。
         /// </summary>
         internal static string ReportFailed {
             get {
                 return ResourceManager.GetString("ReportFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Too many submissions. Try again in {0}. 的本地化字符串。
+        /// </summary>
+        internal static string SubmissionRetryAfter {
+            get {
+                return ResourceManager.GetString("SubmissionRetryAfter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Too many submissions. Try again later. 的本地化字符串。
+        /// </summary>
+        internal static string SubmissionRetryLater {
+            get {
+                return ResourceManager.GetString("SubmissionRetryLater", resourceCulture);
             }
         }
 
@@ -1141,15 +1150,6 @@ namespace NeoOrder.OneGate.Properties {
         internal static string FeedbackSubmitted {
             get {
                 return ResourceManager.GetString("FeedbackSubmitted", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   查找类似 Feedback cannot be submitted right now. Please try again later. 的本地化字符串。
-        /// </summary>
-        internal static string FeedbackRetryLater {
-            get {
-                return ResourceManager.GetString("FeedbackRetryLater", resourceCulture);
             }
         }
 

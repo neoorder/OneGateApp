@@ -1003,11 +1003,14 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="ReportSubmitted" xml:space="preserve">
     <value>신고가 제출되었습니다</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>최근 24시간 이내에 이미 이 DApp을 신고했습니다.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>신고를 제출할 수 없습니다. 다시 시도해 주세요.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>전송 횟수가 너무 많습니다. {0} 후에 다시 시도해 주세요.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>전송 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>유효한 이메일 주소를 입력하세요.</value>
@@ -1047,9 +1050,6 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>피드백을 제출했습니다</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>현재 피드백을 제출할 수 없습니다. 나중에 다시 시도하세요.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>피드백을 제출할 수 없습니다. 다시 시도하세요.</value>

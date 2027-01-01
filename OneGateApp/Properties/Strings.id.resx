@@ -1003,11 +1003,14 @@ Disarankan untuk menyimpan kunci NEP-2 dan kata sandinya secara terpisah serta m
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Laporan terkirim</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Anda sudah melaporkan DApp ini dalam 24 jam terakhir.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Tidak dapat mengirim laporan. Silakan coba lagi.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Terlalu sering mengirim. Coba lagi dalam {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Terlalu sering mengirim. Coba lagi nanti.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Masukkan alamat email yang valid.</value>
@@ -1047,9 +1050,6 @@ Disarankan untuk menyimpan kunci NEP-2 dan kata sandinya secara terpisah serta m
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Masukan terkirim</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Masukan tidak dapat dikirim saat ini. Silakan coba lagi nanti.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Tidak dapat mengirim masukan. Silakan coba lagi.</value>

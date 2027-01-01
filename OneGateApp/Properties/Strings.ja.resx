@@ -1003,11 +1003,14 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   <data name="ReportSubmitted" xml:space="preserve">
     <value>報告を送信しました</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>この DApp は過去 24 時間以内にすでに報告済みです。</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>報告を送信できませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>送信回数が多すぎます。{0} 後にもう一度お試しください。</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>送信回数が多すぎます。しばらくしてからもう一度お試しください。</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>有効なメールアドレスを入力してください。</value>
@@ -1047,9 +1050,6 @@ NEP-2 とパスワードは別々に保管し、それぞれを安全にバッ�
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>フィードバックを送信しました</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>現在フィードバックを送信できません。しばらくしてからもう一度お試しください。</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>フィードバックを送信できません。もう一度お試しください。</value>

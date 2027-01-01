@@ -1003,11 +1003,14 @@ Se recomienda almacenar la clave NEP-2 y la contraseña por separado y realizar 
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Denuncia enviada</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Ya has denunciado esta DApp en las últimas 24 horas.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>No se pudo enviar la denuncia. Inténtalo de nuevo.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Demasiados envíos. Inténtalo de nuevo en {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Demasiados envíos. Inténtalo de nuevo más tarde.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Introduce una dirección de correo electrónico válida.</value>
@@ -1047,9 +1050,6 @@ Se recomienda almacenar la clave NEP-2 y la contraseña por separado y realizar 
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Comentarios enviados</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>No se pueden enviar comentarios en este momento. Inténtalo de nuevo más tarde.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>No se pudieron enviar los comentarios. Inténtalo de nuevo.</value>

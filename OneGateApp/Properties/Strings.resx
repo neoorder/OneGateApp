@@ -1005,11 +1005,14 @@ It is recommended to store the NEP-2 key and password separately and back them u
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Report submitted</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>You have already reported this DApp in the last 24 hours.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Unable to submit report. Please try again.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Too many submissions. Try again in {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Too many submissions. Try again later.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Email must be a valid email address.</value>
@@ -1049,9 +1052,6 @@ It is recommended to store the NEP-2 key and password separately and back them u
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Feedback submitted</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Feedback cannot be submitted right now. Please try again later.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Unable to submit feedback. Please try again.</value>

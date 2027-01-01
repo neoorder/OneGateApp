@@ -1003,11 +1003,14 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   <data name="ReportSubmitted" xml:space="preserve">
     <value>Đã gửi báo cáo</value>
   </data>
-  <data name="ReportAlreadySubmitted" xml:space="preserve">
-    <value>Bạn đã báo cáo DApp này trong 24 giờ qua.</value>
-  </data>
   <data name="ReportFailed" xml:space="preserve">
     <value>Không thể gửi báo cáo. Vui lòng thử lại.</value>
+  </data>
+  <data name="SubmissionRetryAfter" xml:space="preserve">
+    <value>Bạn gửi quá thường xuyên. Vui lòng thử lại sau {0}.</value>
+  </data>
+  <data name="SubmissionRetryLater" xml:space="preserve">
+    <value>Bạn gửi quá thường xuyên. Vui lòng thử lại sau.</value>
   </data>
   <data name="InvalidEmailAddress" xml:space="preserve">
     <value>Nhập địa chỉ email hợp lệ.</value>
@@ -1047,9 +1050,6 @@ Nên lưu trữ riêng khóa NEP-2 và mật khẩu, đồng thời sao lưu ch�
   </data>
   <data name="FeedbackSubmitted" xml:space="preserve">
     <value>Đã gửi phản hồi</value>
-  </data>
-  <data name="FeedbackRetryLater" xml:space="preserve">
-    <value>Hiện không thể gửi phản hồi. Vui lòng thử lại sau.</value>
   </data>
   <data name="FeedbackFailed" xml:space="preserve">
     <value>Không thể gửi phản hồi. Vui lòng thử lại.</value>
