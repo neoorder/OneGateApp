@@ -140,6 +140,8 @@ partial class LaunchDAppPage
     async Task<UInt256> Invoke(InvocationArguments[] invocations, Signer[]? signers = null, TransactionAttribute[]? attributes = null, TransactionOptions? options = null)
     {
         Transaction tx = await CreateTransactionAsync(invocations, signers, attributes, options);
+        if (tx.Witnesses.Any(w => w.VerificationScript.IsEmpty))
+            throw new DapiException(10001, "External signers require makeTransaction and sign");
         List<TransactionIntent> intents = [];
         foreach (var invocation in invocations)
         {
@@ -159,7 +161,7 @@ partial class LaunchDAppPage
     async Task<ContractParametersContext> MakeTransaction(InvocationArguments[] invocations, Signer[]? signers = null, TransactionAttribute[]? attributes = null, TransactionOptions? options = null)
     {
         Transaction tx = await CreateTransactionAsync(invocations, signers, attributes, options);
-        return new ContractParametersContext(null!, tx, protocolSettings.Network);
+        return new ContractParametersContext(SharedOptions.SigningSnapshot, tx, protocolSettings.Network);
     }
 
     [RpcMethod]
@@ -319,7 +321,7 @@ partial class LaunchDAppPage
             var result = await this.ShowPopupAsync<bool>(popup);
             if (!result.Result) throw new OperationCanceledException();
         }
-        var context = new ContractParametersContext(null!, tx, protocolSettings.Network);
+        var context = new ContractParametersContext(SharedOptions.SigningSnapshot, tx, protocolSettings.Network);
         if (!walletProvider.GetWallet()!.Sign(context))
             throw new DapiException(10000, "Failed to sign transaction");
         if (!context.Completed)

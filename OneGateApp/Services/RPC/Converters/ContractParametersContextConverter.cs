@@ -11,7 +11,7 @@ class ContractParametersContextConverter : JsonConverter<ContractParametersConte
         if (reader.TokenType == JsonTokenType.Null) return null;
         using var doc = JsonDocument.ParseValue(ref reader);
         string text = doc.RootElement.GetRawText();
-        return ContractParametersContext.Parse(text, null!);
+        return ContractParametersContext.Parse(text, SharedOptions.SigningSnapshot);
     }
 
     public override void Write(Utf8JsonWriter writer, ContractParametersContext value, JsonSerializerOptions options)

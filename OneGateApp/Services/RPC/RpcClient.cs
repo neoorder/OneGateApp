@@ -1,4 +1,5 @@
 ﻿using Neo;
+using Neo.Cryptography.ECC;
 using Neo.Extensions;
 using Neo.Extensions.Factories;
 using Neo.Network.P2P.Payloads;
@@ -251,14 +252,31 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
     {
         signers ??= [];
         attributes ??= [];
-        Wallet wallet = walletProvider.GetWallet()!;
+        Wallet wallet = walletProvider.GetWallet()
+            ?? throw new DapiException(10003, "No wallet is open");
         UInt160[] accounts = sender is null
-            ? signers.Where(p => wallet.Contains(p.Account)).Select(p => p.Account).ToArray()
+            ? signers.Where(p => wallet.GetAccount(p.Account)?.Contract is not null).Select(p => p.Account).ToArray()
             : [sender];
-        if (accounts.Length == 0) accounts = wallet.GetAccounts().Select(p => p.ScriptHash).ToArray();
+        if (accounts.Length == 0)
+            accounts = wallet.GetAccounts().Where(p => p.Contract is not null).Select(p => p.ScriptHash).ToArray();
+        if (accounts.Length == 0)
+            throw new DapiException(10003, "No wallet account with a known verification script is available");
         foreach (var account in accounts)
         {
             Signer[] signersReorder = GetSigners(account, signers);
+            Witness? feeWitness = null;
+            Witness[] witnesses = signersReorder.Select(p =>
+            {
+                var contract = wallet.GetAccount(p.Account)?.Contract;
+                if (contract is not null) return new Witness { VerificationScript = contract.Script };
+                if (p.Account == account || NativeContract.IsNative(p.Account))
+                    throw new DapiException(10001, "Cannot estimate the fee for a payer or native contract without its verification script");
+                // An external address only supports a single-signature estimate.
+                return feeWitness ??= new Witness
+                {
+                    VerificationScript = Neo.SmartContract.Contract.CreateSignatureRedeemScript(ECCurve.Secp256r1.G)
+                };
+            }).ToArray();
             var result = await InvokeScript(script, signersReorder);
             if (result.State == VMState.FAULT)
                 throw new DapiException(10004, "Script execution failed", result);
@@ -269,10 +287,7 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
                 Signers = signersReorder,
                 Attributes = attributes,
                 Script = script,
-                Witnesses = signersReorder
-                    .Select(p => wallet.GetAccount(p.Account)!)
-                    .Select(p => new Witness { InvocationScript = default, VerificationScript = p.Contract!.Script })
-                    .ToArray()
+                Witnesses = witnesses
             };
             if (options?.SuggestedSystemFee.HasValue == true)
                 tx.SystemFee = options.SuggestedSystemFee.Value;
@@ -281,6 +296,7 @@ public class RpcClient(IWalletProvider walletProvider, ProtocolSettings protocol
             else
                 tx.SystemFee = result.GasConsumed;
             tx.NetworkFee = await CalculateNetworkFee(tx);
+            feeWitness?.VerificationScript = default;
             if (options?.ValidUntilBlock.HasValue == true)
                 tx.ValidUntilBlock = options.ValidUntilBlock.Value;
             else
