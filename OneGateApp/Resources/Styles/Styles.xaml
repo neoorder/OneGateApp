@@ -312,7 +312,7 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Label" Class="Badge">
+    <Style TargetType="Label" x:Key="BadgeLabelStyle">
         <Setter Property="TextColor" Value="{StaticResource White}" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontAttributes" Value="Bold" />

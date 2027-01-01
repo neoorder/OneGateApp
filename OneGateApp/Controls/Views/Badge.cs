@@ -13,7 +13,8 @@ public sealed partial class Badge : Border
         source => (GetCount(source), true), null,
         [new Tuple<Func<BindableObject, object>, string>(source => source, CountProperty.PropertyName)]);
 
-    readonly Label label = new() { StyleClass = ["Badge"] };
+    // Reapplying a style class can keep reloading the Shell flyout row on Mac Catalyst.
+    readonly Label label = new() { Style = (Style)Application.Current!.Resources["BadgeLabelStyle"] };
 
     public long Count
     {
