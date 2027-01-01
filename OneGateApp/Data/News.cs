@@ -51,6 +51,7 @@ public class News : IComparable<News>, IShareable
     int IComparable<News>.CompareTo(News? other)
     {
         if (other is null) return 1;
-        return -PublishDate.CompareTo(other.PublishDate);
+        int result = other.PublishDate.CompareTo(PublishDate);
+        return result != 0 ? result : Id.CompareTo(other.Id);
     }
 }
