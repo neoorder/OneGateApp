@@ -1129,11 +1129,8 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="PasswordStatus" xml:space="preserve">
     <value>비밀번호</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>개인정보 보호 모드</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>공공장소에 있거나 화면을 공유할 때 지갑 화면의 잔액을 숨깁니다.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>잔액 표시 또는 숨기기</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>검토</value>
@@ -1157,7 +1154,7 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
     <value>보안 센터</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>지갑 보호, 기기 승인, 네트워크 상태, 개인정보 보호 모드 및 dApp 요청 처리를 검토합니다.</value>
+    <value>지갑 보호, 기기 승인, 네트워크 상태 및 dApp 요청 처리를 검토합니다.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>한눈에 보는 지갑 보호</value>
@@ -1340,6 +1337,9 @@ NEP-2와 비밀번호는 별도로 보관하고 각각 안전하게 백업하는
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>채팅 기록을 모두 불러오지 못했습니다. 일부 메시지가 아직 표시되지 않았을 수 있습니다.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>이 기기의 채팅 인증 정보를 확인할 수 없습니다.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>채팅 기록을 읽거나 저장할 수 없습니다.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>대화 목록을 불러올 수 없습니다</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>채팅 기록을 불러올 수 없습니다</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>이전 메시지를 불러올 수 없습니다</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>메시지 검증에 실패했습니다. 현재 일부 메시지를 표시할 수 없습니다.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>이전 메시지 불러오기</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>채팅 기록이 없습니다</value></data>

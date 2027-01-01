@@ -21,7 +21,8 @@ public sealed class RemoteDebugService : IAsyncDisposable
     static readonly TimeSpan ApprovalTimeout = TimeSpan.FromMinutes(2);
     readonly SemaphoreSlim stateLock = new(1, 1);
     readonly SemaphoreSlim connectLock = new(1, 1);
-    readonly object sessionStartLock = new();
+    readonly object disposeLock = new();
+    readonly Dictionary<CancellationTokenSource, (string? Id, byte[]? PairingKey)> connectionAttempts = [];
     readonly ConcurrentDictionary<string, RemoteDebugSession> sessions = new(StringComparer.Ordinal);
     DebugIdentity? debugTargetIdentity;
     List<TrustedRemoteDebugger> debuggers = [];
@@ -29,6 +30,8 @@ public sealed class RemoteDebugService : IAsyncDisposable
     RemoteDebugConnection? connection;
     bool initialized;
     bool developerModeEnabled;
+    bool closing;
+    Task? disposeTask;
 
     public event EventHandler? StateChanged;
     public bool IsDeveloperModeEnabled => developerModeEnabled;
@@ -38,17 +41,25 @@ public sealed class RemoteDebugService : IAsyncDisposable
     public async Task SetDeveloperModeAsync(bool enabled)
     {
         await EnsureInitializedAsync();
-        developerModeEnabled = enabled;
-        if (enabled)
+        ConnectionCleanup? cleanup = null;
+        await stateLock.WaitAsync();
+        try
         {
-            await StartDiscoveryAsync();
+            ThrowIfClosing();
+            developerModeEnabled = enabled;
+            if (enabled) await StartDiscoveryAsync();
+            else
+            {
+                cleanup = DisableConnections();
+                await StopDiscoveryAsync();
+            }
         }
-        else
+        finally
         {
-            await StopConnectionAndSessionsAsync();
-            await StopDiscoveryAsync();
+            stateLock.Release();
+            await StopDetachedConnectionAndSessionsAsync(cleanup);
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
-        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public async Task<IReadOnlyList<TrustedRemoteDebugger>> GetTrustedDebuggersAsync()
@@ -57,6 +68,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
         await stateLock.WaitAsync();
         try
         {
+            ThrowIfClosing();
             return debuggers.Select(p => p with { }).ToArray();
         }
         finally
@@ -69,15 +81,9 @@ public sealed class RemoteDebugService : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(invitation);
         invitation.Validate();
-        await EnsureInitializedAsync();
-        if (!developerModeEnabled)
-            throw new InvalidOperationException("Developer mode must be enabled before pairing a remote debugger.");
         try
         {
-#if ANDROID
-            if (OperatingSystem.IsAndroidVersionAtLeast(37))
-                await StartDiscoveryAsync();
-#endif
+            await EnsureInitializedAsync();
             await ConnectAsync(invitation, null);
         }
         finally
@@ -89,19 +95,35 @@ public sealed class RemoteDebugService : IAsyncDisposable
     public async Task ForgetDebuggerAsync(string debuggerId)
     {
         await EnsureInitializedAsync();
-        if (connection?.Debugger.Id == debuggerId)
-            await StopConnectionAndSessionsAsync();
+        ConnectionCleanup? cleanup = null;
         await stateLock.WaitAsync();
         try
         {
-            debuggers.RemoveAll(p => p.Id == debuggerId);
-            await SaveStateAsync();
+            ThrowIfClosing();
+            if (connection?.Debugger.Id == debuggerId)
+                cleanup = DetachConnectionAndSessions();
+
+            var forgotten = debuggers.Find(p => p.Id == debuggerId);
+            byte[]? pairingKey = null;
+            foreach (var (attempt, target) in connectionAttempts)
+            {
+                if (target.Id == debuggerId)
+                    attempt.Cancel();
+                else if (target.PairingKey is not null && forgotten is not null)
+                {
+                    // Invitations identify the debugger by its uncompressed public key.
+                    pairingKey ??= DebugIdentity.ToUncompressedPublicKey(Base64Url.Decode(forgotten.PublicKey));
+                    if (target.PairingKey.AsSpan().SequenceEqual(pairingKey)) attempt.Cancel();
+                }
+            }
+            await SaveStateAsync(debuggers.Where(p => p.Id != debuggerId).ToList());
         }
         finally
         {
             stateLock.Release();
+            await StopDetachedConnectionAndSessionsAsync(cleanup);
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
-        StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     RemoteDebugSession? FindPendingSession(Uri url) => sessions.Values.FirstOrDefault(session =>
@@ -159,17 +181,16 @@ public sealed class RemoteDebugService : IAsyncDisposable
 
     async Task EnsureInitializedAsync()
     {
-        if (initialized) return;
         await stateLock.WaitAsync();
         try
         {
+            ThrowIfClosing();
             if (initialized) return;
             string? value = await SecureStorage.Default.GetAsync(SecureStorageKey);
             if (string.IsNullOrEmpty(value))
             {
                 debugTargetIdentity = DebugIdentity.Create();
-                debuggers = [];
-                await SaveStateAsync();
+                await SaveStateAsync([]);
             }
             else
             {
@@ -188,16 +209,18 @@ public sealed class RemoteDebugService : IAsyncDisposable
         }
     }
 
-    Task SaveStateAsync()
+    async Task SaveStateAsync(List<TrustedRemoteDebugger> updated)
     {
         RemoteDebugStateDocument state = new()
         {
             DebugTargetPrivateKey = Base64Url.Encode(debugTargetIdentity!.PrivateKey),
-            Debuggers = debuggers
+            Debuggers = updated
         };
-        return SecureStorage.Default.SetAsync(
+        await SecureStorage.Default.SetAsync(
             SecureStorageKey,
             JsonSerializer.Serialize(state, RemoteDebugJson.Options));
+        // Discovery and connection admission must see only successfully saved changes.
+        debuggers = updated;
     }
 
     async Task StartDiscoveryAsync()
@@ -220,94 +243,141 @@ public sealed class RemoteDebugService : IAsyncDisposable
         }
         catch
         {
-            discovery.RemoteDebuggerDiscovered -= OnRemoteDebuggerDiscovered;
-            await discovery.DisposeAsync();
-            discovery = null;
+            await StopDiscoveryAsync();
         }
     }
 
     async Task StopDiscoveryAsync()
     {
         if (discovery is null) return;
-        discovery.RemoteDebuggerDiscovered -= OnRemoteDebuggerDiscovered;
-        await discovery.DisposeAsync();
+        var current = discovery;
         discovery = null;
+        current.RemoteDebuggerDiscovered -= OnRemoteDebuggerDiscovered;
+        await current.DisposeAsync();
     }
 
-    void OnRemoteDebuggerDiscovered(string debuggerId, string host, int port)
+    async void OnRemoteDebuggerDiscovered(string debuggerId, string host, int port)
     {
         if (!developerModeEnabled || connection is not null) return;
         TrustedRemoteDebugger? debugger = debuggers.FirstOrDefault(p => p.Id == debuggerId);
         if (debugger is null) return;
-        _ = Task.Run(async () =>
+        try
         {
-            try
-            {
-                await ConnectAsync(null, (debugger, host, port));
-            }
-            catch
-            {
-            }
-        });
+            await ConnectAsync(null, (debugger, host, port));
+        }
+        catch
+        {
+            // Discovery can retry on a later announcement.
+        }
     }
 
     async Task ConnectAsync(PairingInvitation? invitation, (TrustedRemoteDebugger Debugger, string Host, int Port)? trusted)
     {
-        await connectLock.WaitAsync();
+        // Register before queuing. Disabling developer mode cancels this whole
+        // generation, even if the service is enabled again before we get the gate.
+        using CancellationTokenSource attempt = new();
+        await stateLock.WaitAsync();
         try
         {
-            if (!developerModeEnabled) return;
-            if (connection is not null)
+            ThrowIfClosing();
+            if (!developerModeEnabled)
             {
-                if (trusted?.Debugger.Id == connection.Debugger.Id) return;
-                await StopConnectionAndSessionsAsync();
+                if (invitation is null) return;
+                throw new OperationCanceledException();
             }
+#if ANDROID
+            if (invitation is not null && OperatingSystem.IsAndroidVersionAtLeast(37))
+                await StartDiscoveryAsync();
+#endif
+            connectionAttempts.Add(attempt, (trusted?.Debugger.Id, invitation?.DebuggerPublicKey));
+        }
+        finally { stateLock.Release(); }
+
+        bool entered = false;
+        try
+        {
+            await connectLock.WaitAsync(attempt.Token);
+            entered = true;
+            ConnectionCleanup? cleanup = null;
+            await stateLock.WaitAsync();
+            try
+            {
+                ThrowIfClosing();
+                attempt.Token.ThrowIfCancellationRequested();
+                if (trusted is not null && !debuggers.Any(p => p.Id == trusted.Value.Debugger.Id)) return;
+                if (connection is not null)
+                {
+                    if (trusted?.Debugger.Id == connection.Debugger.Id) return;
+                    cleanup = DetachConnectionAndSessions();
+                }
+            }
+            finally { stateLock.Release(); }
+            await StopDetachedConnectionAndSessionsAsync(cleanup);
             List<(string Host, int Port)> endpoints = invitation is not null
                 ? invitation.Endpoints.Select(p => (p.Host, p.Port)).ToList()
                 : [(trusted!.Value.Host, trusted.Value.Port)];
             Exception? lastError = null;
             foreach (var endpoint in endpoints)
             {
+                TcpClient? client = null;
+                RemoteDebugConnection? candidate = null;
                 try
                 {
-                    using CancellationTokenSource timeout = new(ConnectionTimeout);
-                    TcpClient client = new();
+                    using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(attempt.Token);
+                    timeout.CancelAfter(ConnectionTimeout);
+                    client = new();
                     await client.ConnectAsync(endpoint.Host, endpoint.Port, timeout.Token);
-                    RemoteDebugConnection candidate = await RemoteDebugConnection.ConnectAsync(
+                    candidate = await RemoteDebugConnection.ConnectAsync(
                         client,
                         debugTargetIdentity!,
                         invitation,
                         trusted?.Debugger,
-                        PersistDebuggerAsync,
-                        HandleRequestAsync,
+                        debugger => PersistDebuggerAsync(debugger, attempt.Token),
+                        (method, parameters) => HandleAuthorizedRequestAsync(candidate!, method, parameters),
                         timeout.Token);
-                    candidate.Disconnected += OnConnectionDisconnected;
-                    connection = candidate;
-                    candidate.Start();
+                    await stateLock.WaitAsync(attempt.Token);
+                    try
+                    {
+                        attempt.Token.ThrowIfCancellationRequested();
+                        candidate.Disconnected += OnConnectionDisconnected;
+                        connection = candidate;
+                        candidate.Start();
+                    }
+                    finally { stateLock.Release(); }
                     StateChanged?.Invoke(this, EventArgs.Empty);
                     return;
                 }
                 catch (Exception ex)
                 {
+                    if (candidate is not null) await candidate.DisposeAsync();
+                    else client?.Dispose();
+                    attempt.Token.ThrowIfCancellationRequested();
                     lastError = ex;
                 }
             }
             throw new IOException("Unable to connect to the remote debugger.", lastError);
         }
+        catch (OperationCanceledException) when (!entered && closing)
+        {
+            throw new ObjectDisposedException(GetType().FullName);
+        }
         finally
         {
-            connectLock.Release();
+            await stateLock.WaitAsync();
+            try { connectionAttempts.Remove(attempt); }
+            finally { stateLock.Release(); }
+            if (entered) connectLock.Release();
         }
     }
 
-    async Task PersistDebuggerAsync(TrustedRemoteDebugger debugger)
+    async Task PersistDebuggerAsync(TrustedRemoteDebugger debugger, CancellationToken cancellationToken)
     {
-        await stateLock.WaitAsync();
+        await stateLock.WaitAsync(cancellationToken);
         try
         {
-            debuggers.RemoveAll(p => p.Id == debugger.Id);
-            debuggers.Add(debugger);
-            await SaveStateAsync();
+            ThrowIfClosing();
+            cancellationToken.ThrowIfCancellationRequested();
+            await SaveStateAsync([.. debuggers.Where(p => p.Id != debugger.Id), debugger]);
         }
         finally
         {
@@ -317,18 +387,38 @@ public sealed class RemoteDebugService : IAsyncDisposable
 
     void OnConnectionDisconnected(RemoteDebugConnection sender)
     {
-        if (!ReferenceEquals(connection, sender)) return;
-        sender.Disconnected -= OnConnectionDisconnected;
-        connection = null;
-        _ = StopAllSessionsAsync();
+        _ = HandleConnectionDisconnectedAsync(sender);
+    }
+
+    async Task HandleConnectionDisconnectedAsync(RemoteDebugConnection sender)
+    {
+        ConnectionCleanup cleanup;
+        await stateLock.WaitAsync();
+        try
+        {
+            if (!ReferenceEquals(connection, sender)) return;
+            cleanup = DetachConnectionAndSessions();
+        }
+        finally { stateLock.Release(); }
+        await StopDetachedConnectionAndSessionsAsync(cleanup);
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    async Task<JsonNode?> HandleRequestAsync(string method, JsonObject parameters)
+    void RequireAuthorizedConnection(RemoteDebugConnection source)
     {
+        if (closing || !developerModeEnabled || !ReferenceEquals(connection, source)
+            || !debuggers.Any(p => p.Id == source.Debugger.Id))
+            throw new RemoteDebugCommandException("CONNECTION_REVOKED", "Remote debugging is disabled or this debugger is no longer trusted.");
+    }
+
+    async Task<JsonNode?> HandleAuthorizedRequestAsync(RemoteDebugConnection source, string method, JsonObject parameters)
+    {
+        await stateLock.WaitAsync();
+        try { RequireAuthorizedConnection(source); }
+        finally { stateLock.Release(); }
         return method switch
         {
-            "session.start" => await StartSessionAsync(parameters),
+            "session.start" => await StartSessionAsync(source, parameters),
             "session.status" => await GetSession(parameters).RequireHost().GetRemoteStatusAsync(),
             "session.logs" => Logs(parameters),
             "session.trace" => Trace(parameters),
@@ -344,7 +434,7 @@ public sealed class RemoteDebugService : IAsyncDisposable
         };
     }
 
-    async Task<JsonNode?> StartSessionAsync(JsonObject parameters)
+    async Task<JsonNode?> StartSessionAsync(RemoteDebugConnection source, JsonObject parameters)
     {
         string value = parameters["url"]?.GetValue<string>()
             ?? throw new RemoteDebugCommandException("INVALID_ARGUMENT", "url is required.");
@@ -352,23 +442,27 @@ public sealed class RemoteDebugService : IAsyncDisposable
             throw new RemoteDebugCommandException("HTTPS_REQUIRED", "OneGate remote sessions require an HTTPS DApp URL.");
         string sessionId = Guid.NewGuid().ToString("N");
         RemoteDebugSession session = new(sessionId, url);
-        lock (sessionStartLock)
-        {
-            if (FindPendingSession(url) is not null)
-                throw new RemoteDebugCommandException("SESSION_NOT_READY", "A remote debug session for this URL is already opening.");
-            if (!sessions.TryAdd(sessionId, session)) throw new InvalidOperationException();
-        }
         try
         {
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                if (!sessions.ContainsKey(sessionId))
-                    throw new RemoteDebugCommandException("SESSION_NOT_FOUND", "The pending remote debug session has closed.");
+                // Admit and start together, then let revocation run while Shell finishes navigation.
+                Task launch;
+                await stateLock.WaitAsync();
+                try
+                {
+                    RequireAuthorizedConnection(source);
+                    if (FindPendingSession(url) is not null)
+                        throw new RemoteDebugCommandException("SESSION_NOT_READY", "A remote debug session for this URL is already opening.");
 #if ANDROID
-                if (!LaunchDAppPage.GetWebViewSupport().CanLaunch)
-                    throw new RemoteDebugCommandException("WEBVIEW_UPDATE_REQUIRED", "Update Android System WebView or Chrome and restart OneGate to debug DApps.");
+                    if (!LaunchDAppPage.GetWebViewSupport().CanLaunch)
+                        throw new RemoteDebugCommandException("WEBVIEW_UPDATE_REQUIRED", "Update Android System WebView or Chrome and restart OneGate to debug DApps.");
 #endif
-                return session.Host is null ? Commands.LaunchDAppUrlAsync(url) : Task.CompletedTask;
+                    if (!sessions.TryAdd(sessionId, session)) throw new InvalidOperationException();
+                    launch = Commands.LaunchDAppUrlAsync(url);
+                }
+                finally { stateLock.Release(); }
+                await launch;
             });
             if (session.Host is null || !sessions.ContainsKey(sessionId))
                 throw new RemoteDebugCommandException("SESSION_NOT_READY", "The DApp page did not attach to the remote debug session.");
@@ -489,41 +583,72 @@ public sealed class RemoteDebugService : IAsyncDisposable
         return new JsonObject { ["operationId"] = operationId, ["state"] = "completed", ["value"] = await operation };
     }
 
-    async Task StopConnectionAndSessionsAsync()
+    sealed record ConnectionCleanup(RemoteDebugConnection? Connection, RemoteDebugSession[] Sessions);
+
+    ConnectionCleanup DisableConnections()
+    {
+        foreach (var attempt in connectionAttempts.Keys) attempt.Cancel();
+        return DetachConnectionAndSessions();
+    }
+
+    // All callers hold stateLock: detach the connection and its session batch in
+    // the same transition as admission/publication. Never sweep future sessions.
+    ConnectionCleanup DetachConnectionAndSessions()
     {
         RemoteDebugConnection? current = connection;
         connection = null;
         if (current is not null)
-        {
             current.Disconnected -= OnConnectionDisconnected;
-            await current.DisposeAsync();
-        }
-        await StopAllSessionsAsync();
+        RemoteDebugSession[] active = sessions.Values.ToArray();
+        sessions.Clear();
+        foreach (RemoteDebugSession session in active) session.Close();
+        return new(current, active);
     }
 
-    async Task StopAllSessionsAsync()
+    static async Task StopDetachedConnectionAndSessionsAsync(ConnectionCleanup? cleanup)
     {
-        RemoteDebugSession[] active;
-        lock (sessionStartLock)
-        {
-            active = sessions.Values.ToArray();
-            sessions.Clear();
-        }
-        foreach (RemoteDebugSession session in active) session.Close();
+        if (cleanup is null) return;
+        if (cleanup.Connection is not null)
+            await cleanup.Connection.DisposeAsync();
+        // Do not hold stateLock while dispatching to or awaiting the UI thread.
         await MainThread.InvokeOnMainThreadAsync(async () =>
         {
-            foreach (IRemoteDebugSessionHost host in active.Select(p => p.Host).OfType<IRemoteDebugSessionHost>())
+            foreach (IRemoteDebugSessionHost host in cleanup.Sessions.Select(p => p.Host).OfType<IRemoteDebugSessionHost>())
                 await host.StopRemoteAsync();
         });
     }
 
-    public async ValueTask DisposeAsync()
+    void ThrowIfClosing() => ObjectDisposedException.ThrowIf(closing, this);
+
+    public ValueTask DisposeAsync()
     {
-        await StopConnectionAndSessionsAsync();
-        await StopDiscoveryAsync();
-        debugTargetIdentity?.Dispose();
-        stateLock.Dispose();
-        connectLock.Dispose();
+        lock (disposeLock)
+            return new(disposeTask ??= DisposeCoreAsync());
+    }
+
+    async Task DisposeCoreAsync()
+    {
+        ConnectionCleanup? cleanup = null;
+        await stateLock.WaitAsync();
+        try
+        {
+            closing = true;
+            developerModeEnabled = false;
+            cleanup = DisableConnections();
+            await StopDiscoveryAsync();
+        }
+        finally
+        {
+            stateLock.Release();
+            // A canceled handshake may still be unwinding and using the identity.
+            await connectLock.WaitAsync();
+            try { await StopDetachedConnectionAndSessionsAsync(cleanup); }
+            finally
+            {
+                connectLock.Release();
+                debugTargetIdentity?.Dispose();
+            }
+        }
     }
 }
 

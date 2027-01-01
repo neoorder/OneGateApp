@@ -11,6 +11,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     MessageInfo? message;
     PendingChatMessage? pending;
     MessageSendState? sendState;
+    bool awaitingSendStatus;
     string? sendError;
 
     public ChatMessageViewModel(MessageInfo message, string localAccountId)
@@ -18,6 +19,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         this.message = message;
         SetContent(FromSavedBody(message));
         IsOutgoing = message.Key.Sender == localAccountId;
+        // A missing outbox entry is meaningful only after the first successful lookup.
+        awaitingSendStatus = IsOutgoing;
     }
 
     public ChatMessageViewModel(PendingChatMessage pending)
@@ -37,7 +40,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     public long LocalSequence => message?.LocalSequence ?? 0;
     internal MessageInfo? SavedMessage => message;
     public MessageRef? ReplyTo => message?.ReplyTo ?? pending?.ReplyTo;
-    public bool CanReply => message is not null && (!IsOutgoing
+    public bool CanReply => message is not null && !awaitingSendStatus && (!IsOutgoing
         || sendState is null or MessageSendState.RelayAccepted or MessageSendState.TargetAccepted);
     public bool CanShowActions => CanCopyText || CanReply;
     public bool HasReply => ReplyTo is not null;
@@ -73,15 +76,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     }
     public bool CanForwardText => CanCopyText && !HasAttachments && Content.IsText;
     public string Text => CanCopyText ? CopyText! : Strings.ChatNonTextMessage;
-    public string BubbleText
-    {
-        get
-        {
-            string text = Text;
-            int length = GetBubblePreviewLength(text);
-            return length < text.Length ? text[..length] + "…" : text;
-        }
-    }
+    public string BubbleText => PreviewText(Text);
     public bool HasTruncatedText => GetBubblePreviewLength(Text) < Text.Length;
     public bool HasAttachments => message?.Attachments is { Count: > 0 };
     public DateTimeOffset Timestamp => pending?.CreatedAt ?? message!.CreatedAt;
@@ -100,7 +95,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         }
     }
     public string? ErrorText => HasSendError ? pending?.ErrorMessage ?? sendError : null;
-    public bool CanRetry => pending is { ErrorMessage: not null, SendStatus: null };
+    public bool CanRetry => pending?.CanRetry == true;
     public bool CanResend => HasSendError && !CanRetry && !HasAttachments
         && (Content.IsText || HasSticker) && !string.IsNullOrWhiteSpace(Content.Text);
     public string? SendStatusText => pending?.IsSubmitting == true ? Strings.ChatMessageQueued
@@ -114,8 +109,7 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
         MessageSendState.Canceled => Strings.OperationCancelled,
         _ => Strings.ChatMessageStatusUnavailable
     };
-    public MessageSendState? SendErrorState => CanRetry ? MessageSendState.Failed
-        : IsOutgoing && sendState is (MessageSendState.Failed or MessageSendState.Canceled) ? sendState : null;
+    public MessageSendState? SendErrorState => IsOutgoing ? PendingChatMessage.GetSendErrorState(sendState, CanRetry) : null;
     public bool HasSendError => SendErrorState is not null;
 
     static ChatMessageContent FromSavedBody(MessageInfo saved) =>
@@ -157,10 +151,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     {
         if (original is null) return Strings.ChatQuotedMessageUnavailable;
         string text = string.IsNullOrWhiteSpace(original.Body?.Text) ? Strings.ChatNonTextMessage : original.Body.Text;
-        // Keep a quote compact even when the original contains a very long body.
-        if (text.Length <= 240) return text;
-        int length = char.IsHighSurrogate(text[239]) ? 239 : 240;
-        return text[..length] + "…";
+        const int limit = 240;
+        return text.Length <= limit ? text : PreviewText(text, maxLength: limit, maxLines: int.MaxValue);
     }
 
     static int GetBubblePreviewLength(string text, int maxLength = 600, int maxLines = 30)
@@ -219,7 +211,8 @@ public sealed class ChatMessageViewModel : INotifyPropertyChanged
     {
         MessageSendState? state = status?.State;
         string? error = status?.ErrorMessage;
-        if (!pendingChanged && sendState == state && sendError == error) return;
+        if (!awaitingSendStatus && !pendingChanged && sendState == state && sendError == error) return;
+        awaitingSendStatus = false;
         sendState = state;
         sendError = error;
         PropertyChanged?.Invoke(this, new(nameof(SendStatusText)));

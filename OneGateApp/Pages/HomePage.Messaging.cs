@@ -60,11 +60,12 @@ public partial class HomePage
             await ReadChatStateAsync(cancellation.Token);
             if (IsChatEnabled) await ReadConversationsAsync(cancellation.Token);
         }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine(ex);
             if (IsChatEnabled)
-                ConversationsError = ex.Message;
+                ConversationsError = Strings.ChatConversationsLoadFailed;
             else
             {
                 HasChatState = false;

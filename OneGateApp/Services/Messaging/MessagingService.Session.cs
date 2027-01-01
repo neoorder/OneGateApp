@@ -39,6 +39,7 @@ public sealed partial class MessagingService
     public async Task SetForegroundAsync(bool foreground)
     {
         isForeground = foreground;
+        if (!foreground) Notifications.ChatReadNotifications.LeaveForeground();
         if (foreground) RefreshVisibleChatProfiles();
         if (!MaintainSession) CancelSession();
         await UpdateSessionAsync();
@@ -78,7 +79,9 @@ public sealed partial class MessagingService
 
     void StartRuntime()
     {
-        if (!MaintainSession || !IsEnabled || !runtimeTask.IsCompleted || sessionCancellation.IsCancellationRequested) return;
+        if (!MaintainSession || !IsEnabled || sessionCancellation.IsCancellationRequested) return;
+        if (isForeground) Notifications.ChatReadNotifications.EnterForeground(client!, registry.Context, sessionCancellation.Token);
+        if (!runtimeTask.IsCompleted) return;
         runtimeCancellation?.Dispose();
         runtimeCancellation = CancellationTokenSource.CreateLinkedTokenSource(sessionCancellation.Token);
         MeshlineClient current = client!;

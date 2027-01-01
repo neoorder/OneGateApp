@@ -33,9 +33,29 @@ public partial class SendTransactionPopup : MyPopup<bool>
         InitializeComponent();
     }
 
+    void OnLayoutSizeChanged(object? sender, EventArgs e)
+    {
+        // Wait for the title and the wrapping buttons to finish layout before moving them.
+        Dispatcher.Dispatch(() =>
+        {
+            const double minimumDetailsHeight = 80;
+            bool scrollAll = layout.Height - header.Height - footer.Height < minimumDetailsHeight;
+            Layout target = scrollAll ? scrollContent : layout;
+            if (header.Parent is not Layout source || source == target) return;
+
+            source.Remove(header);
+            source.Remove(footer);
+            target.Insert(0, header);
+            target.Add(footer);
+            scroll.MaximumHeightRequest = scrollAll ? double.PositiveInfinity : 400;
+        });
+    }
+
     async void OnContinue(object? sender, EventArgs e)
     {
         if (sender is not SpinnerButton button) return;
+        // Keep the action row in place when the spinner hides the label.
+        button.MinimumWidthRequest = ((IView)button).Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
         using (button.EnterBusyState())
         {
             if (await walletAuthorizationService.RequestAuthorizationAsync(this.FindAncestor<Page>(), Strings.SendTransaction))

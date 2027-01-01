@@ -1129,11 +1129,8 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
   <data name="PasswordStatus" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="PrivacyMode" xml:space="preserve">
-    <value>Modalità privacy</value>
-  </data>
-  <data name="PrivacyModeText" xml:space="preserve">
-    <value>Nasconde i saldi nelle schermate del portafoglio quando sei in pubblico o condividi lo schermo.</value>
+  <data name="ToggleBalanceVisibility" xml:space="preserve">
+    <value>Mostra o nascondi i saldi</value>
   </data>
   <data name="Review" xml:space="preserve">
     <value>Rivedi</value>
@@ -1157,7 +1154,7 @@ Si consiglia di conservare separatamente la chiave NEP-2 e la password e di eseg
     <value>Centro sicurezza</value>
   </data>
   <data name="SecurityCenterSummaryText" xml:space="preserve">
-    <value>Rivedi protezione del portafoglio, approvazione del dispositivo, stato della rete, modalità privacy e gestione delle richieste dApp.</value>
+    <value>Rivedi protezione del portafoglio, approvazione del dispositivo, stato della rete e gestione delle richieste dApp.</value>
   </data>
   <data name="SecurityCenterSummaryTitle" xml:space="preserve">
     <value>Protezione del portafoglio a colpo d’occhio</value>
@@ -1340,6 +1337,9 @@ Indirizzo: {0}</value></data>
   <data name="ChatHistorySyncIncomplete" xml:space="preserve"><value>Il caricamento della cronologia della chat non è completo. Alcuni messaggi potrebbero non essere ancora visualizzati.</value></data>
   <data name="ChatDeviceAuthenticationFailed" xml:space="preserve"><value>Impossibile verificare l’identità di chat di questo dispositivo.</value></data>
   <data name="ChatHistoryStorageFailed" xml:space="preserve"><value>Impossibile leggere o salvare la cronologia della chat.</value></data>
+  <data name="ChatConversationsLoadFailed" xml:space="preserve"><value>Impossibile caricare l’elenco delle conversazioni</value></data>
+  <data name="ChatHistoryLoadFailed" xml:space="preserve"><value>Impossibile caricare la cronologia della chat</value></data>
+  <data name="ChatEarlierMessagesLoadFailed" xml:space="preserve"><value>Impossibile caricare i messaggi precedenti</value></data>
   <data name="ChatMessageVerificationFailed" xml:space="preserve"><value>Verifica dei messaggi non riuscita. Alcuni messaggi non possono essere visualizzati al momento.</value></data>
   <data name="ChatLoadEarlier" xml:space="preserve"><value>Carica messaggi precedenti</value></data>
   <data name="ChatHistoryEmpty" xml:space="preserve"><value>Nessuna cronologia della chat</value></data>
