@@ -140,6 +140,8 @@ partial class LaunchDAppPage
     async Task<UInt256> Invoke(InvocationArguments[] invocations, Signer[]? signers = null, TransactionAttribute[]? attributes = null, TransactionOptions? options = null)
     {
         Transaction tx = await CreateTransactionAsync(invocations, signers, attributes, options);
+        if (tx.Witnesses.Any(w => w.VerificationScript.IsEmpty))
+            throw new DapiException(10001, "External signers require makeTransaction and sign");
         List<TransactionIntent> intents = [];
         foreach (var invocation in invocations)
         {
