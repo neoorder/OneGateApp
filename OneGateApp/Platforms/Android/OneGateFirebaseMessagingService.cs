@@ -34,8 +34,19 @@ public sealed class OneGateFirebaseMessagingService : FirebaseMessagingService
             builder.SetContentText(body);
             builder.SetContentIntent(open);
             builder.SetAutoCancel(true);
+            // The notification must remain identifiable after the app process restarts.
+            using var extras = new global::Android.OS.Bundle();
+            extras.PutString("og_message", data["og_message"]);
+            extras.PutString("og_from", data["og_from"]);
+            builder.AddExtras(extras);
             using var notification = builder.Build();
+            if (PushRegistrationService.IsAppForeground)
+            {
+                PushNotificationHistory.Shared.Forget(identifier);
+                return;
+            }
             manager.Notify(identifier, 0, notification);
+            ChatReadNotifications.Posted();
         }
         catch (Java.Lang.SecurityException)
         {

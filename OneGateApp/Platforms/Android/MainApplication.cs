@@ -27,6 +27,13 @@ public class MainApplication(IntPtr handle, JniHandleOwnership ownership) : Maui
             editText.Clickable = true;
             editText.LongClickable = true;
         }
+        // MAUI restores the selection after changing the input type. Android may report no selection
+        // for an unfocused editor, and restoring (-1, -1) throws before ConfigureEditor runs.
+        EditorHandler.Mapper.PrependToMapping(nameof(IEditor.IsReadOnly), static (handler, _) =>
+        {
+            var editor = handler.PlatformView;
+            if (editor.SelectionStart < 0 || editor.SelectionEnd < 0) editor.SetSelection(0);
+        });
         EditorHandler.Mapper.AppendToMapping(nameof(IEditor.IsReadOnly), ConfigureEditor);
         EditorHandler.Mapper.AppendToMapping(nameof(IEditor.Keyboard), ConfigureEditor);
         EditorHandler.Mapper.AppendToMapping(nameof(IEditor.IsTextPredictionEnabled), ConfigureEditor);

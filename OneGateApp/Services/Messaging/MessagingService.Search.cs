@@ -73,7 +73,7 @@ public sealed partial class MessagingService
                             || message.Key.Sender == peer && message.Recipient == localAccountId)
                         && (sender == ChatSearchSender.All || message.Key.Sender == (sender == ChatSearchSender.Self ? localAccountId : peer))
                         && (createdSince is null || message.CreatedAt >= createdSince.Value)
-                        && message.Body is { ContentType: ChatMessageContent.PlainText, Text: { } text }
+                        && message.Body is { Text: { } text } body && ChatMessageContent.IsPlainText(body.ContentType)
                         && !string.IsNullOrWhiteSpace(text)
                         && (term.Length == 0 || text.Contains(term, StringComparison.OrdinalIgnoreCase))
                         && (!linksOnly || ChatMessageLinks.ContainsLink(new(text))))

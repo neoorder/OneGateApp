@@ -222,8 +222,12 @@
                 </Grid>
                 <Label Text="{Binding ChatConnectionNotice}" StyleClass="Secondary" FontSize="12" LineBreakMode="WordWrap"
                        IsVisible="{Binding ChatConnectionNotice, Converter={StaticResource HasText}}" />
-                <Label Text="{Binding ErrorNotice}" StyleClass="Danger" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}" />
-                <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding ErrorNotice, Converter={StaticResource HasText}}">
+                    <Label Text="{Binding ErrorNotice}" StyleClass="Danger" FontSize="12"
+                           LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+                    <Button Text="{x:Static og:Strings.Retry}" StyleClass="Link" MinimumHeightRequest="44"
+                            IsVisible="{Binding CanRetryInitialHistory}" Clicked="OnRetryInitialHistoryClicked" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
             <Grid Grid.Row="1" ColumnDefinitions="20,*,auto" ColumnSpacing="8" IsVisible="{Binding ShowLoading}">
                 <ActivityIndicator IsRunning="{Binding ShowLoading}" WidthRequest="20" HeightRequest="20" />
@@ -231,11 +235,11 @@
                 <Button Grid.Column="2" Text="{x:Static og:Strings.Cancel}" StyleClass="Link" MinimumHeightRequest="44"
                         IsVisible="{Binding CanCancelQuoteNavigation}" Clicked="OnCancelQuoteNavigationClicked" />
             </Grid>
-            <CollectionView x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
-                            ItemsUpdatingScrollMode="{OnPlatform Default=KeepScrollOffset, Android=KeepItemsInView}" Scrolled="OnMessagesScrolled"
-                            Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
-                            InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
-                            AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
+            <og:ChatMessageList x:Name="messageList" Grid.Row="2" ItemsSource="{Binding Messages}" SelectionMode="None"
+                                ItemsUpdatingScrollMode="KeepScrollOffset" Scrolled="OnMessagesScrolled"
+                                Loaded="OnMessagesLayoutChanged" SizeChanged="OnMessagesLayoutChanged"
+                                InputTransparent="{Binding IsMessageListPresented, Converter={StaticResource Not}}"
+                                AutomationProperties.ExcludedWithChildren="{Binding IsMessageListPresented, Converter={StaticResource Not}}">
                 <CollectionView.Triggers>
                     <DataTrigger TargetType="CollectionView" Binding="{Binding IsMessageListPresented}" Value="False">
                         <Setter Property="Opacity" Value="0" />
@@ -520,7 +524,7 @@
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
-            </CollectionView>
+            </og:ChatMessageList>
             <VerticalStackLayout Grid.Row="2" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,0,8" Spacing="6">
                 <Button Text="{Binding QuoteReturnText}" IsVisible="{Binding ShowQuoteReturn}"
                         Clicked="OnQuoteReturnClicked" HorizontalOptions="End" MinimumHeightRequest="44"
@@ -558,7 +562,7 @@
                 <Grid ColumnDefinitions="*,auto,auto" ColumnSpacing="8">
                     <Border StrokeShape="RoundRectangle 12" Padding="10,0" VerticalOptions="End" BackgroundColor="{toolkit:AppThemeResource TextBox}">
                         <og:ChatEditor x:Name="messageEditor" Text="{Binding Draft, Mode=TwoWay}" Placeholder="{x:Static og:Strings.ChatMessagePlaceholder}"
-                                FontFamily="OneGateChat" Focused="OnStickerEditorFocused"
+                                FontFamily="OneGateChat" Focused="OnMessageEditorFocused"
                                 AutoSize="TextChanges" MinimumHeightRequest="48" MaximumHeightRequest="120" VerticalTextAlignment="Center"
                                 HandlerChanged="OnMessageEditorHandlerChanged" HandlerChanging="OnMessageEditorHandlerChanging"
                                 IsReadOnly="{Binding CanCompose, Converter={StaticResource Not}}" og:Border.IsVisible="False"
@@ -589,8 +593,40 @@
                             </Path.Triggers>
                         </Path>
                     </Grid>
-                    <Button Grid.Column="2" Text="{x:Static og:Strings.ChatSend}" IsEnabled="{Binding CanSend}"
+                    <Grid Grid.Column="2" WidthRequest="44" HeightRequest="48" VerticalOptions="End"
+                          IsVisible="{Binding CanSend, Converter={StaticResource Not}}">
+                        <Button StyleClass="Icon" AutomationId="ChatMoreToggle" IsEnabled="{Binding CanCompose}"
+                                Clicked="OnToggleMorePanel" SemanticProperties.Description="{x:Static og:Strings.Tools}"
+                                ToolTipProperties.Text="{x:Static og:Strings.Tools}" />
+                        <Path WidthRequest="25" HeightRequest="25" HorizontalOptions="Center" VerticalOptions="Center" Aspect="Uniform"
+                              Stroke="{toolkit:AppThemeResource Primary}" StrokeThickness="1.7" StrokeLineCap="Round"
+                              InputTransparent="True" AutomationProperties.IsInAccessibleTree="False"
+                              Data="M 12,2.5 A 9.5,9.5 0 0 1 12,21.5 A 9.5,9.5 0 0 1 12,2.5 Z M 7.5,12 H 16.5 M 12,7.5 V 16.5">
+                            <Path.Triggers>
+                                <DataTrigger TargetType="Path" Binding="{Binding IsMorePanelOpen}" Value="True">
+                                    <Setter Property="Rotation" Value="45" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Path" Binding="{Binding CanCompose}" Value="False">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </DataTrigger>
+                            </Path.Triggers>
+                        </Path>
+                    </Grid>
+                    <Button Grid.Column="2" Text="{x:Static og:Strings.ChatSend}" IsVisible="{Binding CanSend}"
                             Clicked="OnSendClicked" HeightRequest="48" Padding="16,0" VerticalOptions="End" />
+                </Grid>
+                <Grid IsVisible="{Binding IsMorePanelOpen}" ColumnDefinitions="*,*,*,*" Padding="0,10,0,4">
+                    <Grid>
+                        <Button StyleClass="Icon" AutomationId="ChatTransfer" Clicked="OnTransferClicked"
+                                SemanticProperties.Description="{x:Static og:Strings.Transfer}" />
+                        <VerticalStackLayout Spacing="6" InputTransparent="True" AutomationProperties.ExcludedWithChildren="True">
+                            <Border StrokeShape="RoundRectangle 14" BackgroundColor="{toolkit:AppThemeResource Panel}"
+                                    WidthRequest="56" HeightRequest="56" HorizontalOptions="Center">
+                                <Label StyleClass="Icon" Text="&#xe705;" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                            </Border>
+                            <Label Text="{x:Static og:Strings.Transfer}" FontSize="13" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
                 </Grid>
                 <Border IsVisible="{Binding IsStickerPickerOpen}" StrokeShape="RoundRectangle 12"
                         BackgroundColor="{toolkit:AppThemeResource Panel}" Padding="8">

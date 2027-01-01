@@ -471,8 +471,9 @@ public partial class ChatPage
     void NotifyMessageSearch()
     {
         UpdateStickerContext();
-        OnPropertyChanged(nameof(ShowMessageSearch));
+        // Re-enable the chat before hiding search so WinUI can move focus without scrolling the list.
         OnPropertyChanged(nameof(IsChatContentCovered));
+        OnPropertyChanged(nameof(ShowMessageSearch));
         OnPropertyChanged(nameof(CanOpenMessageSearch));
         OnPropertyChanged(nameof(ShowQuoteReturn));
         OnPropertyChanged(nameof(QuoteReturnText));

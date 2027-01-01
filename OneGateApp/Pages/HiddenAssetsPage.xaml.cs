@@ -1,4 +1,7 @@
+using CommunityToolkit.Maui.Alerts;
+using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Collections.ObjectModel;
 
@@ -27,9 +30,23 @@ public partial class HiddenAssetsPage : ContentPage
 
     async void OnUnhideClicked(object? sender, EventArgs e)
     {
-        if (sender is not Button { CommandParameter: ITokenInfo token }) return;
-        HiddenAssets!.Remove(token);
-        await tokenManager.UnhideTokenAsync(token.Hash);
+        if (sender is not Button { IsEnabled: true, CommandParameter: ITokenInfo token } button) return;
+        button.IsEnabled = false;
+        try
+        {
+            await tokenManager.UnhideTokenAsync(token.Hash);
+        }
+        catch
+        {
+            await Toast.Show(Strings.OperationFailed);
+            return;
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+
+        HiddenAssets?.Remove(token);
         GlobalStates.Invalidate<SettingsPage>();
         GlobalStates.Invalidate<WalletPage>();
     }

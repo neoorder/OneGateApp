@@ -60,7 +60,7 @@ public partial class ChatPage
         var wallet = walletProvider.GetWallet();
         string? accountId = messagingService.AccountId;
         int revision = conversationFilterRevision;
-        bool IsCurrent() => revision == conversationFilterRevision && isVisible && UseConversationPane && !switchingConversation && !openingDetails
+        bool IsCurrent() => revision == conversationFilterRevision && isVisible && UseConversationPane && !switchingConversation && !isNavigating
             && !ShowForwardRecipientPicker && localAccountId == accountId
             && IsChatEnabled && messagingService.IsEnabled && accountId is not null && accountId == messagingService.AccountId
             && ReferenceEquals(Shell.Current?.CurrentPage, this) && ReferenceEquals(wallet, walletProvider.GetWallet())
@@ -154,7 +154,11 @@ public partial class ChatPage
             ConversationsError = null;
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception ex) { ConversationsError = ex.Message; }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            ConversationsError = Strings.ChatConversationsLoadFailed;
+        }
         OnPropertyChanged(nameof(HasLoadedConversations));
         OnPropertyChanged(nameof(ConversationsError));
         OnPropertyChanged(nameof(ShowConversationLoading));
@@ -165,7 +169,9 @@ public partial class ChatPage
         if (!UseConversationPane || draftConversation is not { } conversation) return;
         int index = Array.FindIndex(allConversations, p => p.LocalAccountId == conversation.AccountId
             && p.Address == conversation.Address);
-        string? draft = string.IsNullOrWhiteSpace(Draft) ? HasReplyDraft ? Strings.ChatQuotedMessage : null : Draft;
+        string? draft = string.IsNullOrWhiteSpace(Draft)
+            ? HasReplyDraft ? Strings.ChatQuotedMessage : null
+            : ChatMessageContent.FromEditor(Draft).Text;
         var current = index >= 0 ? allConversations[index]
             : new ChatConversationViewModel(conversation.AccountId, conversation.Address, ChatContact?.DisplayName,
                 null, DateTimeOffset.MinValue, 0, null, false);
@@ -173,7 +179,8 @@ public partial class ChatPage
         {
             // Sending clears the editor before a summary refresh. Preserve the local pending message.
             var pending = messagingService.GetPendingChatMessages(conversation.AccountId, conversation.Address).LastOrDefault();
-            var latest = Messages.MaxBy(p => p.Timestamp);
+            // Match the SDK's local order. A partial page can end before the summary in the same second.
+            var latest = Messages.MaxBy(p => p.LocalSequence);
             if (pending is null && latest is null && !current.HasMessages)
             {
                 if (!current.IsPinned)
@@ -183,16 +190,15 @@ public partial class ChatPage
                 }
                 current = current with { Text = null, UpdatedAt = DateTimeOffset.MinValue };
             }
-            else if (pending?.CreatedAt >= current.LastMessageAt || latest?.Timestamp >= current.LastMessageAt)
+            else if (pending?.CreatedAt >= current.LastMessageAt || latest?.Timestamp > current.LastMessageAt)
             {
                 bool usePending = pending is not null && (latest is null || pending.CreatedAt >= latest.Timestamp);
                 current = current with
                 {
-                    Text = usePending ? pending!.Text : latest!.CopyText,
+                    Text = usePending ? pending!.Text : latest!.Content.Text,
                     LastMessageAt = usePending ? pending!.CreatedAt : latest!.Timestamp,
                     HasMessages = true,
-                    SendErrorState = usePending
-                        ? new ChatMessageViewModel(pending!).SendErrorState : latest!.SendErrorState
+                    SendErrorState = usePending ? pending!.SendErrorState : latest!.SendErrorState
                 };
             }
         }
@@ -232,7 +238,7 @@ public partial class ChatPage
 
     async Task OpenConversationAsync(ChatConversationViewModel conversation)
     {
-        if (switchingConversation || openingDetails || showingConversationActions
+        if (switchingConversation || isNavigating || showingConversationActions
             || conversation.Address == Address || !Conversations.Contains(conversation)) return;
         var wallet = walletProvider.GetWallet();
         string address = Address;
@@ -278,7 +284,7 @@ public partial class ChatPage
 
     async Task ShowConversationActionsAsync(ChatConversationViewModel conversation)
     {
-        if (showingConversationActions || openingDetails || changingConversationPin || markConversationReadCancellation is not null
+        if (showingConversationActions || isNavigating || changingConversationPin || markConversationReadCancellation is not null
             || !CanUseConversation(conversation)) return;
         showingConversationActions = true;
         var wallet = walletProvider.GetWallet();
