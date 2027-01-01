@@ -109,10 +109,11 @@ recovery after restart, account switching, offline cache reuse, and removal.
 
 Build each affected target and test UI and platform integrations on a device or emulator.
 
-- **Chat** — Verify that the first outgoing message appears immediately and stays visible after sending.
-  In a short conversation, visible replies should be marked read without scrolling. Replies received
-  behind an overlay should stay unread until visible. Check badges and reopen the chat to verify its history.
-  Scroll until the latest message is fully off screen and verify that sending preserves your position.
+- **Chat** — The first outgoing message should appear immediately and stay visible. Sending while
+  reading older messages should preserve your position. On Android, send a quoted reply at the bottom
+  of the chat as the keyboard opens. It should stay visible, arrive once and leave no draft after restart.
+  In short chats, visible replies should be marked read without scrolling. Replies behind an overlay
+  should stay unread until visible. Check unread badges and reopen the chat to verify its history.
 - **Notifications** — Check permissions, both preference levels, foreground and background delivery,
   blocked contacts, duplicate delivery, and taps after switching accounts. On each platform, verify
   that opening a conversation or marking it as read from the list dismisses only the corresponding

@@ -492,13 +492,7 @@ public partial class ChatPage
     bool PositionLatestMessage(AndroidX.RecyclerView.Widget.RecyclerView list,
         AndroidX.RecyclerView.Widget.LinearLayoutManager layout, int itemCount, int last)
     {
-        if (IsAtLatestMessage(last))
-        {
-            // An inserted row can still be transparent, with no further scroll event to confirm the read.
-            if (!list.IsAnimating || IsLastMessageVisible(requireBubble: true)) return true;
-            list.PostInvalidateOnAnimation();
-            return false;
-        }
+        if (IsAtLatestMessage(last)) return true;
         if (layout.FindViewByPosition(itemCount - 1) is not { } end)
             layout.ScrollToPositionWithOffset(itemCount - 1, 0);
         else
