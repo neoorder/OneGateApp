@@ -115,14 +115,22 @@ public partial class ChatPage
     void OnEmojiTabClicked(object? sender, EventArgs e) => ShowStickerTab(gifs: false);
     void OnGifTabClicked(object? sender, EventArgs e) => ShowStickerTab(gifs: true);
 
+    static void ApplyStickerTabStyle(Button tab, Style style)
+    {
+        // Theme changes can leave local colors that override the next style.
+        tab.ClearValue(Button.BackgroundColorProperty);
+        tab.ClearValue(Button.TextColorProperty);
+        tab.Style = style;
+    }
+
     void ShowStickerTab(bool gifs)
     {
         if (pickerShowsGifs == gifs && stickerChoicesScroll.Content is not null) return;
         pickerShowsGifs = gifs;
         var selectedStyle = (Style)Resources["SelectedStickerPickerTab"];
         var unselectedStyle = (Style)Resources["UnselectedStickerPickerTab"];
-        emojiTab.Style = gifs ? unselectedStyle : selectedStyle;
-        gifTab.Style = gifs ? selectedStyle : unselectedStyle;
+        ApplyStickerTabStyle(emojiTab, gifs ? unselectedStyle : selectedStyle);
+        ApplyStickerTabStyle(gifTab, gifs ? selectedStyle : unselectedStyle);
         stickerChoicesScroll.Content = gifs ? BuildGifChoices() : BuildEmojiChoices();
         _ = stickerChoicesScroll.ScrollToAsync(0, 0, animated: false);
     }
