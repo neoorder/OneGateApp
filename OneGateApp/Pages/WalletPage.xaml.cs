@@ -87,7 +87,7 @@ public partial class WalletPage : ContentPage
         Assets = assets;
         await tokenManager.LoadPricesAsync(assets);
         if (AssetInfo.GetTotalValuation(assets) is decimal total)
-            TotalValuation = $"$ {total:N2}";
+            TotalValuation = $"$\u00a0{total:N2}";
     }
 
     async Task LoadNFTsAsync()
