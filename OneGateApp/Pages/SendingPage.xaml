@@ -62,7 +62,7 @@
                     <BoxView HeightRequest="1" />
                     <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,10">
                         <Label StyleClass="Secondary" Text="{x:Static og:Strings.TxID}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{Binding Transaction.Hash}" LineBreakMode="MiddleTruncation" HorizontalOptions="End" />
+                        <Label Grid.Column="1" Text="{Binding Transaction.Hash}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" HorizontalOptions="End" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
