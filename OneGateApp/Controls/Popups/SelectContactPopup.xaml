@@ -28,7 +28,7 @@
                             <og:ChatAvatarView StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource BrandMuted}" WidthRequest="38" HeightRequest="38" VerticalOptions="Start" Address="{Binding Address}" DisplayName="{Binding DisplayName}" />
                             <VerticalStackLayout Grid.Column="1" Spacing="5">
                                 <Label Text="{Binding DisplayName, TargetNullValue={x:Static og:Strings.ChatNoNickname}}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
-                                <Label StyleClass="Secondary" Text="{Binding Address}" FontSize="12" LineBreakMode="MiddleTruncation" />
+                                <Label StyleClass="Secondary" Text="{Binding Address}" FontSize="12" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" />
                                 <Label StyleClass="Secondary" Text="{Binding Note}" FontSize="12" LineBreakMode="TailTruncation" IsVisible="{Binding Note, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
                             </VerticalStackLayout>
                             <Grid.GestureRecognizers>
