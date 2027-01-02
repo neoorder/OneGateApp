@@ -48,6 +48,7 @@ public partial class HiddenAssetsPage : ContentPage
 
         HiddenAssets?.Remove(token);
         GlobalStates.Invalidate<SettingsPage>();
+        GlobalStates.Invalidate<GlobalSearchPage>();
         GlobalStates.Invalidate<WalletPage>();
     }
 }

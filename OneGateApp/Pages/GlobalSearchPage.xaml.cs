@@ -67,6 +67,13 @@ public partial class GlobalSearchPage : ContentPage
         LoadingService.PropertyChanged += OnLoadingChanged;
         assetLoadingService.PropertyChanged += OnLoadingChanged;
         InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            // Switching back to a retained Windows tab may skip OnAppearing.
+            if (!searchPageVisible || !this.ShouldRefresh()) return;
+            ResetIndexes();
+            LoadingService.BeginLoad();
+        };
     }
 
     void OnLoadingChanged(object? sender, PropertyChangedEventArgs e)
@@ -91,12 +98,7 @@ public partial class GlobalSearchPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (this.ShouldRefresh())
-        {
-            refreshAssets = refreshDApps = true;
-            assetIndex = [];
-            dappIndex = [];
-        }
+        if (this.ShouldRefresh()) ResetIndexes();
         reloadPending = true;
         StartChatContactSearch();
         LoadingService.BeginLoad();
@@ -104,6 +106,14 @@ public partial class GlobalSearchPage : ContentPage
         {
             if (ReferenceEquals(Shell.Current.CurrentPage, this) && !openingResult) searchBar.Focus();
         });
+    }
+
+    void ResetIndexes()
+    {
+        reloadPending = refreshAssets = refreshDApps = true;
+        assetIndex = [];
+        dappIndex = [];
+        UpdateResults();
     }
 
     async Task LoadSearchDataAsync()
