@@ -55,7 +55,7 @@
                         <BoxView HeightRequest="1" />
                         <VerticalStackLayout Padding="0,20" Spacing="10">
                             <Label StyleClass="Secondary" Text="{x:Static og:Strings.Contract}" />
-                            <Label Text="{Binding NFT.CollectionId}" LineBreakMode="MiddleTruncation" />
+                            <Label Text="{Binding NFT.CollectionId}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" />
                         </VerticalStackLayout>
                         <BoxView HeightRequest="1" IsVisible="{Binding NFT.Description, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
                         <VerticalStackLayout Padding="0,20" Spacing="10" IsVisible="{Binding NFT.Description, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">

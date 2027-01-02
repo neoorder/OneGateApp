@@ -55,7 +55,7 @@
                     <BoxView HeightRequest="1" />
                     <VerticalStackLayout Padding="0,20" Spacing="10">
                         <Label StyleClass="Secondary" Text="{x:Static og:Strings.Contract}" />
-                        <Label Text="{Binding Asset.Token.Hash}" LineBreakMode="MiddleTruncation" />
+                        <Label Text="{Binding Asset.Token.Hash}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
