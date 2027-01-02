@@ -34,7 +34,7 @@
                 <DataTemplate x:DataType="og:CategroySetting">
                     <Grid ColumnDefinitions="*,auto" MinimumHeightRequest="44">
                         <Label Text="{Binding Categroy}" VerticalOptions="Center" />
-                        <Switch Grid.Column="1" IsToggled="{Binding IsEnabled}" VerticalOptions="Center" Toggled="OnSwitchToggled" />
+                        <Switch Grid.Column="1" IsToggled="{Binding IsEnabled, Mode=OneWay}" VerticalOptions="Center" Toggled="OnSwitchToggled" />
                     </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
