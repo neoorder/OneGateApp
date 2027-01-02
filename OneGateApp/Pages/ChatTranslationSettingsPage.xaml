@@ -86,7 +86,7 @@
                 <Label Text="{x:Static og:Strings.TranslationDeviceOnly}" Style="{StaticResource ChatSettingsCaption}" Margin="8,4,8,0" />
                 <Label IsVisible="{OnPlatform Android=True, Default=False}" Style="{StaticResource ChatSettingsCaption}" Margin="8,4,8,0">
                     <Label.FormattedText>
-                        <Binding Source="{x:Static og:Strings.TranslationGoogleDisclaimer}" Converter="{StaticResource FormattedStringConverter}">
+                        <Binding Source="{x:Static og:Strings.TranslationGoogleDisclaimer}" x:DataType="x:String" Converter="{StaticResource FormattedStringConverter}">
                             <Binding.ConverterParameter>
                                 <x:Array Type="{x:Type Span}">
                                     <Span Text="Google" TextColor="{toolkit:AppThemeResource Primary}" TextDecorations="Underline">
