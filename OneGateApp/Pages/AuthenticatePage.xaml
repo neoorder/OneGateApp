@@ -24,12 +24,12 @@
                     <VerticalStackLayout Padding="14,0">
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,12">
                             <Label StyleClass="Secondary" Text="{x:Static og:Strings.Domain}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding Payload.Domain}" LineBreakMode="MiddleTruncation" HorizontalTextAlignment="End" HorizontalOptions="End" />
+                            <Label Grid.Column="1" Text="{Binding Payload.Domain}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" HorizontalTextAlignment="End" HorizontalOptions="End" />
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,12">
                             <Label StyleClass="Secondary" Text="{x:Static og:Strings.WalletAddress}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{Binding WalletAddress}" LineBreakMode="MiddleTruncation" HorizontalTextAlignment="End" HorizontalOptions="End" />
+                            <Label Grid.Column="1" Text="{Binding WalletAddress}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" HorizontalTextAlignment="End" HorizontalOptions="End" />
                         </Grid>
                         <BoxView HeightRequest="1" />
                         <Grid ColumnDefinitions="auto,*" ColumnSpacing="15" Padding="0,12">
