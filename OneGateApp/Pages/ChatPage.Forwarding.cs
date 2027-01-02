@@ -156,7 +156,7 @@ public partial class ChatPage
         {
             // Clear native selection so returning to the list allows choosing the same contact again.
             if (sender is CollectionView list) list.SelectedItem = null;
-            forwardRecipientSearchEntry?.Unfocus();
+            HideChatKeyboard(forwardRecipientSearchEntry);
             ForwardRecipientPreview = contact;
             var selection = forwardRecipientSelection;
             Dispatcher.Dispatch(() =>
@@ -223,7 +223,7 @@ public partial class ChatPage
         allForwardRecipients = [];
         ForwardRecipientPreview = null;
         ForwardTextPreview = null;
-        forwardRecipientSearchEntry?.Unfocus();
+        HideChatKeyboard(forwardRecipientSearchEntry);
         ForwardRecipientSearchText = "";
         NotifyForwardRecipientPicker();
         selection.TrySetResult();

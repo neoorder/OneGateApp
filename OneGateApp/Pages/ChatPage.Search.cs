@@ -283,7 +283,7 @@ public partial class ChatPage
         string accountId = searchAccountId!;
         string address = searchAddress;
         MessageSearchError = null;
-        messageSearchEntry?.Unfocus();
+        HideChatKeyboard(messageSearchEntry);
         NotifyMessageSearch();
         bool IsCurrent() => ReferenceEquals(messageSearchOperation, cancellation) && IsCurrentMessageSearch();
         try
@@ -421,7 +421,7 @@ public partial class ChatPage
         ShowMessageSearch = false;
         restoreSearchResultPending = false;
         messageSearchViewRevision++;
-        messageSearchEntry?.Unfocus();
+        HideChatKeyboard(messageSearchEntry);
         NotifyMessageSearch();
     }
 
@@ -460,7 +460,7 @@ public partial class ChatPage
         searchWallet = null;
         searchAccountId = null;
         searchAddress = "";
-        messageSearchEntry?.Unfocus();
+        HideChatKeyboard(messageSearchEntry);
         MessageSearchText = "";
         messageSearchSender = ChatSearchSender.All;
         messageSearchDays = 0;
