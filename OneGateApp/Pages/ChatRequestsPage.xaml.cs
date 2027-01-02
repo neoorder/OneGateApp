@@ -118,7 +118,7 @@ public partial class ChatRequestsPage : ContentPage
 
     async Task RespondAsync(ChatRequestViewModel request, bool accept)
     {
-        if (!CanUseRequests || !request.CanRespond || !allRequests.Contains(request) || request.LocalAccountId != localAccountId) return;
+        if (!CanUseRequests || !request.CanRespond || !Requests.Contains(request) || request.LocalAccountId != localAccountId) return;
         var pendingRefresh = operation;
         Task pendingLoad = loadTask;
         using var cancellation = new CancellationTokenSource();
