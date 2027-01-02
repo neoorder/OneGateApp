@@ -51,7 +51,7 @@
                             </Label>
                             <Grid ColumnDefinitions="*,44" ColumnSpacing="8" IsVisible="{Binding Address, Converter={StaticResource HasText}}">
                                 <Label Text="{Binding Address}" Style="{StaticResource ChatSettingsCaption}" VerticalOptions="Center"
-                                       LineBreakMode="MiddleTruncation" MaxLines="1" SemanticProperties.Description="{Binding Address}" />
+                                       LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" MaxLines="{OnPlatform Default=1, WinUI=-1}" SemanticProperties.Description="{Binding Address}" />
                                 <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="16"
                                         WidthRequest="44" MinimumHeightRequest="44" Padding="0"
                                         SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" SemanticProperties.Hint="{Binding Address}"
