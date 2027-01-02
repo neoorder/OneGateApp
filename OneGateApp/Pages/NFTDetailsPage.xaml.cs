@@ -34,6 +34,7 @@ public partial class NFTDetailsPage : ContentPage, IQueryAttributable
             await Toast.Show(Strings.OperationFailed);
             return;
         }
+        GlobalStates.Invalidate<HiddenAssetsPage>();
         GlobalStates.Invalidate<SettingsPage>();
         GlobalStates.Invalidate<WalletPage>();
         await Shell.Current.GoToAsync("..");

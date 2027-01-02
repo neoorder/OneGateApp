@@ -19,7 +19,20 @@ public partial class HiddenAssetsPage : ContentPage
         this.LoadingService = new(LoadAssetsAsync);
         this.tokenManager = tokenManager;
         InitializeComponent();
-        LoadingService.BeginLoad();
+        // A retained desktop tab can be loaded without another Appearing.
+        Appearing += (_, _) => RefreshIfNeeded();
+        Loaded += (_, _) => RefreshIfNeeded();
+        LoadingService.LoadFinished += () =>
+        {
+            if (IsLoaded) RefreshIfNeeded();
+        };
+        RefreshIfNeeded(initial: true);
+    }
+
+    void RefreshIfNeeded(bool initial = false)
+    {
+        if (!LoadingService.IsLoading && (this.ShouldRefresh() || initial))
+            LoadingService.BeginLoad();
     }
 
     async Task LoadAssetsAsync()
