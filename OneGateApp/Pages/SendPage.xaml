@@ -39,8 +39,8 @@
                 <Border StrokeShape="RoundRectangle 5" Margin="0,-16,0,0">
                     <Grid ColumnDefinitions="*,auto,auto" Padding="10,5" BackgroundColor="{toolkit:AppThemeResource TextBox}">
                         <Entry x:Name="entryAddress" Text="{Binding ToAddress}" ClearButtonVisibility="Never" og:Border.IsVisible="False" SemanticProperties.Description="{x:Static og:Strings.ReceivingAddress}" />
-                        <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe60d;" FontSize="22" Margin="10,0" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.SelectContact}" Clicked="OnSelectContact" />
-                        <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe69a;" FontSize="28" Margin="10,0" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.ScanQRCode}" Command="{x:Static og:Commands.ScanQRCode}" CommandParameter="?action=RecognizeAddress" />
+                        <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe60d;" FontSize="22" MinimumWidthRequest="44" MinimumHeightRequest="44" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.SelectContact}" Clicked="OnSelectContact" />
+                        <Button Grid.Column="2" StyleClass="Icon, IconSecondary" Text="&#xe69a;" FontSize="28" MinimumWidthRequest="44" MinimumHeightRequest="44" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.ScanQRCode}" Command="{x:Static og:Commands.ScanQRCode}" CommandParameter="?action=RecognizeAddress" />
                     </Grid>
                 </Border>
                 <og:ValidationMessage Title="{x:Static og:Strings.ReceivingAddress}" Margin="0,-16,0,0" Target="{x:Reference entryAddress}">
