@@ -20,6 +20,8 @@ public class OneGateDatePickerHandler : DatePickerHandler
         if (sender is not DatePickerDialog dialog)
             return;
 
+        // The native dialog keeps its original surface when Android switches themes.
+        dialog.ShowEvent -= OnDialogShown;
         var textColor = ColorStateList.ValueOf(new Android.Graphics.Color(dialog.Context.GetColor(Resource.Color.colorPrimaryDark)));
         dialog.GetButton((int)DialogButtonType.Positive)?.SetTextColor(textColor);
         dialog.GetButton((int)DialogButtonType.Negative)?.SetTextColor(textColor);
