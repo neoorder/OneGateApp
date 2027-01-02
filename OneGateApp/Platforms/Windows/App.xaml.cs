@@ -68,6 +68,7 @@ public partial class App : MauiWinUIApplication
     protected override MauiApp CreateMauiApp()
     {
         MauiApp app = MauiProgram.CreateMauiApp();
+        Workarounds.FixEditorWrapping();
         Workarounds.FixPickerHandler();
         var arguments = activation ?? AppInstance.GetCurrent().GetActivatedEventArgs();
         if (arguments.Kind == ExtendedActivationKind.Protocol && arguments.Data is Windows.ApplicationModel.Activation.ProtocolActivatedEventArgs protocol)
