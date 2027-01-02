@@ -61,7 +61,14 @@
                                            Text="{Binding Subtitle}"
                                            FontSize="12"
                                            MaxLines="1"
-                                           LineBreakMode="MiddleTruncation" />
+                                           LineBreakMode="MiddleTruncation">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsContact}" Value="True">
+                                                <Setter Property="LineBreakMode" Value="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" />
+                                                <Setter Property="MaxLines" Value="{OnPlatform Default=1, WinUI=-1}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
                                     <HorizontalStackLayout Spacing="6">
                                         <Label StyleClass="Secondary"
                                                Text="{Binding TypeText}"
