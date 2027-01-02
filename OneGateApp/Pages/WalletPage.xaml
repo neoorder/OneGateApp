@@ -11,6 +11,8 @@
         <og:HiddenTextConverter x:Key="HiddenTextConverter" />
         <toolkit:IsEqualConverter x:Key="IsEqualConverter" />
         <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        <toolkit:IsListNullOrEmptyConverter x:Key="IsListNullOrEmptyConverter" />
+        <toolkit:IsListNotNullOrEmptyConverter x:Key="IsListNotNullOrEmptyConverter" />
     </ContentPage.Resources>
     <ContentPage.ToolbarItems>
         <ToolbarItem Order="Primary" IconImageSource="{FontImageSource &#xe69a;, FontFamily=Icons, Color={toolkit:AppThemeResource Primary}}" Command="{x:Static og:Commands.ScanQRCode}" />
@@ -101,9 +103,8 @@
                     </og:TabBar.Tabs>
                 </og:TabBar>
                 <Border StyleClass="Card" Padding="0" IsVisible="{Binding SelectedIndex, Source={x:Reference tabBarAssetType}, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 0}}">
-                    <CollectionView ItemsSource="{Binding Assets}" MinimumHeightRequest="150">
-                    <CollectionView.EmptyView>
-                        <Grid>
+                    <Grid MinimumHeightRequest="150">
+                        <Grid IsVisible="{Binding Assets, Converter={StaticResource IsListNullOrEmptyConverter}}">
                             <Label IsVisible="{Binding LoadingService.IsLoading}">
                                 <Label.FormattedText>
                                     <FormattedString>
@@ -119,48 +120,48 @@
                                 <Label StyleClass="Secondary" Text="{x:Static og:Strings.NoAssetText}" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Grid>
-                    </CollectionView.EmptyView>
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
-                    </CollectionView.ItemsLayout>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="og:AssetInfo">
-                            <Grid Padding="12,10">
-                                <Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="12" RowDefinitions="auto,auto" RowSpacing="2">
-                                    <Border Grid.RowSpan="2" StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="7" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
-                                        <Image Source="{Binding Token.Icon, TargetNullValue=tokens_icon_default.png}" WidthRequest="30" HeightRequest="30" Aspect="AspectFit" />
-                                    </Border>
-                                    <Label Grid.Column="1" Grid.Row="0" Text="{Binding Token.Symbol}" FontAttributes="Bold" FontSize="16" />
-                                    <Label Grid.Column="1" Grid.Row="1" StyleClass="Secondary" Text="{Binding Token.Name}" FontSize="12" />
-                                    <Label Grid.Column="2" Grid.Row="0" FontAttributes="Bold" FontSize="16" HorizontalOptions="End">
-                                        <Label.Text>
-                                            <MultiBinding Converter="{StaticResource HiddenTextConverter}" ConverterParameter="******">
-                                                <Binding Path="DecimalBalance" />
-                                                <Binding Path="ShowBalance" Source="{RelativeSource AncestorType={x:Type og:WalletPage}}" />
-                                            </MultiBinding>
-                                        </Label.Text>
-                                    </Label>
-                                    <Label Grid.Column="2" Grid.Row="1" StyleClass="Secondary" FontSize="12" HorizontalOptions="End">
-                                        <Label.Text>
-                                            <MultiBinding Converter="{StaticResource HiddenTextConverter}" ConverterParameter="******">
-                                                <Binding Path="DisplayValuation" />
-                                                <Binding Path="ShowBalance" Source="{RelativeSource AncestorType={x:Type og:WalletPage}}" />
-                                            </MultiBinding>
-                                        </Label.Text>
-                                    </Label>
-                                    <Grid.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnAssetTapped" CommandParameter="{Binding .}" />
-                                    </Grid.GestureRecognizers>
-                                </Grid>
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                        <CollectionView ItemsSource="{Binding Assets}" IsVisible="{Binding Assets, Converter={StaticResource IsListNotNullOrEmptyConverter}}">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="og:AssetInfo">
+                                    <Grid Padding="12,10">
+                                        <Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="12" RowDefinitions="auto,auto" RowSpacing="2">
+                                            <Border Grid.RowSpan="2" StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="7" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                                                <Image Source="{Binding Token.Icon, TargetNullValue=tokens_icon_default.png}" WidthRequest="30" HeightRequest="30" Aspect="AspectFit" />
+                                            </Border>
+                                            <Label Grid.Column="1" Grid.Row="0" Text="{Binding Token.Symbol}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Grid.Column="1" Grid.Row="1" StyleClass="Secondary" Text="{Binding Token.Name}" FontSize="12" />
+                                            <Label Grid.Column="2" Grid.Row="0" FontAttributes="Bold" FontSize="16" HorizontalOptions="End">
+                                                <Label.Text>
+                                                    <MultiBinding Converter="{StaticResource HiddenTextConverter}" ConverterParameter="******">
+                                                        <Binding Path="DecimalBalance" />
+                                                        <Binding Path="ShowBalance" Source="{RelativeSource AncestorType={x:Type og:WalletPage}}" />
+                                                    </MultiBinding>
+                                                </Label.Text>
+                                            </Label>
+                                            <Label Grid.Column="2" Grid.Row="1" StyleClass="Secondary" FontSize="12" HorizontalOptions="End">
+                                                <Label.Text>
+                                                    <MultiBinding Converter="{StaticResource HiddenTextConverter}" ConverterParameter="******">
+                                                        <Binding Path="DisplayValuation" />
+                                                        <Binding Path="ShowBalance" Source="{RelativeSource AncestorType={x:Type og:WalletPage}}" />
+                                                    </MultiBinding>
+                                                </Label.Text>
+                                            </Label>
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnAssetTapped" CommandParameter="{Binding .}" />
+                                            </Grid.GestureRecognizers>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
                 </Border>
                 <Border StyleClass="Card" Padding="0" IsVisible="{Binding SelectedIndex, Source={x:Reference tabBarAssetType}, Converter={StaticResource IsEqualConverter}, ConverterParameter={x:Int32 1}}">
-                    <CollectionView ItemsSource="{Binding NFTs}" MinimumHeightRequest="150">
-                    <CollectionView.EmptyView>
-                        <Grid>
+                    <Grid MinimumHeightRequest="150">
+                        <Grid IsVisible="{Binding NFTs, Converter={StaticResource IsListNullOrEmptyConverter}}">
                             <Label IsVisible="{Binding LoadingService.IsLoading}">
                                 <Label.FormattedText>
                                     <FormattedString>
@@ -176,27 +177,28 @@
                                 <Label StyleClass="Secondary" Text="{x:Static og:Strings.NoNftText}" HorizontalOptions="Center" />
                             </VerticalStackLayout>
                         </Grid>
-                    </CollectionView.EmptyView>
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
-                    </CollectionView.ItemsLayout>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="og:NFT">
-                            <Grid Padding="12,10">
-                                <Grid ColumnDefinitions="auto,*" ColumnSpacing="12" RowDefinitions="auto,auto" RowSpacing="2">
-                                    <Border Grid.RowSpan="2" StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="7" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
-                                        <Image Source="{Binding TokenInfo.Icon, TargetNullValue=tokens_icon_default.png}" WidthRequest="30" HeightRequest="30" Aspect="AspectFit" />
-                                    </Border>
-                                    <Label Grid.Column="1" Grid.Row="0" Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                                    <Label Grid.Column="1" Grid.Row="1" StyleClass="Secondary" Text="{Binding TokenInfo.Name}" FontSize="12" />
-                                    <Grid.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="OnNFTTapped" CommandParameter="{Binding .}" />
-                                    </Grid.GestureRecognizers>
-                                </Grid>
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                        <CollectionView ItemsSource="{Binding NFTs}" IsVisible="{Binding NFTs, Converter={StaticResource IsListNotNullOrEmptyConverter}}">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="og:NFT">
+                                    <Grid Padding="12,10">
+                                        <Grid ColumnDefinitions="auto,*" ColumnSpacing="12" RowDefinitions="auto,auto" RowSpacing="2">
+                                            <Border Grid.RowSpan="2" StrokeShape="RoundRectangle 10" BackgroundColor="{toolkit:AppThemeResource TextBox}" Padding="7" WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                                                <Image Source="{Binding TokenInfo.Icon, TargetNullValue=tokens_icon_default.png}" WidthRequest="30" HeightRequest="30" Aspect="AspectFit" />
+                                            </Border>
+                                            <Label Grid.Column="1" Grid.Row="0" Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                                            <Label Grid.Column="1" Grid.Row="1" StyleClass="Secondary" Text="{Binding TokenInfo.Name}" FontSize="12" />
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnNFTTapped" CommandParameter="{Binding .}" />
+                                            </Grid.GestureRecognizers>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
                 </Border>
             </VerticalStackLayout>
         </ScrollView>
