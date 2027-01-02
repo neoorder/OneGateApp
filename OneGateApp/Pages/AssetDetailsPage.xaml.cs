@@ -41,6 +41,7 @@ public partial class AssetDetailsPage : ContentPage, IQueryAttributable
             return;
         }
         GlobalStates.Invalidate<SettingsPage>();
+        GlobalStates.Invalidate<GlobalSearchPage>();
         GlobalStates.Invalidate<WalletPage>();
         await Shell.Current.GoToAsync("..");
         await Toast.Show(Strings.AssetHidden);
