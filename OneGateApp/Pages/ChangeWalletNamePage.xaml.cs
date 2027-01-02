@@ -10,12 +10,25 @@ namespace NeoOrder.OneGate.Pages;
 public partial class ChangeWalletNamePage : ContentPage
 {
     readonly Wallet wallet;
+    string savedName;
 
     public ChangeWalletNamePage(IWalletProvider walletProvider)
     {
         wallet = walletProvider.GetWallet()!;
         InitializeComponent();
-        entryWalletName.Text = wallet.Name;
+        savedName = wallet.Name;
+        entryWalletName.Text = savedName;
+        Loaded += RefreshName;
+        Appearing += RefreshName;
+    }
+
+    // Returning to a retained Windows tab raises Loaded without Appearing.
+    void RefreshName(object? sender, EventArgs e)
+    {
+        if (wallet.Name == savedName) return;
+        if (entryWalletName.Text == savedName)
+            entryWalletName.Text = wallet.Name;
+        savedName = wallet.Name;
     }
 
     async void OnSubmitted(object? sender, EventArgs e)
@@ -36,7 +49,6 @@ public partial class ChangeWalletNamePage : ContentPage
         }
 
         GlobalStates.Invalidate<WalletPage>();
-        GlobalStates.Invalidate<WalletDetailsPage>();
         await Shell.Current.GoToAsync("..");
     }
 }

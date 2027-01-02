@@ -8,6 +8,7 @@ namespace NeoOrder.OneGate.Pages;
 public partial class WalletDetailsPage : ContentPage
 {
     readonly IWalletProvider walletProvider;
+    string? displayedName;
 
     public LoadingService LoadingService { get; set { field = value; OnPropertyChanged(); } }
     public SettingEntryGroup[]? SettingEntries { get; set { field = value; OnPropertyChanged(); } }
@@ -17,18 +18,20 @@ public partial class WalletDetailsPage : ContentPage
         this.walletProvider = walletProvider;
         this.LoadingService = new(LoadSettingsAsync);
         InitializeComponent();
+        Loaded += RefreshName;
+        Appearing += RefreshName;
         LoadingService.BeginLoad();
     }
 
-    protected override void OnAppearing()
+    void RefreshName(object? sender, EventArgs e)
     {
-        base.OnAppearing();
-        if (this.ShouldRefresh())
+        if (walletProvider.GetWallet() is { } wallet && wallet.Name != displayedName)
             LoadingService.BeginLoad();
     }
 
     async Task LoadSettingsAsync()
     {
+        displayedName = walletProvider.GetWallet()!.Name;
         SettingEntries = await GetAllSettingEntries()
             .GroupBy(p => p.GroupName, p => p.Entry)
             .Select(p => SettingEntryGroup.Create(p.Key, p))
@@ -39,7 +42,7 @@ public partial class WalletDetailsPage : ContentPage
     {
         yield return (Strings.General, new SettingEntry(Strings.WalletName)
         {
-            CurrentValue = walletProvider.GetWallet()!.Name,
+            CurrentValue = displayedName,
             Command = Commands.GotoPage,
             CommandParameter = "name"
         });
