@@ -21,7 +21,7 @@
                     </ContentView>
                     <Label Text="{Binding Wallet.Name}" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
-                        <Label StyleClass="Secondary" Text="{Binding DefaultAccount.Address}" LineBreakMode="MiddleTruncation" VerticalOptions="Center" />
+                        <Label StyleClass="Secondary" Text="{Binding DefaultAccount.Address}" LineBreakMode="{OnPlatform Default=MiddleTruncation, WinUI=CharacterWrap}" VerticalOptions="Center" />
                         <Button Grid.Column="1" StyleClass="Icon, IconSecondary" Text="&#xe664;" FontSize="20" Padding="10" VerticalOptions="Center" SemanticProperties.Description="{x:Static og:Strings.CopyAddress}" Command="{x:Static og:Commands.Copy}" CommandParameter="{Binding DefaultAccount.Address}" />
                     </Grid>
                 </VerticalStackLayout>
