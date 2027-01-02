@@ -59,6 +59,12 @@ public static class MauiProgram
                 handlers.AddHandler<ChatEditor, ChatEditorHandler>();
 #endif
 #if ANDROID
+                // Android keeps the native radio tint when the app theme changes.
+                Microsoft.Maui.Handlers.RadioButtonHandler.Mapper.AppendToMapping(nameof(RadioButton.TextColor), static (handler, _) =>
+                {
+                    if (handler.PlatformView is global::Android.Widget.RadioButton button)
+                        button.ButtonTintList = button.TextColors;
+                });
                 handlers.AddHandler<DatePicker, OneGateDatePickerHandler>();
 #endif
             })
