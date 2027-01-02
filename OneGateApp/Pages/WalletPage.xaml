@@ -30,12 +30,12 @@
                         <Grid>
                             <VerticalStackLayout Padding="20" Spacing="14">
                                 <Grid ColumnDefinitions="*,auto">
-                                    <HorizontalStackLayout Spacing="8">
-                                        <Label Text="{Binding Wallet.Name}" TextColor="{StaticResource White}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
-                                        <Button StyleClass="Icon" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}"
+                                    <Grid ColumnDefinitions="*,auto" ColumnSpacing="8" HorizontalOptions="Start">
+                                        <Label Text="{Binding Wallet.Name}" LineBreakMode="TailTruncation" MaxLines="1" TextColor="{StaticResource White}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                                        <Button Grid.Column="1" StyleClass="Icon" Text="{Binding ShowBalance, Converter={StaticResource StringSelectConverter}, ConverterParameter=&#xeadb;&#xe869;}"
                                                 SemanticProperties.Description="{x:Static og:Strings.ToggleBalanceVisibility}"
                                                 TextColor="{StaticResource White}" FontSize="20" Padding="8,4" Clicked="OnToggleShowBalance" />
-                                    </HorizontalStackLayout>
+                                    </Grid>
                                     <Button Grid.Column="1" StyleClass="Icon" Text="&#xe64f;" TextColor="{StaticResource White}" FontSize="22" Padding="8,4" Command="{x:Static og:Commands.GotoPage}" CommandParameter="//wallet/details" />
                                 </Grid>
                                 <Label TextColor="{StaticResource White}" FontSize="34" FontAttributes="Bold" Margin="0,4,0,0">
