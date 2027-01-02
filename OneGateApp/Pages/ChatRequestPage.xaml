@@ -43,7 +43,8 @@
                             IsReadOnly="{Binding CanEditNote, Converter={StaticResource Not}}" og:Border.IsVisible="False"
                             SemanticProperties.Description="{x:Static og:Strings.ChatRequestNote}" />
                 </Border>
-                <Label Text="{x:Static og:Strings.ChatRequestNoteHint}" FontSize="12" StyleClass="Secondary" />
+                <Label Text="{x:Static og:Strings.ChatRequestNoteHint}" FontSize="12" StyleClass="Secondary" IsVisible="{Binding CanEditNote}" />
+                <Label Text="{Binding ValidationError}" StyleClass="Danger" IsVisible="{Binding ValidationError, Converter={StaticResource HasText}}" />
             </VerticalStackLayout>
             <Label Text="{Binding ErrorText}" StyleClass="Danger" IsVisible="{Binding ErrorText, Converter={StaticResource HasText}}" />
             <Button Text="{x:Static og:Strings.Retry}" StyleClass="Secondary" HorizontalOptions="Start" MinimumHeightRequest="44"

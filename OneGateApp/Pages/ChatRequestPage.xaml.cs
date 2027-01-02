@@ -40,23 +40,21 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
             field = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(CanSend));
+            OnPropertyChanged(nameof(ValidationError));
             OnPropertyChanged(nameof(ErrorText));
             OnPropertyChanged(nameof(CanRetry));
         }
     }
-    public string? ErrorText
+    public string? ValidationError
     {
         get
         {
-            if (IsChatEnabled && details is { CanCreateRequest: true })
-            {
-                if (IsInvitationExpired) return Strings.ChatReceivedInvitationExpired;
-                if (IsNoteTooLong) return Strings.ChatRequestNoteTooLong;
-            }
-            return field;
+            if (!ShowSend) return null;
+            if (IsInvitationExpired) return Strings.ChatReceivedInvitationExpired;
+            return IsNoteTooLong ? Strings.ChatRequestNoteTooLong : null;
         }
-        private set;
     }
+    public string? ErrorText { get => ValidationError is null ? field : null; private set; }
     bool HasCurrentDetails => messagingService.IsEnabled && details is not null
         && details.LocalAccountId == messagingService.AccountId && details.Address == Address;
     bool IsRequestBusy => operation is not null;
@@ -71,11 +69,12 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
     public bool CanRespond => CanUseDetails && HasIncomingRequest;
     public string? IncomingNote => HasIncomingRequest ? details!.Request!.Note : null;
     public bool CanOpenChat => IsChatEnabled && details is { IsContact: true };
-    public bool ShowRequestNote => IsChatEnabled && details is { IsContact: false } && !HasIncomingRequest;
-    public bool CanEditNote => CanUseDetails && details is { CanCreateRequest: true };
     public bool ShowSend => IsChatEnabled && details is { CanCreateRequest: true }
         && (invitationValue is null ? details.Profile is { PublicDiscovery: true } : invitation is not null);
-    public bool CanSend => CanUseDetails && ShowSend && !IsInvitationExpired && !IsNoteTooLong;
+    public bool ShowRequestNote => ShowSend
+        || IsChatEnabled && details is { IsContact: false, Request.Direction: ContactRequestDirection.Outgoing };
+    public bool CanEditNote => CanUseDetails && ShowSend && !IsInvitationExpired;
+    public bool CanSend => CanUseDetails && ShowSend && ValidationError is null;
     bool IsNoteTooLong => Encoding.UTF8.GetByteCount(Note?.Trim() ?? "") > 1024;
     bool IsInvitationExpired => invitation is not null && invitation.ExpiresAt <= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     public string? InvitationExpiry => IsChatEnabled && invitation is not null
@@ -392,7 +391,9 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
             expiryTimer.Interval = remaining > TimeSpan.FromDays(1) ? TimeSpan.FromDays(1) : remaining;
             expiryTimer.Start();
         }
+        OnPropertyChanged(nameof(CanEditNote));
         OnPropertyChanged(nameof(CanSend));
+        OnPropertyChanged(nameof(ValidationError));
         OnPropertyChanged(nameof(ErrorText));
         OnPropertyChanged(nameof(CanRetry));
     }
@@ -419,7 +420,6 @@ public partial class ChatRequestPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(IncomingNote));
         OnPropertyChanged(nameof(CanOpenChat));
         OnPropertyChanged(nameof(ShowRequestNote));
-        OnPropertyChanged(nameof(CanEditNote));
         OnPropertyChanged(nameof(ShowSend));
         OnPropertyChanged(nameof(SendText));
     }
