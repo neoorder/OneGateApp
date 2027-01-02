@@ -106,7 +106,7 @@ public sealed class PushGatewayClient(HttpClient http, PushGatewayOptions option
                 string code = expired ? "expired_request"
                     : concurrent ? "concurrent_registration"
                     : "http_" + (int)response.StatusCode;
-                throw new PushGatewayException(code, retryable, seconds is > 0 ? (int)Math.Min(seconds.Value, 3600) : null);
+                throw new PushGatewayException(code, retryable, seconds is > 0 ? (int)Math.Ceiling(Math.Min(seconds.Value, 3600)) : null);
             }
             var status = await response.Content.ReadFromJsonAsync(PushGatewayJsonContext.Default.PushGatewayResponse, cancellationToken)
                 ?? throw new PushGatewayException("invalid_response", true);
