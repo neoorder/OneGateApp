@@ -1,4 +1,5 @@
-﻿using GraphicsFont = Microsoft.Maui.Graphics.Font;
+﻿using CommunityToolkit.Maui;
+using GraphicsFont = Microsoft.Maui.Graphics.Font;
 
 namespace NeoOrder.OneGate.Services;
 
@@ -14,7 +15,7 @@ sealed partial class ProgressWindowOverlay : IDisposable
     public ProgressWindowOverlay(Window window, string title, string message)
     {
         this.window = window;
-        element = new(title, message, GetThemeColors());
+        element = new(title, message);
         overlay = new WindowOverlay(window)
         {
             DisableUITouchEventPassthrough = true,
@@ -46,27 +47,17 @@ sealed partial class ProgressWindowOverlay : IDisposable
         overlay.Invalidate();
     }
 
-    static ThemeColors GetThemeColors()
-    {
-        bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
-        return dark
-            ? new(
-                Color.FromArgb("#0B0F14"),
-                Color.FromArgb("#F4F7FB"),
-                Color.FromArgb("#A2AAB8"))
-            : new(
-                Colors.White,
-                Color.FromArgb("#171A22"),
-                Color.FromArgb("#737B8C"));
-    }
-
-    sealed class ProgressOverlayElement(string title, string message, ThemeColors colors) : IWindowOverlayElement
+    sealed class ProgressOverlayElement(string title, string message) : IWindowOverlayElement
     {
         const float CardWidth = 260;
         const float CardHeight = 124;
         const float Radius = 10;
         const float Padding = 18;
         const float SpinnerSize = 24;
+
+        readonly AppThemeColor background = (AppThemeColor)Application.Current!.Resources["Accent"];
+        readonly AppThemeColor primary = (AppThemeColor)Application.Current!.Resources["Primary"];
+        readonly AppThemeColor secondary = (AppThemeColor)Application.Current!.Resources["Secondary"];
 
         public int Frame { get; set; }
 
@@ -75,6 +66,11 @@ sealed partial class ProgressWindowOverlay : IDisposable
         public void Draw(ICanvas canvas, RectF dirtyRect)
         {
             if (dirtyRect.Width <= 0 || dirtyRect.Height <= 0) return;
+
+            bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+            Color Resolve(AppThemeColor value) => (dark ? value.Dark : value.Light) ?? value.Default!;
+            Color text = Resolve(primary);
+            Color spinner = Resolve(secondary);
 
             float width = Math.Min(CardWidth, Math.Max(0, dirtyRect.Width - 48));
             float height = CardHeight;
@@ -88,11 +84,11 @@ sealed partial class ProgressWindowOverlay : IDisposable
 
             canvas.SaveState();
             canvas.SetShadow(new SizeF(0, 6), 20, Colors.Black.WithAlpha(0.22f));
-            canvas.FillColor = colors.Background;
+            canvas.FillColor = Resolve(background);
             canvas.FillRoundedRectangle(x, y, width, height, Radius);
             canvas.RestoreState();
 
-            canvas.FontColor = colors.Primary;
+            canvas.FontColor = text;
             canvas.Font = GraphicsFont.DefaultBold;
             canvas.FontSize = 14;
             canvas.DrawString(title, x + Padding, y + 14, width - Padding * 2, 24, HorizontalAlignment.Left, VerticalAlignment.Center, TextFlow.ClipBounds, 0);
@@ -102,20 +98,18 @@ sealed partial class ProgressWindowOverlay : IDisposable
             float spinnerY = contentY + 1;
             float angle = (Frame * 28) % 360;
 
-            canvas.StrokeColor = colors.Secondary.WithAlpha(0.28f);
+            canvas.StrokeColor = spinner.WithAlpha(0.28f);
             canvas.StrokeSize = 3;
             canvas.DrawArc(spinnerX, spinnerY, SpinnerSize, SpinnerSize, 0, 360, false, false);
 
-            canvas.StrokeColor = colors.Secondary;
+            canvas.StrokeColor = spinner;
             canvas.StrokeSize = 3;
             canvas.DrawArc(spinnerX, spinnerY, SpinnerSize, SpinnerSize, angle, angle + 270, false, false);
 
             canvas.Font = GraphicsFont.Default;
-            canvas.FontColor = colors.Primary;
+            canvas.FontColor = text;
             canvas.FontSize = 14;
             canvas.DrawString(message, spinnerX + SpinnerSize + 14, contentY - 4, width - Padding * 2 - SpinnerSize - 14, 42, HorizontalAlignment.Left, VerticalAlignment.Center, TextFlow.ClipBounds, 0);
         }
     }
-
-    readonly record struct ThemeColors(Color Background, Color Primary, Color Secondary);
 }
