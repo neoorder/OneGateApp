@@ -41,15 +41,17 @@ public partial class ChatPage
 #endif
     }
 
-    void HideMessageKeyboard()
+    void HideMessageKeyboard() => HideChatKeyboard(messageEditor);
+
+    static void HideChatKeyboard(InputView? input)
     {
 #if ANDROID
         // Moving focus to a MAUI button can leave the Android keyboard visible.
-        if (messageEditor.Handler?.PlatformView is Android.Widget.EditText { WindowToken: { } window } editor
+        if (input?.Handler?.PlatformView is Android.Widget.EditText { IsShown: true, WindowToken: { } window } editor
             && editor.Context?.GetSystemService(Android.Content.Context.InputMethodService) is Android.Views.InputMethods.InputMethodManager keyboard)
             keyboard.HideSoftInputFromWindow(window, Android.Views.InputMethods.HideSoftInputFlags.None);
 #endif
-        messageEditor.Unfocus();
+        input?.Unfocus();
     }
 
     void OnChatLayoutHandlerChanged(object? sender, EventArgs e)
