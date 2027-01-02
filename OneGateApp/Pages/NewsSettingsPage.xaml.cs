@@ -47,8 +47,17 @@ public partial class NewsSettingsPage : ContentPage
                 """);
         if (changed > 0)
         {
-            await CachedCollection<News>.InvalidateAsync(cacheDbContextFactory);
+            // A pending fetch can finish before the cache lock becomes available.
             GlobalStates.Invalidate<HomePage>();
+            try
+            {
+                await CachedCollection<News>.InvalidateAsync(cacheDbContextFactory);
+            }
+            catch (Exception ex)
+            {
+                // The preference was saved. Home will bypass the cache on its next refresh.
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
         }
     }
 }

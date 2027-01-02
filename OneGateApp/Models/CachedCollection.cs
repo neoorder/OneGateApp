@@ -47,7 +47,8 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
         return ~low;
     }
 
-    public async Task LoadAsync(string url, TimeSpan duration)
+    // Returns false when the refresh falls back to the previous items.
+    public async Task<bool> LoadAsync(string url, TimeSpan duration)
     {
         await sync_lock.WaitAsync();
         try
@@ -65,7 +66,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                 }
                 var state = await dbContext.CacheStates.AsTracking().SingleOrDefaultAsync(p => p.Name == cache_name);
                 if (duration > TimeSpan.Zero && state is not null
-                    && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return;
+                    && DateTime.SpecifyKind(state.LastUpdatedAt, DateTimeKind.Utc) > DateTime.UtcNow - duration) return true;
 
                 T[] items_new;
                 try
@@ -75,8 +76,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                 catch (Exception ex) when (Count > 0
                     && ex is HttpRequestException or IOException or OperationCanceledException { InnerException: TimeoutException })
                 {
-                    // Let the page use the cached items and retry the refresh on the next load.
-                    return;
+                    return false;
                 }
 
                 cachedItems ??= await dbContext.Set<T>().AsNoTracking().ToArrayAsync();
@@ -124,6 +124,7 @@ public class CachedCollection<T>(IDbContextFactory<CacheDbContext> dbContextFact
                     }
                 }
                 CollectionLoaded?.Invoke(this, EventArgs.Empty);
+                return true;
             }
         }
         finally

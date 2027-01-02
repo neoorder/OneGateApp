@@ -26,6 +26,7 @@ public partial class HomePage : ContentPage
     WalletAccount? contactsAccount;
     string? contactsAccountId;
     bool isPageVisible;
+    bool newsFilterChanged;
     bool contactsReloadPending;
     CancellationTokenSource? contactsLoadCancellation;
     bool openingContact;
@@ -81,6 +82,7 @@ public partial class HomePage : ContentPage
     public HomePage(IServiceProvider serviceProvider, ApplicationDbContext dbContext, AddressBookService addressBookService, MessagingService messagingService, IWalletProvider walletProvider)
     {
         this.LoadingService = new(LoadBannersAsync, LoadNewsAsync);
+        this.LoadingService.LoadFinished += () => LoadNewsIfNeeded();
         this.ContactsLoadingService = new(LoadContactsAsync);
         this.ContactsLoadingService.PropertyChanged += (_, e) =>
         {
@@ -185,7 +187,7 @@ public partial class HomePage : ContentPage
         }
         else if (SelectedHomeSection == 2)
         {
-            LoadingService.BeginLoad();
+            LoadNewsIfNeeded(entering: true);
             timer.Start();
         }
     }
@@ -418,6 +420,14 @@ public partial class HomePage : ContentPage
         if (newsItemsLayout.Span != span) newsItemsLayout.Span = span;
     }
 
+    void LoadNewsIfNeeded(bool entering = false)
+    {
+        if (!isPageVisible || SelectedHomeSection != 2 || LoadingService.IsLoading) return;
+        bool invalidated = this.ShouldRefresh();
+        if (invalidated) newsFilterChanged = true;
+        if (entering || invalidated) LoadingService.BeginLoad();
+    }
+
     async Task LoadBannersAsync()
     {
         await Banners.LoadAsync("/api/banners", LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromDays(1));
@@ -429,6 +439,7 @@ public partial class HomePage : ContentPage
         string[] excluded = await dbContext.ExcludedNewsCategories.Select(p => p.Category).ToArrayAsync();
         if (excluded.Length > 0)
             url += "?" + string.Join('&', excluded.Select(p => "x=" + WebUtility.UrlEncode(p)));
-        await News.LoadAsync(url, LoadingService.IsReloading ? TimeSpan.Zero : TimeSpan.FromMinutes(15));
+        var duration = LoadingService.IsReloading || newsFilterChanged ? TimeSpan.Zero : TimeSpan.FromMinutes(15);
+        if (await News.LoadAsync(url, duration)) newsFilterChanged = false;
     }
 }
