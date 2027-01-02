@@ -1,6 +1,9 @@
+using CommunityToolkit.Maui.Alerts;
 using Microsoft.EntityFrameworkCore;
+using NeoOrder.OneGate.Controls;
 using NeoOrder.OneGate.Data;
 using NeoOrder.OneGate.Models;
+using NeoOrder.OneGate.Properties;
 using NeoOrder.OneGate.Services;
 using System.Net.Http.Json;
 
@@ -38,13 +41,31 @@ public partial class NewsSettingsPage : ContentPage
 
     async void OnSwitchToggled(object? sender, ToggledEventArgs e)
     {
-        if (sender is not Switch { BindingContext: CategroySetting setting }) return;
-        int changed = e.Value
-            ? await dbContext.ExcludedNewsCategories.Where(p => p.Category == setting.Categroy).ExecuteDeleteAsync()
-            : await dbContext.Database.ExecuteSqlAsync($"""
-                INSERT INTO [ExcludedNewsCategories]([Category]) VALUES({setting.Categroy})
-                ON CONFLICT([Category]) DO NOTHING
-                """);
+        if (sender is not Switch { BindingContext: CategroySetting setting } toggle || setting.IsEnabled == e.Value) return;
+
+        int changed;
+        toggle.IsEnabled = false;
+        try
+        {
+            changed = e.Value
+                ? await dbContext.ExcludedNewsCategories.Where(p => p.Category == setting.Categroy).ExecuteDeleteAsync()
+                : await dbContext.Database.ExecuteSqlAsync($"""
+                    INSERT INTO [ExcludedNewsCategories]([Category]) VALUES({setting.Categroy})
+                    ON CONFLICT([Category]) DO NOTHING
+                    """);
+            setting.IsEnabled = e.Value;
+        }
+        catch
+        {
+            if (toggle.BindingContext == setting) toggle.IsToggled = setting.IsEnabled;
+            await Toast.Show(Strings.OperationFailed);
+            return;
+        }
+        finally
+        {
+            toggle.IsEnabled = true;
+        }
+
         if (changed > 0)
         {
             await CachedCollection<News>.InvalidateAsync(cacheDbContextFactory);
